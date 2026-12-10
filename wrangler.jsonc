@@ -11,8 +11,7 @@
     {
       "binding": "DB",
       "database_name": "wordtrip-stats",
-      // Replace with the id that `npx wrangler d1 create wordtrip-stats` prints.
-      "database_id": "REPLACE-WITH-DATABASE-ID",
+      "database_id": "68c23a65-6694-4e92-9b9b-36085a8ef072",
       "migrations_dir": "migrations"
     }
   ],

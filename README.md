@@ -11,10 +11,10 @@ Vocabulary practice for English learners (from A2), framed as a trip with a trav
 
 ## First setup (once)
 
-1. `npx.cmd wrangler d1 create wordtrip-stats` – copy the `database_id` it prints into `wrangler.jsonc`.
-2. `npx.cmd wrangler d1 migrations apply wordtrip-stats --remote`
-3. `npx.cmd wrangler secret put STATS_KEY` – the password for the teacher page (can be the same as Grammar Gym's).
-4. `npx.cmd wrangler deploy`
+The database `wordtrip-stats` already exists and has its tables (its id is in `wrangler.jsonc`).
+
+1. `npx.cmd wrangler secret put STATS_KEY` – the password for the teacher page (can be the same as Grammar Gym's).
+2. `npx.cmd wrangler deploy`
 
 ## Change and deploy
 
