@@ -149,9 +149,9 @@ function renderWelcome(){
   showNav(false);
   app.innerHTML=`<div class="welcome">${avatar('happy')}<h1>Hi, I'm Robin!</h1>
   <p>I'm your travel buddy. We're going on a trip together, and on the way you'll collect words for your English.</p>
-  <p style="margin-bottom:16px"><b style="color:var(--ink)">Our first stop is Base Camp:</b> packing, the airport, getting around, food, the city, friends, the outdoors – and what to do when things go wrong.<br>Already know some of it? Take the quick check and skip what you know.</p>
+  <p style="margin-bottom:16px"><b style="color:var(--ink)">Our first stop is Base Camp:</b> packing, the airport, the city, a host family, school, friends, free time – and what to do when things go wrong.<br>Already know some of it? Take the quick check and skip what you know.</p>
   <div style="display:grid;gap:12px;max-width:360px;margin:0 auto">
-  <button class="btn wide" id="qc">Quick check (3 minutes)</button>
+  <button class="btn wide" id="qc">Quick check (4 minutes)</button>
   <button class="btn ghost wide" id="start">Start at the beginning</button></div></div>`;
   $('#qc').onclick=()=>placement();
   $('#start').onclick=()=>{S.placed=true;save();render()};

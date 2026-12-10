@@ -2,7 +2,7 @@
 
 Vocabulary practice for English learners (from A2), framed as a trip with a travel buddy. Sister app of Grammar Gym. Hosted on Cloudflare Workers.
 
-- `app/` – the app's source: `template.html` (styles), `data.js` + `data2.js` (Base Camp words), `app.js` (the app)
+- `app/` – the app's source: `template.html` (styles), `data.js`, `data2.js`, `data3.js` (Base Camp words), `app.js` (the app)
 - `public/index.html` – the built app students use (`node build.js` builds it from `app/`)
 - `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` – install as an app, works offline
 - `src/worker.js` – anonymous statistics API (`/api/classes`, `/api/step`, `/api/feedback`, `/api/stats`)
