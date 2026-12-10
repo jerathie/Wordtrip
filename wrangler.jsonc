@@ -1,0 +1,21 @@
+{
+  "name": "wordtrip",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wordtrip-stats",
+      // Replace with the id that `npx wrangler d1 create wordtrip-stats` prints.
+      "database_id": "REPLACE-WITH-DATABASE-ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Classes students can choose – keep this list the same as in Grammar Gym.
+  "vars": { "CLASSES": "9E,GK Q1,GK Q3", "GRAMMAR_GYM": "https://grammar-gym.jerathie.workers.dev" }
+}

@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wordtrip</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4BA3E3">
+<link rel="icon" type="image/png" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wordtrip">
+<meta name="claude:search" content="A playful vocabulary app for English learners from A2 upward, framed as a trip with a travel buddy. Students collect word cards, play matching, gap-fill and typing games, and earn passport stamps. Base Camp covers packing, the airport, getting around, a hostel, food and making friends; teachers can paste Quizlet lists as new stops.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/latin-700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/latin-800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/latin-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/latin-600.css">
+<style>
+:root{color-scheme:light;
+  --bg:#FFF7EC; --card:#FFFFFF; --ink:#26304A; --soft:#6B7390; --line:#EEE3D2;
+  --sky:#4BA3E3; --sky2:#E3F2FC; --coral:#FF7A59; --coral2:#FFE7E0; --sun:#FFC94A; --sun2:#FFF3D1;
+  --teal:#2BB3A3; --teal2:#DDF5F1; --good:#2FB36D; --bad:#E5484D;
+  --t0:#D5D9E2; --t1:#FBE3A6; --t2:#F7CB55; --t3:#EFA521; --t4:#D88400;
+  --r:22px; --shadow:0 6px 18px rgba(38,48,74,.08), 0 1px 3px rgba(38,48,74,.06);
+  --head:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;line-height:1.2}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:0 16px 110px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 10px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:600;font-size:24px}
+.logo .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--teal));display:grid;place-items:center;font-size:18px;color:#fff;box-shadow:var(--shadow)}
+.logo small{font-family:var(--body);font-weight:700;font-size:12px;color:var(--soft);display:block;margin-top:-4px;letter-spacing:.04em;text-transform:uppercase}
+.goal{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--soft);font-weight:700}
+.goal i{width:12px;height:12px;border-radius:50%;background:var(--t0);display:inline-block}
+.goal i.on{background:var(--sun);box-shadow:0 0 0 3px var(--sun2)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#fff 55%,var(--sky2) 100%)}
+.hero .sky{position:absolute;right:-20px;top:-10px;font-size:90px;opacity:.12;transform:rotate(-12deg);pointer-events:none}
+.buddy{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.avatar{flex:none;width:56px;height:56px}
+.bubble{background:var(--sun2);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;position:relative}
+.bubble b{display:block;font-size:12px;color:#9A7A20;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--sky2);color:#1F6FA8;font-weight:800;font-size:13px}
+.step-title{font-size:23px;margin:10px 0 4px}
+.step-sub{color:var(--soft);margin:0 0 16px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:16px;font-weight:800;font-size:17px;background:var(--coral);color:#fff;box-shadow:0 4px 0 #D95C3D;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #D95C3D}
+.btn.wide{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--line) inset,0 3px 0 var(--line)}
+.btn.sky{background:var(--sky);box-shadow:0 4px 0 #2F82BF}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 #1E8C7F}
+.btn.small{padding:9px 14px;font-size:15px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.sec{margin:26px 4px 10px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h2{font-size:20px}
+.sec span{font-size:13px;color:var(--soft);font-weight:700}
+.route{position:relative;padding-left:6px}
+.route:before{content:"";position:absolute;left:33px;top:30px;bottom:30px;border-left:3px dashed #E2D3BB}
+.stop{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px;margin:6px 0;border-radius:18px;width:100%;text-align:left;transition:background .15s}
+.stop:hover{background:rgba(255,255,255,.7)}
+.stop .pin{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#fff;box-shadow:var(--shadow);border:3px solid var(--t0);position:relative;z-index:1}
+.stop.current .pin{border-color:var(--coral);box-shadow:0 0 0 6px var(--coral2),var(--shadow)}
+.stop .meta{flex:1;min-width:0}
+.stop .meta b{display:block;font-family:var(--head);font-weight:600;font-size:18px}
+.stop .meta small{color:var(--soft);font-size:13px;font-weight:700}
+.stop .prog{height:7px;border-radius:9px;background:#F0E8DA;margin-top:6px;overflow:hidden;display:flex}
+.stop .prog i{display:block;height:100%}
+.stop.fog{opacity:.45;filter:saturate(.4)}
+.stop.fog .meta b{filter:blur(.4px)}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--teal2);color:#167A6E;white-space:nowrap}
+.badge.gold{background:#FFF0C7;color:#9A6A00}
+.badge.here{background:var(--coral2);color:#C24A2C}
+.region{margin-top:8px;border:2px dashed #E2D3BB;border-radius:var(--r);padding:16px;display:flex;gap:14px;align-items:center;color:var(--soft);background:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 10px,rgba(255,255,255,.2) 10px 20px)}
+.region .big{font-size:34px;filter:grayscale(.6);opacity:.7}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav[hidden]{display:none}
+.nav div{max-width:560px;width:100%;display:flex;justify-content:space-around}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:800;color:var(--soft);padding:6px 12px;border-radius:14px}
+.nav button span{font-size:22px;line-height:1.1;filter:grayscale(.7);opacity:.7}
+.nav button.on{color:var(--ink);background:var(--sun2)}
+.nav button.on span{filter:none;opacity:1}
+/* game */
+.gtop{display:flex;align-items:center;gap:12px;padding:16px 0 8px}
+.x{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:var(--shadow);font-size:18px;font-weight:800;color:var(--soft)}
+.bar{flex:1;height:12px;background:#F0E8DA;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:9px;transition:width .3s}
+.gname{font-family:var(--head);font-size:15px;color:var(--soft);font-weight:600;margin:2px 0 12px;display:flex;align-items:center;gap:8px}
+.prompt{font-size:21px;font-weight:700;line-height:1.4;margin:6px 0 18px;min-height:3em}
+.prompt .blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--coral);margin:0 3px;color:var(--coral)}
+.opts{display:grid;gap:10px}
+.opt{padding:15px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line) inset,0 3px 0 var(--line);font-weight:800;font-size:18px;text-align:left;transition:transform .08s}
+.opt:active{transform:translateY(2px)}
+.opt.ok{background:#E3F7EC;box-shadow:0 0 0 2px var(--good) inset,0 3px 0 var(--good);color:#17703F}
+.opt.no{background:#FDE8E8;box-shadow:0 0 0 2px var(--bad) inset,0 3px 0 var(--bad);color:#A3262A}
+.opt.dim{opacity:.45}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:16px;font-weight:700;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#E3F7EC;color:#17703F}
+.feedback.no{background:#FDE8E8;color:#A3262A}
+.feedback small{display:block;font-weight:600;color:var(--ink);opacity:.8;margin-top:4px}
+.belt{position:relative;border-radius:20px;background:linear-gradient(#5C6784,#46506B);padding:16px 10px 22px;margin-bottom:16px;overflow:hidden}
+.belt:after{content:"";position:absolute;left:0;right:0;bottom:6px;height:8px;background:repeating-linear-gradient(90deg,#2E3650 0 14px,#3B4562 14px 28px);animation:belt 1.2s linear infinite}
+@keyframes belt{to{background-position:28px 0}}
+.bags{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.bag{position:relative;padding:14px 14px 12px;min-width:44%;border-radius:14px;font-weight:800;font-size:17px;color:var(--ink);background:var(--sun);box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .25s,opacity .25s}
+.bag:before{content:"";position:absolute;top:-7px;left:50%;width:28px;height:9px;margin-left:-14px;border:3px solid rgba(0,0,0,.25);border-bottom:0;border-radius:8px 8px 0 0}
+.bag:nth-child(6n+2){background:#8FD3F5}.bag:nth-child(6n+3){background:#FFAA8F}.bag:nth-child(6n+4){background:#A6E3D7}.bag:nth-child(6n+5){background:#D9C4F5}.bag:nth-child(6n+6){background:#FFD98A}
+.bag.gone{transform:translateY(-30px) scale(.6);opacity:0;pointer-events:none}
+.tag{background:#fff;border-radius:16px;padding:14px 16px;font-weight:700;font-size:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.tag small{display:block;font-size:12px;color:var(--soft);font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.postcard{background:#fff;border-radius:8px;padding:20px 18px;box-shadow:var(--shadow);position:relative;border:10px solid #fff;outline:2px dashed #EAD9BE;outline-offset:-6px;margin-bottom:14px}
+.postcard .stamp{position:absolute;right:10px;top:10px;width:46px;height:54px;border:2px dashed var(--coral);display:grid;place-items:center;font-size:24px;border-radius:4px;transform:rotate(4deg);background:var(--coral2)}
+.postcard p{margin:0 60px 0 0;font-size:19px;font-weight:700}
+.typein{width:100%;padding:15px 16px;border-radius:16px;border:2px solid var(--line);font-size:20px;font-weight:800;outline:none;background:#fff}
+.typein:focus{border-color:var(--sky)}
+.hintline{color:var(--soft);font-size:15px;margin:10px 2px;letter-spacing:.12em;font-weight:800}
+.flip{perspective:1200px;margin:10px 0 18px}
+.flip .inner{position:relative;min-height:330px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;background:#fff;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.face.back{transform:rotateY(180deg);align-items:stretch;text-align:left;justify-content:flex-start;overflow:auto}
+.face .emo{font-size:72px;line-height:1}
+.face .word{font-family:var(--head);font-size:36px;font-weight:600;margin:12px 0 2px}
+.face .type{color:var(--soft);font-weight:700;font-size:14px}
+.face .tap{margin-top:18px;color:var(--soft);font-size:13px;font-weight:700}
+.face .def{font-size:19px;font-weight:700;margin:4px 0 12px}
+.face .ex{background:var(--sky2);border-radius:14px;padding:10px 12px;font-size:16px}
+.face .ex mark{background:none;color:#1F6FA8;font-weight:800}
+.face .note{font-size:14px;color:var(--soft);margin-top:10px}
+.speak{width:42px;height:42px;border-radius:50%;background:var(--sky2);font-size:19px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.res-head{text-align:center;padding:18px 0 6px}
+.res-head .big{font-size:64px}
+.res-head h1{font-size:30px;margin:6px 0}
+.words{display:grid;gap:8px;margin:14px 0}
+.wline{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.wline .e{font-size:24px}
+.meter{height:8px;border-radius:8px;background:#F0E8DA;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:8px;transition:width .6s}
+.mark{font-size:13px;font-weight:800}
+.mark.up{color:var(--good)}.mark.down{color:var(--bad)}
+/* journal */
+.search{width:100%;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;outline:none;font-weight:700}
+.search:focus{border-color:var(--sky)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{padding:7px 13px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--line) inset;font-weight:800;font-size:14px}
+.chips button.on{background:var(--ink);color:#fff;box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:#fff;border-radius:16px;padding:12px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:6px;border-bottom:5px solid var(--t0)}
+.tile .e{font-size:24px}
+.tile b{font-size:16px}
+.tile small{font-size:12px;color:var(--soft);font-weight:700}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.empty .big{font-size:44px}
+/* passport */
+.passport{background:linear-gradient(160deg,#2D4A7A,#1E355C);color:#F5E6C4;border-radius:24px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.passport h1{font-size:26px;letter-spacing:.12em;text-transform:uppercase}
+.passport .crest{position:absolute;right:18px;top:14px;font-size:48px;opacity:.8}
+.passport .stats{display:flex;gap:18px;margin-top:14px;font-weight:800}
+.passport .stats div b{display:block;font-size:26px;color:#fff;font-family:var(--head)}
+.passport .stats div span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.pages{background:#FFFDF7;border-radius:20px;padding:18px;margin-top:14px;box-shadow:var(--shadow);background-image:radial-gradient(#F0E6D2 1px,transparent 1px);background-size:14px 14px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.stamp2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.stamp2 .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:36px;border:4px dashed #D9D0C0;color:#B9B0A0;background:rgba(255,255,255,.6)}
+.stamp2 b{font-size:14px}
+.stamp2 small{font-size:12px;font-weight:800;color:var(--soft)}
+.stamp2.arrived .ring{border:4px solid var(--sky);background:var(--sky2);transform:rotate(-8deg)}
+.stamp2.explored .ring{border:4px double var(--teal);border-width:6px;background:var(--teal2);transform:rotate(6deg)}
+.stamp2.mastered .ring{border:6px double var(--t4);background:#FFF2CC;transform:rotate(-4deg);box-shadow:0 0 0 4px #FFE9A6}
+/* sheet / modal */
+.veil{position:fixed;inset:0;background:rgba(38,48,74,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s}
+.sheet h2{font-size:22px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.list{display:grid;gap:8px;margin:14px 0}
+.lbtn{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border-radius:16px;box-shadow:var(--shadow);text-align:left;font-weight:800}
+.lbtn .e{font-size:24px}
+.lbtn small{display:block;font-weight:700;color:var(--soft);font-size:13px}
+textarea{width:100%;min-height:150px;border-radius:14px;border:2px solid var(--line);padding:12px;font-size:15px;font-family:ui-monospace,Consolas,monospace;outline:none;background:#fff}
+textarea:focus{border-color:var(--sky)}
+.field{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);font-weight:700;outline:none;background:#fff;margin:6px 0 12px}
+select.field{appearance:auto;font-size:15px}
+.label{font-weight:800;font-size:14px;color:var(--soft);margin-top:10px;display:block}
+.prev{font-size:14px;background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:var(--shadow)}
+.prev table{width:100%;border-collapse:collapse}
+.prev td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.prev td:first-child{font-weight:800;width:38%}
+.muted{color:var(--soft);font-size:14px}
+.pack{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0;background:#fff;border-radius:18px;box-shadow:var(--shadow);width:100%;text-align:left}
+.pack .e{font-size:28px}
+.pack .meta{flex:1}
+.pack b{font-family:var(--head);font-weight:600;font-size:17px;display:block}
+/* fx */
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.06)}}
+.spark{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:99;animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:90;animation:fade .2s}
+.welcome{text-align:center;padding:40px 6px 20px}
+.welcome .avatar{width:110px;height:110px;margin:0 auto 10px}
+.welcome h1{font-size:32px;margin:6px 0 10px}
+.welcome p{color:var(--soft);font-size:17px;margin:0 auto 24px;max-width:420px}
+/* progress */
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:#E8E1D3;display:block}
+.tbar{display:flex;width:100%;border-radius:9px;background:#F0E8DA;overflow:hidden;margin-top:6px}
+.tbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;font-weight:700;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend b{color:var(--ink)}
+.pc-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:700;color:var(--soft)}
+.pc-big{font-family:var(--head);font-size:30px;color:var(--ink);margin-right:4px}
+.pc-m b{font-family:var(--head);font-size:20px;color:#9A6A00}
+.tile{position:relative}
+.tile .tl{display:flex;align-items:center;gap:6px}
+.tile.picked{box-shadow:0 0 0 3px var(--sky),var(--shadow);background:var(--sky2)}
+.tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.tile.picked .tick{background:var(--sky);border-color:var(--sky)}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:25;background:var(--ink);color:#fff;border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(528px,calc(100% - 24px))}
+.selbar span{flex:1}
+.selbar .btn.ghost{background:transparent;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35) inset}
+.jsec{align-items:center}
+.jmeta{font-size:13px;color:var(--soft);font-weight:700;margin:-4px 4px 0}
+.wl{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.wl small{font-size:12px;font-weight:800;color:var(--soft)}
+.wl small.upl{color:#167A6E}
+.wline.miss{box-shadow:0 0 0 2px #F7C9C9,var(--shadow)}
+.wline .sc{display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:76px}
+.wline .sc .meter{width:100%}
+/* online extras */
+.sister{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border-radius:18px;background:#0b5563;color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.sister .e{font-size:28px}.sister b{display:block;font-family:var(--head);font-weight:600;font-size:18px}.sister small{opacity:.85;font-size:13px}.sister .arr{margin-left:auto;font-size:20px}
+a.lbtn{color:inherit;text-decoration:none}
+.ichip{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:30;display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 8px 24px rgba(38,48,74,.22);padding:4px 4px 4px 6px}
+.ichip .ig{display:flex;align-items:center;gap:8px;font-weight:800;padding:6px 10px}.ichip img{border-radius:8px}
+.ichip .ix{width:34px;height:34px;border-radius:50%;font-size:20px;color:var(--soft)}
+#fbh .btn.on{background:var(--sky);color:#fff;box-shadow:0 3px 0 #2F82BF}
+.fbbox{margin:0 0 14px}
+.steps{padding-left:20px}.steps li{margin:6px 0}
+.link{color:#1F6FA8;font-weight:800;text-decoration:underline}
+.tscroll{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow)}
+table.st{width:100%;border-collapse:collapse;font-size:14px}table.st th,table.st td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.st td:not(:first-child),table.st th:not(:first-child){text-align:right}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" id="nav" hidden><div>
+  <button data-tab="trip"><span>🧭</span>Trip</button>
+  <button data-tab="journal"><span>📖</span>Journal</button>
+  <button data-tab="passport"><span>🛂</span>Passport</button>
+  <button data-tab="more"><span>⚙️</span>More</button>
+</div></nav>
+<script>// Base Camp content. Fields: w word, i icon, t type, d definition, e example (contains w, or g = form used), h German hint (optional), x extra (collocation / opposite / note)
+const BASECAMP = [
+{ id:'pack', name:'Packing up', place:'Home', icon:'🧳', color:'#FF8A65',
+  intro:"Your trip starts in your bedroom. What goes into the suitcase?",
+  buddy:"Okay, packing! I always take way too much. Help me make a list?",
+  cards:[
+  {w:'suitcase',i:'🧳',t:'noun',d:'a large bag with a handle that you put your clothes in when you travel',e:'My suitcase is so full that I have to sit on it to close it.',h:'Koffer'},
+  {w:'pack',i:'🎒',t:'verb',d:'to put things into a bag or suitcase for a trip',e:"Don't forget to pack your swimming things!",x:'pack a bag'},
+  {w:'passport',i:'🛂',t:'noun',d:'an official document with your photo that you need to travel to other countries',e:'Check that your passport is still valid before you book.',h:'Reisepass'},
+  {w:'charger',i:'🔌',t:'noun',d:'the cable or plug you use to put power back into your phone',e:'My phone is dead and I left my charger at home.',h:'Ladegerät'},
+  {w:'towel',i:'🏖️',t:'noun',d:'a piece of soft cloth you use to dry yourself',e:"Bring a towel because the hostel doesn't give you one."},
+  {w:'toothbrush',i:'🪥',t:'noun',d:'a small brush for cleaning your teeth',e:'I always forget my toothbrush when I travel.'},
+  {w:'umbrella',i:'☂️',t:'noun',d:'a thing you hold over your head to stay dry in the rain',e:'It rains a lot in Scotland, so take an umbrella.'},
+  {w:'sunglasses',i:'🕶️',t:'noun',d:'dark glasses that protect your eyes from the sun',e:'She put on her sunglasses because the sun was so bright.'},
+  {w:'forget',i:'🤦',t:'verb',d:'to not remember something',e:"Make a list so you don't forget anything important.",h:'vergessen',x:'forget – forgot – forgotten'},
+  {w:'list',i:'📝',t:'noun',d:'a number of things written one below the other',e:'I wrote a packing list on my phone.',x:'make a list'},
+  {w:'heavy',i:'🏋️',t:'adjective',d:'weighing a lot; difficult to carry',e:"Your bag is really heavy – what's in it?",x:'opposite: light'},
+  {w:'light',i:'🪶',t:'adjective',d:'not weighing much; easy to carry',e:'Take a light jacket for the evenings.',x:'opposite: heavy'},
+  {w:'ready',i:'✅',t:'adjective',d:'prepared and able to start',e:'Are you ready? The taxi is outside!',x:'get ready'},
+  {w:'trip',i:'🌍',t:'noun',d:'a journey to a place and back again, often for a short time',e:"We're planning a trip to London in the summer.",x:'go on a trip'}
+]},
+{ id:'airport', name:'At the airport', place:'Airport', icon:'✈️', color:'#4BA3E3',
+  intro:"Check-in, security, the gate – and hopefully no delay.",
+  buddy:"I love airports. Except the queues. And the prices. Okay, I don't love airports.",
+  cards:[
+  {w:'flight',i:'✈️',t:'noun',d:'a journey in a plane',e:'Our flight leaves at 7 o\'clock in the morning.',x:'book a flight'},
+  {w:'check in',i:'🧾',t:'verb phrase',d:'to show your ticket and give your bags to the airline when you arrive at the airport',e:'You should check in two hours before you fly.'},
+  {w:'luggage',i:'🛄',t:'noun',d:'all the bags and suitcases you take on a trip',e:'How much luggage are you allowed to take?',h:'Gepäck',x:'no plural: not "luggages"'},
+  {w:'security',i:'🛃',t:'noun',d:'the place at the airport where they check you and your bags',e:'The queue at security was really long.'},
+  {w:'gate',i:'🚪',t:'noun',d:'the place in the airport where you get on your plane',e:'Please go to gate 12 – your plane is boarding.'},
+  {w:'boarding pass',i:'🎫',t:'noun',d:'the card or ticket on your phone that lets you get on the plane',e:'Have your boarding pass ready at the gate.'},
+  {w:'delay',i:'⏳',t:'noun',d:'when something happens later than planned',e:'There is a delay of two hours because of the storm.',h:'Verspätung'},
+  {w:'departure',i:'🛫',t:'noun',d:'the time when a plane or train leaves',e:'Check the departure board to find your gate.',x:'opposite: arrival'},
+  {w:'arrival',i:'🛬',t:'noun',d:'the moment when you reach a place',e:'Our arrival time in Dublin is 10:45.',x:'opposite: departure'},
+  {w:'passenger',i:'🧍',t:'noun',d:'a person who travels in a plane, train, bus or car but is not driving it',e:'Every passenger must show their passport.'},
+  {w:'seat',i:'💺',t:'noun',d:'a place where you can sit',e:'I always ask for a seat next to the window.',x:'window seat, aisle seat'},
+  {w:'take off',i:'🛫',t:'verb phrase',d:'(of a plane) to leave the ground and start flying',e:'Please turn off your phone before we take off.',x:'opposite: land'},
+  {w:'land',i:'🛬',t:'verb',d:'(of a plane) to come down to the ground',e:'We will land in Edinburgh in twenty minutes.',x:'opposite: take off'},
+  {w:'announcement',i:'📢',t:'noun',d:'an important message that is said to a lot of people',e:"Listen! There's an announcement about our flight.",x:'make an announcement'}
+]},
+{ id:'around', name:'Getting around', place:'The city', icon:'🚇', color:'#2BB3A3',
+  intro:"You've landed. Now find your way without getting lost.",
+  buddy:"I have zero sense of direction. You're in charge of the map.",
+  cards:[
+  {w:'map',i:'🗺️',t:'noun',d:'a drawing of an area that shows streets, places and roads',e:'Can you show me where we are on the map?'},
+  {w:'platform',i:'🚉',t:'noun',d:'the part of a station where you get on and off trains',e:'The train to York leaves from platform 4.',h:'Bahnsteig'},
+  {w:'timetable',i:'🕒',t:'noun',d:'a list that shows when buses or trains leave and arrive',e:"Let's check the timetable – maybe there's a later bus.",h:'Fahrplan'},
+  {w:'return ticket',i:'🎟️',t:'noun',d:'a ticket to go somewhere and come back again',e:'A return ticket is often cheaper than two single tickets.',x:'single ticket = one way only'},
+  {w:'miss',i:'😩',t:'verb',d:'to be too late for a bus, train or plane',e:"Hurry up or we'll miss the bus!",x:'opposite: catch'},
+  {w:'catch',i:'🏃',t:'verb',d:'to get on a bus or train in time',e:'We ran and just managed to catch the last train.',x:'catch – caught – caught'},
+  {w:'turn left',i:'⬅️',t:'phrase',d:'to go in the direction of your left hand',e:"Turn left at the traffic lights and you'll see the museum.",x:'turn right'},
+  {w:'straight on',i:'⬆️',t:'phrase',d:'forwards, without turning',e:'Go straight on for about 200 metres.'},
+  {w:'corner',i:'📐',t:'noun',d:'the place where two streets meet',e:"There's a café on the corner of the street.",x:'on the corner'},
+  {w:'traffic',i:'🚗',t:'noun',d:'all the cars, buses and bikes on the road',e:'There was so much traffic that we were late.',x:'traffic jam'},
+  {w:'journey',i:'🛤️',t:'noun',d:'the act of travelling from one place to another',e:'The journey from London to Manchester takes about two hours.',h:'Reise, Fahrt'},
+  {w:'lost',i:'😵‍💫',t:'adjective',d:'not knowing where you are',e:'I got lost on my first day because all the streets look the same.',x:'get lost'},
+  {w:'far',i:'📏',t:'adjective / adverb',d:'a long distance away',e:'Is the station far from here?',x:'far from'},
+  {w:'underground',i:'🚇',t:'noun',d:'a train system that runs under the ground in a city',e:"In London, people call the underground 'the Tube'.",x:'AmE: subway'}
+]},
+{ id:'hostel', name:'Checking in', place:'The hostel', icon:'🛏️', color:'#9B7BE0',
+  intro:"Your bed for the next few nights – and your roommates.",
+  buddy:"Top bunk is mine. Unless you really want it. Do you really want it?",
+  cards:[
+  {w:'hostel',i:'🏨',t:'noun',d:'a cheap place to stay, often with shared rooms, popular with young travellers',e:'We stayed in a hostel near the beach.'},
+  {w:'reception',i:'🛎️',t:'noun',d:'the desk where you arrive and get your key in a hotel or hostel',e:'Ask at reception if they have a hairdryer.'},
+  {w:'key',i:'🔑',t:'noun',d:'a small metal object or card that opens a door',e:'I lost the key to our room – again!'},
+  {w:'floor',i:'🏢',t:'noun',d:'a level of a building',e:'Our room is on the third floor.',h:'Stockwerk'},
+  {w:'lift',i:'🛗',t:'noun',d:'a machine that carries people up and down in a building',e:'The lift is broken, so we have to take the stairs.',x:'AmE: elevator'},
+  {w:'bunk bed',i:'🛏️',t:'noun',d:'two beds, one on top of the other',e:'Who wants the top of the bunk bed?'},
+  {w:'share',i:'🤝',t:'verb',d:'to use something together with other people',e:'We had to share a room with six other people.'},
+  {w:'noisy',i:'🔊',t:'adjective',d:'making a lot of noise',e:"The street outside was so noisy that I couldn't sleep.",x:'opposite: quiet'},
+  {w:'quiet',i:'🤫',t:'adjective',d:'making very little noise',e:'Is there a quiet place where I can read?',x:'opposite: noisy, loud'},
+  {w:'comfortable',i:'🛋️',t:'adjective',d:'pleasant to sit or lie on; making you feel relaxed',e:'The bed was surprisingly comfortable.',h:'bequem'},
+  {w:'messy',i:'🧦',t:'adjective',d:'untidy, with things everywhere',e:'Our room got really messy after two days.',x:'opposite: tidy'},
+  {w:'borrow',i:'🙏',t:'verb',d:'to take something from someone and give it back later',e:'Can I borrow your charger for an hour?',x:'borrow FROM someone, lend TO someone'},
+  {w:'available',i:'✔️',t:'adjective',d:'free to be used or bought',e:'Sorry, there are no rooms available this weekend.'},
+  {w:'view',i:'🌅',t:'noun',d:'what you can see from a place',e:'The room has an amazing view of the sea.'}
+]},
+{ id:'food', name:'Food & drink', place:'The café', icon:'🍽️', color:'#F2A93B',
+  intro:"Time to eat. Order like a local.",
+  buddy:"I'm starving. Like, actually starving. Please tell me you can read this menu.",
+  cards:[
+  {w:'menu',i:'📜',t:'noun',d:'a list of the food and drinks you can order',e:'Could we see the menu, please?',h:'Speisekarte (not "Menü")'},
+  {w:'order',i:'🗣️',t:'verb',d:'to ask for food or drink in a restaurant or café',e:'Are you ready to order?'},
+  {w:'bill',i:'🧾',t:'noun',d:'the piece of paper that shows how much you have to pay',e:'Can we have the bill, please?',h:'Rechnung',x:'AmE: check'},
+  {w:'tip',i:'💶',t:'noun',d:'extra money you give to a waiter to say thank you',e:'In the UK, people often leave a tip of about ten percent.',h:'Trinkgeld'},
+  {w:'waiter',i:'🤵',t:'noun',d:'a person who brings food and drinks to your table',e:'The waiter brought us some water.'},
+  {w:'vegetarian',i:'🥕',t:'adjective',d:'not eating meat or fish',e:'Do you have any vegetarian dishes?'},
+  {w:'spicy',i:'🌶️',t:'adjective',d:'having a hot, strong taste',e:'This curry is too spicy for me!'},
+  {w:'delicious',i:'😋',t:'adjective',d:'tasting very good',e:'The pancakes were absolutely delicious.'},
+  {w:'portion',i:'🍟',t:'noun',d:'the amount of food for one person',e:"The portions here are huge – let's share one.",g:'portions'},
+  {w:'takeaway',i:'🥡',t:'noun',d:'food you buy in a restaurant and eat somewhere else',e:'We were tired, so we just got a takeaway.',x:'AmE: takeout'},
+  {w:'hungry',i:'🍔',t:'adjective',d:'wanting to eat',e:"I'm so hungry, I could eat a horse!"},
+  {w:'thirsty',i:'🥤',t:'adjective',d:'wanting to drink',e:"It's so hot – I'm really thirsty."},
+  {w:'recommend',i:'👍',t:'verb',d:'to say that something is good and that someone should try it',e:'Can you recommend a good place for breakfast?'},
+  {w:'cash',i:'💵',t:'noun',d:'money in coins and notes',e:'Sorry, we only take cash.',h:'Bargeld'}
+]},
+{ id:'friends', name:'Making friends', place:'The common room', icon:'👋', color:'#EF6F9C',
+  intro:"Your roommates are from everywhere. Time to say hi.",
+  buddy:"Okay, the people from room 4 are playing cards. Let's go over and say hi!",
+  cards:[
+  {w:'introduce',i:'🙋',t:'verb',d:'to tell someone your name or another person\'s name when you meet for the first time',e:'Let me introduce my friend Lena.',x:'introduce yourself'},
+  {w:'nickname',i:'🏷️',t:'noun',d:'a funny or short name that friends use instead of your real name',e:'Everyone calls him by his nickname, Jojo.'},
+  {w:'hobby',i:'🎸',t:'noun',d:'something you like doing in your free time',e:'My favourite hobby is skateboarding.'},
+  {w:'friendly',i:'😊',t:'adjective',d:'kind and nice to other people',e:'The people at the hostel were really friendly.'},
+  {w:'shy',i:'🙈',t:'adjective',d:"nervous about talking to people you don't know",e:'She was shy at first, but now she talks all the time.'},
+  {w:'funny',i:'😂',t:'adjective',d:'making you laugh',e:'He told a funny story about his flight.'},
+  {w:'polite',i:'🎩',t:'adjective',d:'behaving in a respectful way, for example by saying please and thank you',e:"It's polite to say thank you to the bus driver.",x:'opposite: rude'},
+  {w:'rude',i:'😤',t:'adjective',d:'not polite',e:"It's rude to look at your phone while someone is talking to you.",x:'opposite: polite'},
+  {w:'get on with',i:'🫂',t:'phrasal verb',d:'to have a friendly relationship with someone',e:'I get on with my roommates really well.'},
+  {w:'argue',i:'🗯️',t:'verb',d:"to talk angrily with someone because you don't agree",e:'My brother and I always argue about the music in the car.',x:'argue about something'},
+  {w:'invite',i:'💌',t:'verb',d:'to ask someone to come to an event or to your home',e:'They invited us to a barbecue on the beach.',g:'invited'},
+  {w:'hang out',i:'🛹',t:'phrasal verb',d:'to spend time with friends, doing nothing special (informal)',e:'We usually hang out in the park after dinner.'},
+  {w:'trust',i:'🫶',t:'verb',d:"to believe that someone is honest and won't hurt you",e:"You can trust her – she won't tell anyone."},
+  {w:'keep in touch',i:'📱',t:'phrase',d:'to continue to talk or write to someone after you leave',e:"Let's keep in touch – give me your number!"}
+]}
+];
+
+// Expansion: more words for existing stops + new stops
+const ADD={
+pack:[
+  {w:'backpack',i:'🎒',t:'noun',d:'a bag that you carry on your back',e:'I only took a backpack, so I could walk everywhere.',x:'AmE also: knapsack'},
+  {w:'jumper',i:'🧶',t:'noun',d:'a warm piece of clothing with long sleeves that you pull over your head',e:'Take a jumper – it gets cold at night.',x:'AmE: sweater'},
+  {w:'trainers',i:'👟',t:'noun',d:'shoes that you wear for sport or for walking',e:"I'm wearing my trainers because we'll walk a lot.",x:'AmE: sneakers'},
+  {w:'swimsuit',i:'🩱',t:'noun',d:'clothes that you wear for swimming',e:'Pack your swimsuit – the hostel has a pool.'},
+  {w:'raincoat',i:'🧥',t:'noun',d:'a coat that keeps you dry when it rains',e:"A raincoat is more useful than an umbrella when it's windy."},
+  {w:'adapter',i:'🧩',t:'noun',d:'a small object that lets you use your plug in a different kind of socket',e:'In the UK you need an adapter for German plugs.'},
+  {w:'shampoo',i:'🫧',t:'noun',d:'liquid soap for washing your hair',e:'Small bottles of shampoo are fine in your bag.'},
+  {w:'spare',i:'➕',t:'adjective',d:'extra; kept in case you need it',e:'Always take a spare pair of socks.'},
+  {w:'fold',i:'👕',t:'verb',d:'to bend clothes or paper so that one part lies on top of another',e:'If you fold your T-shirts, more of them fit into the bag.'},
+  {w:'weigh',i:'⚖️',t:'verb',d:'to have a certain weight; to measure how heavy something is',e:"My suitcase can't weigh more than 20 kilos.",x:'noun: weight'},
+  {w:'leave',i:'🏃‍♀️',t:'verb',d:'to go away from a place',e:'What time do we leave tomorrow?',x:'leave – left – left'},
+  {w:'excited',i:'🤩',t:'adjective',d:'happy and full of energy because something good is going to happen',e:"I'm so excited about the trip that I can't sleep.",x:'excited about something'},
+  {w:'nervous',i:'😬',t:'adjective',d:'a bit worried or afraid',e:"She's nervous because it's her first time on a plane."},
+  {w:'abroad',i:'🌐',t:'adverb',d:'in or to another country',e:'Have you ever been abroad?',h:'im / ins Ausland'}
+],
+airport:[
+  {w:'airline',i:'🛩️',t:'noun',d:'a company that flies planes and sells flights',e:'Which airline are you flying with?'},
+  {w:'hand luggage',i:'👜',t:'noun',d:'the small bag you take with you into the plane',e:'Liquids in your hand luggage must be in small bottles.',x:'AmE: carry-on'},
+  {w:'queue',i:'🚶',t:'noun',d:'a line of people who are waiting for something',e:'We stood in the queue for forty minutes.',x:'AmE: line · stand in a queue'},
+  {w:'terminal',i:'🏬',t:'noun',d:'a large building at an airport where passengers arrive and leave',e:'Our flight leaves from Terminal 2.'},
+  {w:'board',i:'🛗',t:'verb',d:'to get on a plane, train or ship',e:'You can board the plane in ten minutes.'},
+  {w:'cancel',i:'🚫',t:'verb',d:'to say that something that was planned will not happen',e:'They had to cancel our flight because of the snow.'},
+  {w:'on time',i:'⏱️',t:'phrase',d:'not late; at the planned time',e:'For once, the train was on time!'},
+  {w:'pilot',i:'👩‍✈️',t:'noun',d:'a person who flies a plane',e:'The pilot said we would land early.'},
+  {w:'flight attendant',i:'💁',t:'noun',d:'a person who looks after passengers on a plane',e:'The flight attendant brought us some water.'},
+  {w:'customs',i:'👮',t:'noun',d:'the place at a border where officers check what you bring into a country',e:'At customs, they opened my bag.',h:'Zoll'},
+  {w:'seat belt',i:'🪢',t:'noun',d:'a strap that holds you in your seat to keep you safe',e:'Please fasten your seat belt.',x:'fasten your seat belt'},
+  {w:'jet lag',i:'🥱',t:'noun',d:'the tired feeling after a long flight to a place where the time is different',e:'I had terrible jet lag after the flight to New York.'},
+  {w:'destination',i:'📍',t:'noun',d:'the place you are travelling to',e:'Our final destination is Glasgow.'},
+  {w:'duty-free',i:'🛍️',t:'adjective',d:'(of goods) sold at airports without tax, so a bit cheaper',e:'We bought chocolate in the duty-free shop.'}
+],
+around:[
+  {w:'bus stop',i:'🚏',t:'noun',d:'a place at the side of a road where buses stop',e:'Wait for me at the bus stop.'},
+  {w:'station',i:'🚆',t:'noun',d:'a building where trains stop so that people can get on and off',e:'The station is a ten-minute walk from here.'},
+  {w:'cross',i:'🚸',t:'verb',d:'to go from one side of a road, river or room to the other',e:'Be careful when you cross the road – cars drive on the left!'},
+  {w:'traffic lights',i:'🚦',t:'noun',d:'red, yellow and green lights that tell cars and people when to stop and go',e:'Wait until the traffic lights turn green.'},
+  {w:'turn right',i:'➡️',t:'phrase',d:'to go in the direction of your right hand',e:'Turn right after the bridge.'},
+  {w:'opposite',i:'↔️',t:'preposition',d:'on the other side of a street or room, facing something',e:'The bakery is opposite the bank.',h:'gegenüber'},
+  {w:'next to',i:'👉',t:'preposition',d:'very close to; at the side of',e:'Can I sit next to you?'},
+  {w:'bridge',i:'🌉',t:'noun',d:'something built over a river or road so that people can cross it',e:'We walked across the bridge to the other side of the river.'},
+  {w:'rent',i:'🚲',t:'verb',d:'to pay money to use something for a short time',e:"Let's rent bikes and ride along the river.",h:'mieten, leihen'},
+  {w:'crowded',i:'👥',t:'adjective',d:'full of people',e:'The underground is always crowded in the morning.'},
+  {w:'directions',i:'🧭',t:'noun',d:'information about how to get to a place',e:'Can you give me directions to the castle?',x:'ask for directions'},
+  {w:'get off',i:'⬇️',t:'phrasal verb',d:'to leave a bus, train or plane',e:'We need to get off at the next stop.',x:'opposite: get on'},
+  {w:'change',i:'🔄',t:'verb',d:'to get off one train or bus and get on another',e:'You have to change trains in Birmingham.',x:'change trains'},
+  {w:'walk',i:'🚶‍♀️',t:'noun',d:'a journey that you make on foot',e:"It's only a short walk to the beach.",x:'go for a walk'}
+],
+hostel:[
+  {w:'book',i:'📅',t:'verb',d:'to reserve a room, seat or ticket so that it is kept for you',e:'Did you book a room for Friday?',x:'book a room, book a table'},
+  {w:'double room',i:'2️⃣',t:'noun',d:'a room for two people, usually with one big bed',e:'We booked a double room with a balcony.',x:'single room'},
+  {w:'stairs',i:'🪜',t:'noun',d:'a set of steps that you walk up or down inside a building',e:'Take the stairs to the second floor.'},
+  {w:'locker',i:'🔐',t:'noun',d:'a small cupboard that you can lock to keep your things safe',e:'Put your passport in the locker.'},
+  {w:'pillow',i:'💤',t:'noun',d:'a soft thing that you put your head on in bed',e:'The pillow was as hard as a rock.'},
+  {w:'blanket',i:'🛌',t:'noun',d:'a large warm cover for a bed',e:"Can I have an extra blanket? It's freezing."},
+  {w:'wake up',i:'⏰',t:'phrasal verb',d:'to stop sleeping',e:'I usually wake up at seven, but on holiday I sleep longer.'},
+  {w:'roommate',i:'🧑‍🤝‍🧑',t:'noun',d:'a person you share a room with',e:'My roommate talks in her sleep!'},
+  {w:'snore',i:'😴',t:'verb',d:'to make a loud noise through your nose while you sleep',e:'Sorry, do I snore?'},
+  {w:'rule',i:'📋',t:'noun',d:'something that tells you what you must or must not do',e:'The hostel rules say no music after 10 p.m.',g:'rules'},
+  {w:'Wi-Fi',i:'📶',t:'noun',d:'a way of connecting to the internet without a cable',e:"What's the Wi-Fi password?"},
+  {w:'laundry',i:'🧺',t:'noun',d:'clothes that need to be washed; also a room where you wash them',e:'The laundry is in the basement.'},
+  {w:'tidy',i:'🧹',t:'adjective',d:'neat, with everything in the right place',e:'Please keep the kitchen tidy.',x:'opposite: messy'},
+  {w:'check out',i:'👋',t:'phrasal verb',d:'to pay and leave a hotel or hostel',e:'We have to check out by eleven o\'clock.',x:'opposite: check in'}
+],
+food:[
+  {w:'breakfast',i:'🥞',t:'noun',d:'the first meal of the day',e:'Breakfast is served from seven to ten.'},
+  {w:'starter',i:'🥗',t:'noun',d:'a small dish that you eat before the main part of a meal',e:"For a starter, I'll have the soup.",x:'AmE: appetizer'},
+  {w:'main course',i:'🍝',t:'noun',d:'the biggest part of a meal',e:"I'll have the chicken for my main course."},
+  {w:'dessert',i:'🍨',t:'noun',d:'sweet food that you eat at the end of a meal',e:"There's always room for dessert!",x:'not "desert" (= a dry, sandy place)'},
+  {w:'fish and chips',i:'🐟',t:'noun',d:'a typical British meal of fried fish and thick potato chips',e:'We ate fish and chips by the sea.'},
+  {w:'sour',i:'🍋',t:'adjective',d:'having a sharp taste, like a lemon',e:'This sweet is so sour that my eyes are watering!'},
+  {w:'salty',i:'🧂',t:'adjective',d:'tasting of salt or with too much salt in it',e:'The chips were too salty for me.'},
+  {w:'crisps',i:'🥔',t:'noun',d:'very thin slices of fried potato that you buy in a bag',e:'Do you want some crisps?',x:'AmE: chips'},
+  {w:'fresh',i:'🥬',t:'adjective',d:'recently made or picked; not old',e:'The bread is fresh from the oven.'},
+  {w:'allergic',i:'🥜',t:'adjective',d:'becoming ill when you eat, touch or breathe something',e:"I'm allergic to nuts.",x:'allergic to something'},
+  {w:'reservation',i:'📒',t:'noun',d:'an arrangement to keep a table, room or seat for you',e:"I've made a reservation for four people at eight.",x:'make a reservation'},
+  {w:'dish',i:'🍲',t:'noun',d:'food prepared in a particular way as part of a meal',e:'Haggis is a traditional Scottish dish.'},
+  {w:'taste',i:'👅',t:'verb',d:'to have a particular flavour',e:'This soup tastes amazing.',g:'tastes'},
+  {w:'slice',i:'🍕',t:'noun',d:'a thin, flat piece cut from something',e:'Can I have a slice of pizza?'}
+],
+friends:[
+  {w:'chat',i:'💬',t:'verb',d:'to talk in a friendly, informal way',e:'We chatted for hours in the kitchen.',g:'chatted'},
+  {w:'laugh',i:'😆',t:'verb',d:'to make sounds with your voice because something is funny',e:"Don't laugh at my accent!",x:'laugh at someone'},
+  {w:'honest',i:'💯',t:'adjective',d:'telling the truth',e:"To be honest, I didn't like the film.",x:'to be honest'},
+  {w:'kind',i:'💝',t:'adjective',d:'friendly and wanting to help other people',e:'It was really kind of you to help me.'},
+  {w:'boring',i:'🫠',t:'adjective',d:'not interesting',e:'The tour was so boring that I nearly fell asleep.',x:'opposite: exciting'},
+  {w:'interested',i:'🤔',t:'adjective',d:'wanting to know more about something',e:'Are you interested in football?',x:'interested in something'},
+  {w:'relaxed',i:'😌',t:'adjective',d:'calm and not worried',e:'Everyone was relaxed after a day at the beach.'},
+  {w:'lonely',i:'🥺',t:'adjective',d:'sad because you are alone',e:'I felt a bit lonely on my first night.'},
+  {w:'jealous',i:'😒',t:'adjective',d:'unhappy because someone has something that you want',e:'My sister was jealous of my trip.',x:'jealous of someone'},
+  {w:'apologise',i:'🙇',t:'verb',d:'to say sorry',e:'I want to apologise for being late.',x:'AmE: apologize'},
+  {w:'agree',i:'🙆',t:'verb',d:'to have the same opinion as someone',e:'I agree with you – the pizza yesterday was better.',x:'opposite: disagree'},
+  {w:'make friends',i:'🌈',t:'phrase',d:'to start a friendship with someone',e:"It's easy to make friends in a hostel."},
+  {w:'selfie',i:'🤳',t:'noun',d:'a photo that you take of yourself with your phone',e:"Let's take a selfie in front of the castle!"},
+  {w:'follow',i:'📲',t:'verb',d:'to choose to see someone\'s posts on social media',e:"Can I follow you? What's your username?"}
+]};
+
+// icon fixes so that no two cards in Base Camp share a picture
+const ICONFIX={'pack:pack':'📥','airport:check-in':'✍️','airport:security':'🔍','around:journey':'🚞','around:far':'🔭','pack:towel':'🛁','friends:nickname':'😜','airport:departure':'🪧','airport:arrival':'🎉','airport:board':'🛳️','around:corner':'↩️'};
+
+const NEWSTOPS=[
+{ id:'city', after:'food', name:'Out and about', place:'The city centre', icon:'📸', color:'#5C8DF0',
+  intro:"Museums, markets and shops. Time to explore – and maybe buy a souvenir.",
+  buddy:"I made a list of sights. It's 40 places long. We have two days. Let's prioritise!",
+  cards:[
+  {w:'sights',i:'📸',t:'noun',d:'interesting places that tourists visit',e:'We saw all the famous sights of London in one day.',x:'see the sights'},
+  {w:'museum',i:'🏛️',t:'noun',d:'a building where you can look at old, interesting or important things',e:'The museum is free on Sundays.'},
+  {w:'castle',i:'🏰',t:'noun',d:'a large, strong building with thick walls, built long ago to protect people',e:'Edinburgh Castle sits on top of an old volcano.'},
+  {w:'gallery',i:'🖼️',t:'noun',d:'a building where you can look at paintings and other art',e:'The National Gallery has paintings by Van Gogh.'},
+  {w:'guided tour',i:'🚩',t:'noun',d:'a visit to a place with a person who tells you about it',e:'We went on a guided tour of the old town.'},
+  {w:'tourist',i:'📷',t:'noun',d:'a person who visits a place on holiday',e:'In summer, the city is full of tourists.',g:'tourists'},
+  {w:'souvenir',i:'🗿',t:'noun',d:'a small thing that you buy to remember a place',e:'I bought a mug as a souvenir.',h:'Andenken'},
+  {w:'entrance',i:'🏁',t:'noun',d:'a door or gate where you go into a place',e:'Meet me at the main entrance.',x:'opposite: exit'},
+  {w:'opening hours',i:'🕘',t:'noun',d:'the times when a shop, museum or office is open',e:'Check the opening hours before you go.'},
+  {w:'closed',i:'🔒',t:'adjective',d:'not open',e:'Sorry, the shop is closed on Sundays.',x:'opposite: open'},
+  {w:'famous',i:'⭐',t:'adjective',d:'known by a lot of people',e:'Liverpool is famous for the Beatles.',x:'famous for something'},
+  {w:'square',i:'⛲',t:'noun',d:'an open area in a town with buildings around it',e:"Let's meet in the main square at noon."},
+  {w:'statue',i:'🗽',t:'noun',d:'a figure of a person or animal made of stone or metal',e:"There's a statue of a famous writer in the park."},
+  {w:'local',i:'🏘️',t:'adjective',d:'from or in the area where you are',e:'We ate at a small local restaurant.',x:'a local = a person who lives there'},
+  {w:'worth',i:'💎',t:'adjective',d:'good or useful enough to do, see or pay for',e:'The view from the top is worth the climb.',x:"it's worth visiting"},
+  {w:'free',i:'🆓',t:'adjective',d:'costing no money',e:'Entry to most museums in London is free.'},
+  {w:'cheap',i:'🪙',t:'adjective',d:'not costing much money',e:'Street food is cheap and delicious.',x:'opposite: expensive'},
+  {w:'expensive',i:'💸',t:'adjective',d:'costing a lot of money',e:'Taxis in London are really expensive.',x:'opposite: cheap'},
+  {w:'price',i:'🏷️',t:'noun',d:'the amount of money that you have to pay for something',e:"What's the price of this T-shirt?"},
+  {w:'cost',i:'💰',t:'verb',d:'to have a particular price',e:'How much does this cost?',x:'cost – cost – cost'},
+  {w:'receipt',i:'📃',t:'noun',d:'a piece of paper that shows what you bought and how much you paid',e:'Keep the receipt in case you want to take it back.',h:'Kassenbon'},
+  {w:'try on',i:'👗',t:'phrasal verb',d:'to put on clothes to see if they fit or look good',e:'Can I try on these jeans?'},
+  {w:'size',i:'📐',t:'noun',d:'how big or small something is, for example clothes or shoes',e:'Do you have this in a smaller size?'},
+  {w:'fit',i:'👖',t:'verb',d:'to be the right size for someone',e:"These shoes don't fit – they're too small."},
+  {w:'changing room',i:'🪞',t:'noun',d:'a room in a shop where you can try on clothes',e:'The changing rooms are at the back of the shop.',g:'changing rooms'},
+  {w:'shop assistant',i:'🧑‍💼',t:'noun',d:'a person who helps customers in a shop',e:'The shop assistant helped me find a jumper.',x:'AmE: sales clerk'},
+  {w:'market',i:'🍎',t:'noun',d:'a place outside or in a big hall where people sell food and other things',e:"On Saturdays there's a food market by the river."},
+  {w:'sale',i:'🛒',t:'noun',d:'a time when a shop sells things for less money than usual',e:'Everything is half price in the sale!',x:'on sale'}
+]},
+{ id:'outdoors', after:'friends', name:'Weather & nature', place:'The coast', icon:'🌦️', color:'#3FA9C9',
+  intro:"Beaches, hills and a lot of weather. Pack your raincoat.",
+  buddy:"The forecast says sun, rain, wind and sun again. That's one afternoon.",
+  cards:[
+  {w:'weather',i:'🌦️',t:'noun',d:'how hot, cold, wet, sunny or windy it is outside',e:'The weather in Scotland changes every five minutes.',x:'not "wether" or "whether"'},
+  {w:'forecast',i:'📺',t:'noun',d:'what the weather will probably be like',e:'The forecast says it will rain all weekend.',x:'weather forecast'},
+  {w:'sunny',i:'☀️',t:'adjective',d:'with a lot of sunshine',e:"It's sunny – let's go to the beach!"},
+  {w:'cloudy',i:'☁️',t:'adjective',d:'with a lot of clouds in the sky',e:"It was cloudy, so we couldn't see the mountains."},
+  {w:'windy',i:'💨',t:'adjective',d:'with a lot of wind',e:"It's too windy to use an umbrella."},
+  {w:'foggy',i:'🌫️',t:'adjective',d:'with thick, grey air near the ground that is hard to see through',e:"It was so foggy that we couldn't see the bridge."},
+  {w:'storm',i:'⛈️',t:'noun',d:'very bad weather with strong wind and rain',e:'A big storm is coming tonight.'},
+  {w:'temperature',i:'🌡️',t:'noun',d:'how hot or cold something is',e:'The temperature dropped to five degrees at night.'},
+  {w:'freezing',i:'🥶',t:'adjective',d:'very cold',e:"Close the window – it's freezing in here!"},
+  {w:'wet',i:'💧',t:'adjective',d:'covered in water',e:'My shoes got wet in the rain.',x:'opposite: dry'},
+  {w:'dry',i:'🏜️',t:'adjective',d:'without water',e:'Hang your towel outside so it gets dry.',x:'opposite: wet'},
+  {w:'sunburn',i:'🥵',t:'noun',d:'red, painful skin from too much sun',e:"Put on sun cream or you'll get sunburn."},
+  {w:'sun cream',i:'🧴',t:'noun',d:'cream that you put on your skin to protect it from the sun',e:"Don't forget sun cream, even when it's cloudy.",x:'AmE: sunscreen'},
+  {w:'beach',i:'🏖️',t:'noun',d:'an area of sand or small stones next to the sea',e:'We spent the whole day on the beach.'},
+  {w:'coast',i:'🌊',t:'noun',d:'the land next to the sea',e:'We drove along the coast to Cornwall.'},
+  {w:'wave',i:'🏄',t:'noun',d:'a line of water that moves across the sea',e:'The waves were perfect for surfing.',g:'waves'},
+  {w:'cliff',i:'🧗',t:'noun',d:'a high, steep wall of rock, often by the sea',e:"Don't go too close to the edge of the cliff!"},
+  {w:'hill',i:'⛰️',t:'noun',d:'an area of high land, smaller than a mountain',e:'From the top of the hill you can see the whole city.'},
+  {w:'hike',i:'🥾',t:'noun',d:'a long walk in the countryside or the mountains',e:'We went on a hike in the Lake District.',x:'go on a hike / go hiking'},
+  {w:'path',i:'➰',t:'noun',d:'a narrow way that people walk along',e:'Follow the path along the river.'},
+  {w:'lake',i:'🏞️',t:'noun',d:'a large area of water with land all around it',e:'We swam in the lake – the water was ice cold!'},
+  {w:'island',i:'🏝️',t:'noun',d:'a piece of land with water all around it',e:'You can take a boat to the island.',x:'the "s" is silent'},
+  {w:'wildlife',i:'🦌',t:'noun',d:'animals and plants that live in nature',e:'Scotland is great for wildlife – we saw seals and deer.'},
+  {w:'tent',i:'⛺',t:'noun',d:'a shelter made of cloth that you sleep in when you go camping',e:'It took us an hour to put up the tent.',x:'put up a tent'},
+  {w:'campsite',i:'🏕️',t:'noun',d:'a place where people can stay in tents',e:'The campsite has showers and a small shop.'},
+  {w:'sunset',i:'🌇',t:'noun',d:'the time in the evening when the sun goes down',e:'We watched the sunset from the beach.',x:'opposite: sunrise'},
+  {w:'outdoors',i:'🌳',t:'adverb',d:'outside, not in a building',e:"When it's sunny, we eat outdoors.",x:'opposite: indoors'},
+  {w:'nature',i:'🍃',t:'noun',d:'plants, animals, the land and the weather; everything not made by people',e:'I love being out in nature.'}
+]},
+{ id:'help', after:'outdoors', name:'When things go wrong', place:'The help desk', icon:'🆘', color:'#E5675E',
+  intro:"Lost wallet, flat battery, a headache – no panic. Here's how to get help.",
+  buddy:"Okay, small problem. I can't find my wallet. Medium problem: or my phone.",
+  cards:[
+  {w:'problem',i:'❓',t:'noun',d:'something that is difficult or goes wrong',e:'Is there a problem with your room?'},
+  {w:'lose',i:'🫥',t:'verb',d:'to not be able to find something',e:'I always lose my sunglasses.',x:'lose – lost – lost'},
+  {w:'wallet',i:'👛',t:'noun',d:'a small flat case for money and cards',e:'My wallet is in my back pocket.'},
+  {w:'steal',i:'🦹',t:'verb',d:'to take something that belongs to someone else',e:'Someone tried to steal my bike.',x:'steal – stole – stolen'},
+  {w:'police station',i:'🚓',t:'noun',d:'the building where the police work',e:'Ask at the police station if someone found your bag.'},
+  {w:'emergency',i:'🚨',t:'noun',d:'a dangerous situation where you need help quickly',e:'In an emergency, call 999 in the UK.'},
+  {w:'ambulance',i:'🚑',t:'noun',d:'a vehicle that takes ill or hurt people to hospital',e:'They called an ambulance after he fell off his bike.'},
+  {w:"chemist's",i:'💊',t:'noun',d:'a shop where you can buy medicine',e:"You can buy plasters at the chemist's.",x:'AmE: pharmacy, drugstore'},
+  {w:'medicine',i:'🧪',t:'noun',d:'something you take when you are ill to make you better',e:'Take this medicine three times a day.'},
+  {w:'headache',i:'🤕',t:'noun',d:'a pain in your head',e:"I've got a terrible headache.",x:'stomach ache, toothache'},
+  {w:'ill',i:'🤒',t:'adjective',d:'not feeling well',e:'I felt ill after the long bus ride.',x:'AmE: sick'},
+  {w:'hurt',i:'😣',t:'verb',d:'to feel pain or to cause pain',e:'My feet hurt after walking all day.',x:'hurt – hurt – hurt'},
+  {w:'plaster',i:'🩹',t:'noun',d:'a small piece of material that you stick over a cut',e:'Have you got a plaster? I cut my finger.',x:'AmE: Band-Aid'},
+  {w:'doctor',i:'🩺',t:'noun',d:'a person whose job is to help people who are ill',e:'You should see a doctor about that cough.'},
+  {w:'cough',i:'😷',t:'noun',d:'the noise you make when air comes out of your throat suddenly',e:"I've had a cough since we arrived."},
+  {w:'broken',i:'💔',t:'adjective',d:'damaged; not working any more',e:'My phone screen is broken.'},
+  {w:'battery',i:'🔋',t:'noun',d:'the part of a phone or other device that stores power',e:'My battery is almost empty – can I charge my phone here?',x:'a flat battery'},
+  {w:'repair',i:'🔧',t:'verb',d:'to fix something that is broken',e:'Can you repair my bike?'},
+  {w:'mistake',i:'❌',t:'noun',d:'something that is wrong or that you did wrong',e:'Sorry, I made a mistake – I booked the wrong date.',x:'make a mistake (not "do")'},
+  {w:'wrong',i:'👎',t:'adjective',d:'not correct; not the right one',e:'We took the wrong bus and ended up by the sea.',x:'opposite: right'},
+  {w:'complain',i:'😠',t:'verb',d:'to say that you are not happy about something',e:'We complained about the noise.',g:'complained',x:'complain about something'},
+  {w:'refund',i:'💳',t:'noun',d:'money that you get back, for example when you return something',e:'The airline gave us a refund for the cancelled flight.'},
+  {w:'worried',i:'😟',t:'adjective',d:'unhappy because you think something bad might happen',e:"Don't be worried – we'll find your bag.",x:'worried about something'},
+  {w:'calm down',i:'🧘',t:'phrasal verb',d:'to stop being angry, upset or excited',e:"Calm down, it's only a small scratch."},
+  {w:'lost property',i:'📦',t:'noun',d:'a place where things that people have lost are kept',e:'I found my scarf at the lost property office.',x:'AmE: lost and found'},
+  {w:'insurance',i:'📄',t:'noun',d:'an agreement where you pay a company and it helps you with money if something bad happens',e:'Do you have travel insurance?'},
+  {w:'contact',i:'☎️',t:'verb',d:'to call, write to or speak to someone',e:'Contact your parents if you have a problem.'},
+  {w:'safe',i:'🛟',t:'adjective',d:'not in danger; protected',e:'Keep your passport in a safe place.',x:'opposite: dangerous'}
+]}
+];
+
+// merge
+BASECAMP.forEach(s=>{if(ADD[s.id])s.cards=s.cards.concat(ADD[s.id])});
+NEWSTOPS.forEach(n=>{const i=BASECAMP.findIndex(s=>s.id===n.after);BASECAMP.splice(i+1,0,n)});
+BASECAMP.forEach(s=>s.cards.forEach(c=>{const k=s.id+':'+c.w.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(ICONFIX[k])c.i=ICONFIX[k]}));
+</script>
+<script>(function(){
+'use strict';
+const KEY='wordtrip-v1';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+const CARDS={};           // id -> card
+const STOPS=BASECAMP.map(s=>{s.ids=s.cards.map(c=>{c.id=s.id+':'+slug(c.w);c.stop=s.id;CARDS[c.id]=c;return c.id});return s});
+const STOPMAP={};STOPS.forEach(s=>STOPMAP[s.id]=s);
+
+/* ---------- state ---------- */
+let S;
+function fresh(){return{v:1,c:{},day:'',newToday:0,steps:0,last:{},placed:false,fast:{},packs:[],route:'base',buddyName:'Robin'}}
+let mem=null;
+function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){S=mem||fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}}
+load();
+function rollDay(){const t=today();if(S.day!==t){S.day=t;S.newToday=0;S.steps=0}}
+rollDay();
+// packs into CARDS
+function registerPacks(){S.packs.forEach(p=>{p.ids=p.cards.map((c,i)=>{const id='p'+p.id+':'+i;CARDS[id]=Object.assign({},c,{id,stop:'pack:'+p.id,i:c.i||p.icon||'📌',t:c.t||''});return id})})}
+registerPacks();
+
+/* ---------- scoring ---------- */
+const TIERS=[{n:'New',c:'var(--t0)'},{n:'Spotted',c:'var(--t1)'},{n:'Getting there',c:'var(--t2)'},{n:'Almost there',c:'var(--t3)'},{n:'Mastered',c:'var(--t4)'}];
+const st=id=>S.c[id];
+const seen=id=>!!S.c[id];
+function tier(id){const c=S.c[id];if(!c)return 0;const s=c.s;if(s>=85&&c.p)return 4;if(s>=60)return 3;if(s>=40)return 2;if(s>=20)return 1;return 0}
+function collect(id,s){if(!S.c[id]){S.c[id]={s:s||0,d:'',g:0,p:false,w:0,l:today()};S.newToday++}}
+const dots=t=>`<span class="dots" aria-label="${TIERS[t].n}">${[1,2,3,4].map(i=>`<i class="${t>=i?'on':''}" style="${t>=i?'background:'+(t===4?'#E39A00':'#F2B233'):''}"></i>`).join('')}</span>`;
+const pctOf=id=>S.c[id]?Math.round(S.c[id].s):0;
+function daysSince(d){if(!d)return 99;const a=new Date(d+'T12:00:00'),b=new Date(today()+'T12:00:00');return Math.round((b-a)/864e5)}
+const GAP=[1,1,2,4,10];
+function isDue(id){const c=S.c[id];if(!c||!CARDS[id])return false;return daysSince(c.l||c.d)>=GAP[tier(id)]}
+function dueIds(){return Object.keys(S.c).filter(isDue).sort((a,b)=>S.c[a].s-S.c[b].s)}
+function tierCounts(ids){const n=[0,0,0,0,0];ids.forEach(id=>n[tier(id)]++);return n}
+function tierBar(ids,h){const n=tierCounts(ids),tot=ids.length||1;return `<div class="tbar" style="height:${h||12}px">${[4,3,2,1,0].map(t=>n[t]?`<i style="width:${n[t]/tot*100}%;background:${TIERS[t].c}" title="${TIERS[t].n}: ${n[t]}"></i>`:'').join('')}</div>`}
+function tierLegend(ids){const n=tierCounts(ids);return `<div class="legend">${[4,3,2,1,0].map(t=>`<span><i style="background:${TIERS[t].c}"></i>${TIERS[t].n} <b>${n[t]}</b></span>`).join('')}</div>`}
+function award(id,kind,ok){
+  collect(id,0);const c=S.c[id];const t=today();c.l=t;if(c.d!==t){c.d=t;c.g=0}
+  const before=c.s;
+  if(ok){let g=kind==='prod'?15:8;g=Math.max(0,Math.min(g,25-c.g));c.s=Math.min(100,c.s+g);c.g+=g;if(kind==='prod')c.p=true}
+  else{c.s=Math.max(0,c.s-6);c.w++}
+  return c.s-before;
+}
+
+/* ---------- routes ---------- */
+function routeStops(){ if(S.route==='base')return STOPS; const p=S.packs.find(p=>p.id===S.route); if(!p){S.route='base';return STOPS} return [{id:'pack:'+p.id,name:p.name,icon:p.icon,ids:p.ids,place:'Teacher list',intro:'A list from your teacher.',buddy:"New list from your teacher! Let's get through it together."}]}
+function stopOf(id){if(STOPMAP[id])return STOPMAP[id];if(id.startsWith('pack:')){const p=S.packs.find(p=>'pack:'+p.id===id);if(p)return{id,name:p.name,icon:p.icon,ids:p.ids,place:'Teacher list',intro:'A list from your teacher.',buddy:"New list from your teacher! Let's get through it together."}}return null}
+function status(stop){
+  const n=stop.ids.length, col=stop.ids.filter(seen).length;
+  const good=stop.ids.filter(id=>seen(id)&&S.c[id].s>=50).length;
+  const mast=stop.ids.filter(id=>tier(id)===4).length;
+  let state='none';
+  if(col===n)state='arrived';
+  if(S.fast[stop.id]||good>=Math.ceil(n*.7))state='explored';
+  if(mast>=Math.ceil(n*.8))state='mastered';
+  if(col>0&&state==='none')state='started';
+  return{n,col,good,mast,state};
+}
+function currentStop(stops){stops=stops||routeStops();return stops.find(s=>{const x=status(s).state;return x!=='explored'&&x!=='mastered'})||null}
+
+const GAMES={
+  discover:{name:'New words',icon:'🃏',sub:n=>`Flip ${n} new cards and add them to your journal.`},
+  baggage:{name:'Baggage claim',icon:'🧳',sub:n=>`Grab the right suitcase for each meaning. ${n} words.`},
+  gate:{name:'Gate change',icon:'🚪',sub:n=>`Pick the word that fits the sentence. ${n} questions.`},
+  postcard:{name:'Postcard home',icon:'✉️',sub:n=>`Type the missing word on each postcard. ${n} cards.`},
+  check:{name:'Boarding check',icon:'🎫',sub:n=>`A quick mixed test of ${n} words.`}
+};
+const ORDER=['baggage','gate','postcard'];
+
+function weakest(ids,n){return ids.filter(seen).sort((a,b)=>(S.c[a].s-S.c[b].s)||(Math.random()-.5)).slice(0,n)}
+function reviewPool(excludeStop,n){
+  const ids=Object.keys(S.c).filter(id=>CARDS[id]&&CARDS[id].stop!==excludeStop&&tier(id)<4);
+  return weakest(ids,n);
+}
+function planGame(kind,stop){
+  const size={baggage:6,gate:8,postcard:6,check:10}[kind];
+  let ids=weakest(stop.ids,size);
+  if(kind!=='check'&&ids.length>=4){const rev=reviewPool(stop.id,2);ids=ids.slice(0,size-rev.length).concat(rev)}
+  return ids.length>=3?{k:kind,stop:stop.id,ids:shuffle(ids)}:null;
+}
+function nextStep(){
+  const stops=routeStops();
+  const stop=currentStop(stops);
+  if(!stop){ // route done: review
+    const all=[].concat(...stops.map(s=>s.ids));
+    const lg=(S.lastG||{})[S.route];const k=ORDER[(ORDER.indexOf(lg)+1)%ORDER.length];
+    const ids=weakest(all,8);
+    return{k,stop:stops[stops.length-1].id,ids:shuffle(ids),review:true};
+  }
+  const unseen=stop.ids.filter(id=>!seen(id));
+  const lastk=S.last[S.route]||'';
+  if(unseen.length&&S.newToday<20&&(lastk!=='discover'||stop.ids.filter(seen).length<4)){
+    return{k:'discover',stop:stop.id,ids:unseen.slice(0,5)};
+  }
+  const lg=(S.lastG||{})[S.route];const k=ORDER.includes(lg)?ORDER[(ORDER.indexOf(lg)+1)%ORDER.length]:'baggage';
+  const p=planGame(k,stop);
+  if(p)return p;
+  return{k:'discover',stop:stop.id,ids:unseen.slice(0,5)};
+}
+
+/* ---------- speech ---------- */
+let VOICES=[];
+function voiceScore(v){let s=0;const n=v.name||'';
+  if(/^en[-_]GB/i.test(v.lang))s+=40;else if(/^en[-_](IE|AU|NZ)/i.test(v.lang))s+=30;else if(/^en[-_]US/i.test(v.lang))s+=25;else if(/^en/i.test(v.lang))s+=15;else return -1;
+  if(/natural|neural|online|premium|enhanced/i.test(n))s+=30;if(/google/i.test(n))s+=20;if(/microsoft (hazel|george|susan|libby|sonia|ryan)/i.test(n))s+=8;
+  return s}
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>voiceScore(v)>=0).sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){VOICES=[]}return VOICES}
+function curVoice(){if(!VOICES.length)loadVoices();return (S.voice&&VOICES.find(v=>v.name===S.voice))||VOICES[0]||null}
+try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(tab==='more'&&S.placed&&!G)renderMore()}}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=curVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=S.rate||.92;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- fx ---------- */
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function sparks(el){if(reduce||!el)return;const r=el.getBoundingClientRect();const cols=['#FFC94A','#FF7A59','#4BA3E3','#2BB3A3','#EF6F9C'];for(let i=0;i<16;i++){const s=document.createElement('i');s.className='spark';s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height/2)+'px';s.style.background=cols[i%5];const a=Math.random()*Math.PI*2,d=50+Math.random()*70;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- buddy ---------- */
+function avatar(mood){
+  const mouth={happy:'M40 66 Q50 76 60 66',wow:'M46 68 a4 5 0 1 0 8 0 a4 5 0 1 0 -8 0',oops:'M41 70 Q50 64 59 70',wink:'M40 66 Q50 76 60 66'}[mood||'happy'];
+  const eyeR=mood==='wink'?'<path d="M58 52 q5 -4 10 0" stroke="#26304A" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="63" cy="52" r="4" fill="#26304A"/>';
+  return `<svg class="avatar" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#8FD3F5"/><path d="M14 100 Q16 78 50 76 Q84 78 86 100Z" fill="#FF7A59"/><path d="M28 80 L34 100 M72 80 L66 100" stroke="#FFC94A" stroke-width="6"/><circle cx="50" cy="52" r="24" fill="#F3C9A0"/><path d="M25 46 Q26 22 50 22 Q76 22 76 46 Q66 34 50 36 Q36 34 25 46Z" fill="#5B3A29"/><path d="M24 40 Q50 18 77 40 L80 44 Q50 30 21 44Z" fill="#2BB3A3"/><circle cx="37" cy="52" r="4" fill="#26304A"/>${eyeR}<circle cx="32" cy="60" r="4" fill="#F7A99A" opacity=".6"/><circle cx="68" cy="60" r="4" fill="#F7A99A" opacity=".6"/><path d="${mouth}" stroke="#26304A" stroke-width="3" fill="${mood==='wow'?'#26304A':'none'}" stroke-linecap="round"/></svg>`;
+}
+const CHEERS=["Nice one!","You're on fire!","Easy, right?","Look at you go!","Brilliant!","That's the one!"];
+const OOPS=["Close – look again.","Not quite. Next time!","Tricky one.","Happens to everyone."];
+
+/* ---------- navigation ---------- */
+let tab='trip';
+const nav=$('#nav');
+nav.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;render()});
+function showNav(on){nav.hidden=!on;nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
+function render(){rollDay();save();window.scrollTo(0,0);
+  if(!S.placed)return renderWelcome();
+  if(needClass())return renderClass();
+  showNav(true);if(tab!=='trip')showChip(false);
+  ({trip:renderTrip,journal:renderJournal,passport:renderPassport,more:renderMore})[tab]();
+}
+
+/* ---------- welcome + placement ---------- */
+function renderWelcome(){
+  showNav(false);
+  app.innerHTML=`<div class="welcome">${avatar('happy')}<h1>Hi, I'm Robin!</h1>
+  <p>I'm your travel buddy. We're going on a trip together, and on the way you'll collect words for your English.</p>
+  <p style="margin-bottom:16px"><b style="color:var(--ink)">Our first stop is Base Camp:</b> packing, the airport, getting around, food, the city, friends, the outdoors – and what to do when things go wrong.<br>Already know some of it? Take the quick check and skip what you know.</p>
+  <div style="display:grid;gap:12px;max-width:360px;margin:0 auto">
+  <button class="btn wide" id="qc">Quick check (3 minutes)</button>
+  <button class="btn ghost wide" id="start">Start at the beginning</button></div></div>`;
+  $('#qc').onclick=()=>placement();
+  $('#start').onclick=()=>{S.placed=true;save();render()};
+}
+function placement(){
+  const qs=[];STOPS.forEach(s=>shuffle(s.ids).slice(0,2).forEach(id=>qs.push(id)));
+  const right={};let i=0;
+  function q(){
+    if(i>=qs.length)return finish();
+    const id=qs[i],c=CARDS[id],stop=STOPMAP[c.stop];
+    const opts=shuffle([id].concat(shuffle(stop.ids.filter(x=>x!==id)).slice(0,3)));
+    app.innerHTML=`<div class="gtop"><button class="x" id="qx" aria-label="Stop">✕</button><div class="bar"><i style="width:${i/qs.length*100}%"></i></div></div>
+    <div class="gname">🎒 Quick check · ${i+1} of ${qs.length}</div>
+    <div class="prompt">Which word means: <br><span style="color:#1F6FA8">${esc(c.d)}</span>?</div>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-id="${o}">${esc(CARDS[o].w)}</button>`).join('')}
+    <button class="opt" data-id="" style="color:var(--soft);font-weight:700">I don't know</button></div>`;
+    $('#qx').onclick=()=>{S.placed=true;save();render()};
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.id===id){right[c.stop]=(right[c.stop]||0)+1}i++;q()});
+  }
+  function finish(){
+    const skip=STOPS.filter(s=>right[s.id]===2);
+    skip.forEach(s=>{S.fast[s.id]=true;s.ids.forEach(id=>{collect(id,50)})});
+    S.newToday=0;S.placed=true;save();
+    const start=currentStop(STOPS);
+    app.innerHTML=`<div class="welcome">${avatar(skip.length?'wow':'happy')}<h1>${skip.length?'Nice – you know your stuff!':'Perfect, we start together.'}</h1>
+    <p>${skip.length?`You can skip <b style="color:var(--ink)">${skip.map(s=>s.name).join(', ')}</b>. Those words are already in your journal, and they'll pop up now and then so you don't forget them.`:"No problem – that's exactly what Base Camp is for. We'll take it step by step."}</p>
+    ${start?`<p>Your first stop: <b style="color:var(--ink)">${start.icon} ${start.name}</b></p>`:''}
+    <button class="btn" id="go">Let's go</button></div>`;
+    $('#go').onclick=()=>{tab='trip';render()};
+  }
+  q();
+}
+
+/* ---------- trip (home) ---------- */
+function stopRow(s,cur,idx,curIdx){
+  const x=status(s);
+  const fog=curIdx>=0&&idx>curIdx+1;
+  const pct=n=>x.n?n/x.n*100:0;
+  const badge={mastered:'<span class="badge gold">Mastered</span>',explored:'<span class="badge">Explored</span>',arrived:'<span class="badge">Arrived</span>'}[x.state]||(cur?'<span class="badge here">You are here</span>':'');
+  return `<button class="stop ${cur?'current':''} ${fog?'fog':''}" data-stop="${esc(s.id)}">
+    <span class="pin" style="${x.state==='mastered'?'border-color:var(--t4)':x.state==='explored'?'border-color:var(--teal)':''}">${s.icon}</span>
+    <span class="meta"><b>${esc(s.name)}</b><small>${x.col?`${x.col}/${x.n} words · ${x.good} good · ${x.mast} mastered`:`${esc(s.place||'')} · ${x.n} words`}</small>
+    ${tierBarFull(s.ids,7)}</span>${badge}</button>`;
+}
+function tierBarFull(ids,h){const n=tierCounts(ids.filter(seen)),tot=ids.length||1;return `<span class="tbar" style="height:${h}px;display:flex">${[4,3,2,1,0].map(t=>n[t]?`<i style="width:${n[t]/tot*100}%;background:${TIERS[t].c}"></i>`:'').join('')}</span>`}
+function progressCard(){
+  const ids=Object.keys(S.c).filter(id=>CARDS[id]);if(!ids.length)return '';
+  const due=dueIds();const n=tierCounts(ids);
+  return `<div class="card prog-card" style="margin-top:14px"><div class="pc-head"><div><b class="pc-big">${ids.length}</b> words collected</div><div class="pc-m"><b>${n[4]}</b> mastered</div></div>
+   ${tierBar(ids,14)}${tierLegend(ids)}
+   <div class="row" style="margin-top:12px"><button class="btn ghost small" id="toJ">📖 Open journal</button>${due.length>=3?`<button class="btn sky small" id="rev">🔁 Review ${Math.min(due.length,10)} words</button>`:`<button class="btn sky small" id="pr8">🎯 Practise weakest</button>`}</div>
+   ${due.length>=3?`<p class="muted" style="margin:8px 2px 0;font-size:13px">${due.length} word${due.length===1?' is':'s are'} starting to fade – a quick review keeps them.</p>`:''}</div>`;
+}
+function renderTrip(){
+  const step=nextStep();const stop=stopOf(step.stop)||STOPS[0];
+  const stops=routeStops();const cur=currentStop(stops);const curIdx=cur?stops.indexOf(cur):-1;
+  const done=S.steps>=3;
+  const line=step.review?"We've seen everything here! Let's keep the words fresh so they stick.":done&&S.steps===3?"Three steps today – that's the goal! Anything extra is a bonus.":(step.k==='discover'&&!stop.ids.some(seen))?stop.buddy:pickLine(step.k);
+  const route=S.route==='base';
+  app.innerHTML=`<div class="top"><div class="logo"><span class="dot">✈</span><div>Wordtrip<small>${route?'Base Camp':'Teacher list'}</small></div></div>
+  <div class="goal" title="Daily goal: 3 steps">${[0,1,2].map(i=>`<i class="${S.steps>i?'on':''}"></i>`).join('')} today</div></div>
+  <div class="card hero"><div class="sky">${stop.icon}</div>
+   <div class="buddy">${avatar(step.k==='discover'?'happy':'wink')}<div class="bubble"><b>Robin</b>${esc(line)}</div></div>
+   <span class="chip">${stop.icon} ${esc(stop.name)}${step.review?' · review':''}</span>
+   <h2 class="step-title">${GAMES[step.k].icon} ${GAMES[step.k].name}</h2>
+   <p class="step-sub">${GAMES[step.k].sub(step.ids.length)}</p>
+   <button class="btn wide" id="go">Let's go</button></div>
+  ${progressCard()}
+  ${route?`<div class="sec"><h2>Base Camp</h2><span>${STOPS.filter(s=>['explored','mastered'].includes(status(s).state)).length} of ${STOPS.length} stops explored</span></div>
+  <div class="route">${stops.map((s,i)=>stopRow(s,s===cur,i,curIdx)).join('')}</div>
+  <div class="region"><span class="big">🇬🇧</span><div><b style="color:var(--ink)">Next region: United Kingdom</b><br><span class="muted">England, Scotland, Wales, Northern Ireland – coming soon</span></div></div>`
+  :`<div style="margin-top:16px"><button class="btn ghost wide" id="toBase">⛺ Back to Base Camp</button></div>`}
+  ${S.packs.length?`<div class="sec"><h2>Lists from your teacher</h2><span>${S.packs.length}</span></div>${S.packs.map(p=>{const x=status(stopOf('pack:'+p.id));return `<button class="pack" data-pack="${esc(p.id)}"><span class="e">${p.icon}</span><span class="meta"><b>${esc(p.name)}</b><small class="muted">${x.col}/${x.n} words${S.route===p.id?' · active':''}</small></span><span class="badge ${S.route===p.id?'here':''}">${S.route===p.id?'Travelling':'Open'}</span></button>`}).join('')}`:''}
+  <p class="muted" style="text-align:center;margin-top:26px">Nothing is locked – tap any stop to practise it.</p>
+  <a class="sister" href="${esc(ggLink())}" target="_blank" rel="noopener"><span class="e">🏋️</span><span><b>Grammar Gym</b><small>Practise grammar, spelling and tricky words – same class, separate app.</small></span><span class="arr">↗</span></a>`;
+  showChip(true);
+  $('#go').onclick=()=>startGame(step);
+  const tj=$('#toJ');if(tj)tj.onclick=()=>{tab='journal';render()};
+  const rv=$('#rev');if(rv)rv.onclick=()=>practiceSheet(dueIds().slice(0,10),'Review','Words that are starting to fade','home');
+  const p8=$('#pr8');if(p8)p8.onclick=()=>practiceSheet(weakest(Object.keys(S.c).filter(id=>CARDS[id]),10),'Practise','Your weakest words','home');
+  const tb=$('#toBase');if(tb)tb.onclick=()=>{S.route='base';render()};
+  app.querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>stopSheet(stopOf(b.dataset.stop)));
+  app.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>packSheet(b.dataset.pack));
+}
+function pickLine(k){
+  const L={baggage:["Our bags are on the belt! Grab the right ones.","Quick, the suitcases are coming!"],gate:["Gate change! Let's check we know where we're going.","Sentences with gaps – you're good at these."],postcard:["Let's write a postcard home. Spelling counts!","Time to type. This is where words really stick."],discover:["New words incoming!","Ready for some new ones?"],check:["Quick check before we board."]};
+  const a=L[k]||L.discover;return a[Math.floor(Math.random()*a.length)];
+}
+function sheet(html){
+  const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="sheet">${html}</div>`;
+  v.onclick=e=>{if(e.target===v)v.remove()};document.body.appendChild(v);return v;
+}
+function stopSheet(s){
+  if(!s)return;const x=status(s);const unseen=s.ids.filter(id=>!seen(id));
+  const v=sheet(`<div class="buddy">${avatar('happy')}<div class="bubble"><b>${esc(s.place||'')}</b>${esc(s.intro)}</div></div>
+  <h2>${s.icon} ${esc(s.name)}</h2><p class="muted" style="margin-bottom:8px">${x.col} of ${x.n} words collected · ${x.good} practised well · ${x.mast} mastered</p>${tierBarFull(s.ids,12)}${x.col?tierLegend(s.ids.filter(seen)):''}
+  <div class="list">
+   <button class="lbtn" data-k="discover" ${unseen.length?'':'disabled style="opacity:.5"'}><span class="e">🃏</span><span>New words<small>${unseen.length?`${Math.min(5,unseen.length)} of ${unseen.length} still to discover`:'All discovered'}</small></span></button>
+   ${['baggage','gate','postcard','check'].map(k=>`<button class="lbtn" data-k="${k}" ${x.col>=3?'':'disabled style="opacity:.5"'}><span class="e">${GAMES[k].icon}</span><span>${GAMES[k].name}<small>${x.col>=3?GAMES[k].sub({baggage:6,gate:8,postcard:6,check:10}[k]).replace(/\d+/,Math.min(x.col,{baggage:6,gate:8,postcard:6,check:10}[k])):'Discover a few words first'}</small></span></button>`).join('')}
+  </div><button class="btn ghost wide" id="close">Close</button>`);
+  v.querySelector('#close').onclick=()=>v.remove();
+  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.disabled)return;v.remove();const k=b.dataset.k;
+    if(k==='discover')startGame({k,stop:s.id,ids:unseen.slice(0,5)},true);
+    else{const size={baggage:6,gate:8,postcard:6,check:10}[k];startGame({k,stop:s.id,ids:shuffle(weakest(s.ids,size))},true)}});
+}
+function packSheet(pid){
+  const p=S.packs.find(p=>p.id===pid);if(!p)return;
+  const v=sheet(`<h2>${p.icon} ${esc(p.name)}</h2><p class="muted">${p.cards.length} words from your teacher</p>
+   <div class="list"><button class="lbtn" id="travel"><span class="e">🧭</span><span>${S.route===p.id?'This is your active route':'Travel here now'}<small>Robin suggests the next step for this list</small></span></button></div>
+   <button class="btn ghost wide" id="close">Close</button>`);
+  v.querySelector('#close').onclick=()=>v.remove();
+  v.querySelector('#travel').onclick=()=>{S.route=p.id;v.remove();render()};
+}
+
+/* ---------- games ---------- */
+let G=null;
+function startGame(step,free,origin){
+  showNav(false);
+  G={k:step.k,stop:step.stop,ids:step.ids.filter(id=>CARDS[id]),i:0,res:{},before:{},free:!!free,route:S.route,combo:0,origin:origin||(free?'trip':'path'),title:step.title||''};
+  G.bt={};G.review=!!step.review;G.ids.forEach(id=>{G.before[id]=S.c[id]?S.c[id].s:null;G.bt[id]=tier(id)});
+  if(!G.ids.length){toast('Nothing to practise here yet.');return render()}
+  ({discover:gDiscover,baggage:gBaggage,gate:gChoice,postcard:gType,check:gCheck})[G.k]();
+}
+function gtop(){
+  return `<div class="gtop"><button class="x" id="quit" aria-label="Back to the map">✕</button><div class="bar"><i style="width:${G.i/G.ids.length*100}%"></i></div></div>
+  <div class="gname">${GAMES[G.k].icon} ${GAMES[G.k].name}${G.combo>=2?` <span class="badge gold">${G.combo} in a row</span>`:''}</div>`;
+}
+function wireQuit(){$('#quit').onclick=()=>{if(Object.keys(G.res).length)finish();else{const o=G.origin;G=null;if(o==='journal')tab='journal';render()}}}
+function distractors(id,n){
+  const c=CARDS[id];const st=stopOf(c.stop);
+  let pool=(st?st.ids:[]).filter(x=>x!==id);
+  const same=pool.filter(x=>CARDS[x].t===c.t);
+  let pick=shuffle(same).slice(0,n);
+  if(pick.length<n)pick=pick.concat(shuffle(pool.filter(x=>!pick.includes(x))).slice(0,n-pick.length));
+  if(pick.length<n)pick=pick.concat(shuffle(Object.keys(S.c).filter(x=>x!==id&&!pick.includes(x)&&CARDS[x])).slice(0,n-pick.length));
+  return pick;
+}
+function gapOf(c){
+  if(!c.e)return null;const form=c.g||c.w;
+  const re=new RegExp('(^|[^A-Za-z])('+form.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','i');
+  const m=c.e.match(re);if(!m)return null;
+  const at=m.index+m[1].length;return{before:c.e.slice(0,at),after:c.e.slice(at+m[2].length),form:c.e.substr(at,m[2].length)};
+}
+function mark(id,kind,ok){const d=award(id,kind,ok);G.res[id]=G.res[id]===false?false:ok;if(ok){G.combo++;buzz(30)}else{G.combo=0;buzz([40,60,40])}save();return d}
+
+// Discover (flip & sort)
+function gDiscover(){
+  if(G.i>=G.ids.length)return finish();
+  const id=G.ids[G.i],c=CARDS[id];const gp=gapOf(c);
+  const ex=gp?`${esc(gp.before)}<mark>${esc(gp.form)}</mark>${esc(gp.after)}`:esc(c.e||'');
+  app.innerHTML=gtop()+`<div class="flip" id="flip"><div class="inner">
+   <div class="face front"><div class="emo">${c.i||'📌'}</div><div class="word">${esc(c.w)}</div><div class="type">${esc(c.t||'')}</div><button class="speak" id="sp" aria-label="Listen">🔊</button><div class="tap">Tap the card to turn it over</div></div>
+   <div class="face back"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:var(--head);font-size:24px">${c.i||''} ${esc(c.w)}</b><button class="speak" id="sp2" aria-label="Listen">🔊</button></div>
+    <div class="def">${esc(c.d)}</div>${c.e?`<div class="ex">${ex}</div>`:''}
+    ${c.x?`<div class="note">💡 ${esc(c.x)}</div>`:''}${c.h?`<div class="note">🇩🇪 ${esc(c.h)}</div>`:''}</div></div></div>
+  <div class="row" id="acts" style="visibility:hidden"><button class="btn ghost" data-a="0">${G.review?'Still tricky':'New to me'}</button><button class="btn teal" data-a="1">${G.review?'I know it':'I knew it'}</button></div>`;
+  wireQuit();
+  const f=$('#flip');
+  const flip=()=>{f.classList.toggle('on');$('#acts').style.visibility='visible'};
+  f.onclick=e=>{if(e.target.closest('.speak'))return;flip()};
+  $('#sp').onclick=()=>say(c.w);$('#sp2').onclick=()=>say(c.w+'. '+(c.e||''));
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const knew=b.dataset.a==='1';const isNew=!seen(id);collect(id,knew?20:5);
+    if(!isNew&&knew)award(id,'rec',true);
+    G.res[id]=G.review?knew:true;G.i++;save();gDiscover();
+  });
+}
+
+// Baggage claim (match meanings to suitcases)
+function gBaggage(){
+  const order=shuffle(G.ids);let k=0;const wrongOnce={};
+  function draw(){
+    if(k>=order.length){G.i=G.ids.length;return finish()}
+    G.i=k;const id=order[k],c=CARDS[id];
+    app.innerHTML=gtop()+`<div class="tag"><small>Find the word for</small>${esc(c.d)}</div>
+    <div class="belt"><div class="bags">${G.ids.map(b=>`<button class="bag ${order.indexOf(b)<k?'gone':''}" data-id="${b}">${esc(CARDS[b].w)}</button>`).join('')}</div></div>
+    <div class="feedback" id="fb"></div>`;
+    wireQuit();
+    app.querySelectorAll('.bag').forEach(b=>b.onclick=()=>{
+      if(b.dataset.id===id){
+        if(!wrongOnce[id])mark(id,'rec',true);
+        sparks(b);b.classList.add('gone');say(c.w);k++;setTimeout(draw,reduce?150:550);
+      }else{
+        shake(b);if(!wrongOnce[id]){wrongOnce[id]=1;mark(id,'rec',false)}
+        const fb=$('#fb');fb.className='feedback show no';fb.innerHTML=`That's <b>${esc(CARDS[b.dataset.id].w)}</b>: ${esc(CARDS[b.dataset.id].d)}`;
+      }
+    });
+  }
+  draw();
+}
+
+// Gate change (multiple choice, gap sentence or definition)
+function gChoice(mixed){
+  if(G.i>=G.ids.length)return finish();
+  const id=G.ids[G.i],c=CARDS[id];const gp=gapOf(c);
+  const opts=shuffle([id].concat(distractors(id,3)));
+  const prompt=gp?`${esc(gp.before)}<span class="blank">&nbsp;</span>${esc(gp.after)}`:`Which word means: <span style="color:#1F6FA8">${esc(c.d)}</span>?`;
+  const label=o=>o===id&&gp?gp.form:CARDS[o].w;
+  app.innerHTML=gtop()+`<div class="prompt" id="pr">${prompt}</div><div class="opts">${opts.map(o=>`<button class="opt" data-id="${o}">${esc(label(o))}</button>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="nx" style="margin-top:14px"></div>`;
+  wireQuit();
+  let done=false;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(done)return;done=true;const ok=b.dataset.id===id;mark(id,'rec',ok);
+    app.querySelectorAll('.opt').forEach(o=>{if(o.dataset.id===id)o.classList.add('ok');else if(o===b)o.classList.add('no');else o.classList.add('dim')});
+    const fb=$('#fb');fb.className='feedback show '+(ok?'ok':'no');
+    fb.innerHTML=(ok?CHEERS[Math.floor(Math.random()*CHEERS.length)]:`The answer is <b>${esc(gp?gp.form:c.w)}</b>.`)+`<small>${c.i||''} ${esc(c.w)} – ${esc(c.d)}</small>`;
+    if(ok){sparks(b);$('#pr').classList.add('pop')}else shake(b);
+    say(c.w);
+    $('#nx').innerHTML=`<button class="btn wide sky" id="next">Next</button>`;$('#next').onclick=()=>{G.i++;mixed?gCheck():gChoice()};$('#next').focus();
+  });
+}
+
+// Postcard home (typing)
+function lev(a,b){const m=[];for(let i=0;i<=b.length;i++)m[i]=[i];for(let j=0;j<=a.length;j++)m[0][j]=j;for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++)m[i][j]=Math.min(m[i-1][j-1]+(b[i-1]===a[j-1]?0:1),m[i][j-1]+1,m[i-1][j]+1);return m[b.length][a.length]}
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
+function gType(mixed){
+  if(G.i>=G.ids.length)return finish();
+  const id=G.ids[G.i],c=CARDS[id];const gp=gapOf(c);const ans=gp?gp.form:c.w;
+  let hints=0;
+  const pattern=()=>ans.split('').map((ch,i)=>ch===' '?'  ':(i<hints||i===0)?ch:'_').join(' ');
+  app.innerHTML=gtop()+`<div class="postcard"><div class="stamp">${c.i||'✉️'}</div>
+   <p>${gp?`${esc(gp.before)}<span class="blank">&nbsp;</span>${esc(gp.after)}`:`<span class="muted" style="font-size:14px">Write the word for:</span><br>${esc(c.d)}`}</p></div>
+   <input class="typein" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word">
+   <div class="hintline" id="hl">${pattern()}</div>
+   <div class="row"><button class="btn ghost" id="hint">Hint</button><button class="btn sky" id="chk">Check</button></div>
+   <div class="feedback" id="fb"></div><div id="nx" style="margin-top:14px"></div>`;
+  wireQuit();
+  const inp=$('#in');setTimeout(()=>inp.focus(),50);
+  let done=false;
+  $('#hint').onclick=()=>{if(done)return;hints++;if(hints===1&&gp){const fb=$('#fb');fb.className='feedback show ok';fb.style.background='var(--sun2)';fb.style.color='#7A5A00';fb.innerHTML=`Meaning: ${esc(c.d)}`}else{$('#hl').textContent=pattern()}};
+  const check=()=>{
+    if(done)return;const v=norm(inp.value);if(!v){shake(inp);return}
+    done=true;const target=norm(ans);const d=lev(v,target);
+    const exact=v===target, close=!exact&&target.length>=5&&d===1;
+    const ok=exact||close;
+    mark(id,exact&&hints<2?'prod':'rec',ok);
+    const fb=$('#fb');fb.style.background='';fb.style.color='';fb.className='feedback show '+(ok?'ok':'no');
+    fb.innerHTML=exact?`${CHEERS[Math.floor(Math.random()*CHEERS.length)]}<small>${esc(c.e||c.d)}</small>`:close?`Almost! Watch the spelling: <b>${esc(ans)}</b><small>${esc(c.e||c.d)}</small>`:`It's <b>${esc(ans)}</b>.<small>${esc(c.e||c.d)}</small>`;
+    if(ok){sparks(inp)}else shake(inp);
+    inp.disabled=true;say(ans);
+    $('#nx').innerHTML=`<button class="btn wide sky" id="next">Next</button>`;$('#next').onclick=()=>{G.i++;mixed?gCheck():gType()};$('#next').focus();
+  };
+  $('#chk').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()};
+}
+// Boarding check: mixed
+function gCheck(){if(G.i>=G.ids.length)return finish();(G.i%2?gType:gChoice)(true)}
+
+/* ---------- results ---------- */
+function finish(){
+  const g=G;G=null;
+  if(g.origin==='path'){S.last[g.route]=g.k;if(ORDER.includes(g.k)){S.lastG=S.lastG||{};S.lastG[g.route]=g.k}}
+  S.steps++;save();
+  const ids=Object.keys(g.res);
+  const right=ids.filter(id=>g.res[id]).length;
+  const isDisc=g.k==='discover'&&!g.review;
+  const stop=stopOf(g.stop);
+  const x=stop?status(stop):null;
+  const wrong=ids.filter(id=>!g.res[id]);
+  const ups=isDisc?[]:ids.filter(id=>tier(id)>(g.bt[id]||0));
+  const pct=ids.length?Math.round(right/ids.length*100):0;
+  const head=isDisc?{e:'📖',t:`${ids.length} new word${ids.length===1?'':'s'} in your journal`}
+    :g.k==='check'?{e:pct>=90?'🏅':pct>=60?'🎫':'💪',t:`Test: ${right} of ${ids.length} (${pct}%)`}
+    :g.k==='discover'?{e:'🔁',t:`${ids.length} cards reviewed`}
+    :right===ids.length?{e:'🌟',t:'Perfect trip!'}:right>=ids.length*.6?{e:'🎉',t:`${right} of ${ids.length} – great!`}:{e:'💪',t:`${right} of ${ids.length} – keep going`};
+  const order=isDisc?ids:wrong.concat(ids.filter(id=>g.res[id]));
+  logStep(g,ids.length,isDisc?ids.length:right);const askFb=wantFeedback();
+  app.innerHTML=`<div class="res-head"><div class="big">${head.e}</div><h1>${head.t}</h1>
+   ${ups.length?`<p class="chip" style="background:var(--teal2);color:#167A6E">⬆ ${ups.length} word${ups.length===1?'':'s'} moved up a level</p> `:''}
+   ${S.steps===3?'<p class="chip" style="background:var(--sun2);color:#8A6500">⭐ Daily goal reached!</p>':`<p class="muted">${Math.min(S.steps,3)} of 3 steps today</p>`}</div>
+   ${askFb?feedbackHTML():''}
+   ${wrong.length&&!isDisc?`<p style="font-weight:800;margin:14px 4px 0">${g.k==='discover'?'Still tricky':'Practise these again'}</p>`:''}
+   <div class="words">${order.map(id=>{const c=CARDS[id];const sc=pctOf(id);const b=g.before[id]==null?0:g.before[id];const d=sc-b;const t=tier(id);const up=ups.includes(id);
+     return `<div class="wline ${g.res[id]===false?'miss':''}"><span class="e">${c.i||'📌'}</span><span class="wl"><b>${esc(c.w)}</b><small class="${up?'upl':''}">${up?'⬆ ':''}${TIERS[t].n}</small></span>${isDisc?'':`<span class="mark ${d>0?'up':d<0?'down':''}">${d>0?'+'+d:d<0?d:''}</span>`}<span class="sc"><span class="meter"><i style="width:${b}%;background:${TIERS[t].c}" data-to="${sc}"></i></span>${dots(t)}</span></div>`}).join('')}</div>
+   ${x&&['explored','mastered'].includes(x.state)&&g.origin==='path'?`<div class="card" style="text-align:center;margin-bottom:14px">🛂 <b>${esc(stop.name)}</b> is stamped in your passport: <b>${x.state}</b>!</div>`:''}
+   <div style="display:grid;gap:10px">${
+     g.origin==='path'?`<button class="btn wide" id="cont">Continue your trip</button><button class="btn ghost wide" id="home">Back to the map</button>`
+     :`${wrong.length&&!isDisc?`<button class="btn wide" id="again">Practise the ${wrong.length} tricky word${wrong.length===1?'':'s'}</button>`:''}<button class="btn ${wrong.length&&!isDisc?'ghost':''} wide" id="back">${g.origin==='journal'?'Back to the journal':'Back to the map'}</button>`}</div>`;
+  requestAnimationFrame(()=>setTimeout(()=>app.querySelectorAll('[data-to]').forEach(i=>i.style.width=i.dataset.to+'%'),60));
+  const on=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
+  if(askFb){const box=$('#fbbox');wireFeedback(box,sent=>{box.innerHTML=sent?'<b>Thank you!</b> Your feedback helps to make Wordtrip better.':'';if(!sent)box.remove()})}
+  on('#cont',()=>{tab='trip';rollDay();startGame(nextStep())});
+  on('#home',()=>{tab='trip';render()});
+  on('#back',()=>{tab=g.origin==='journal'?'journal':'trip';render()});
+  on('#again',()=>{
+    if(wrong.length<3)startGame({k:'discover',stop:g.stop,ids:wrong,review:true},true,g.origin);
+    else{const k=g.k==='baggage'?'gate':g.k==='check'||g.k==='discover'?'gate':g.k;startGame({k,stop:g.stop,ids:shuffle(wrong)},true,g.origin)}});
+}
+
+/* ---------- practice from anywhere ---------- */
+const PSIZE={discover:12,baggage:6,gate:10,postcard:8,check:10};
+function practiceSheet(ids,title,sub,origin){
+  ids=ids.filter(id=>seen(id)&&CARDS[id]);
+  if(!ids.length){toast('No words here yet.');return}
+  const modes=[['discover','🃏','Look through the cards','Flip them and check what you remember'],['baggage','🧳','Baggage claim','Match words and meanings'],['gate','🚪','Gate change','Pick the word for the gap'],['postcard','✉️','Postcard home','Type the missing word'],['check','🎫','Test yourself','A mixed test with a score']];
+  const v=sheet(`<h2>${esc(title)}</h2><p class="muted" style="margin-bottom:8px">${esc(sub)} · ${ids.length} word${ids.length===1?'':'s'}</p>${tierBar(ids,10)}
+   <div class="list">${modes.map(([k,e,n,d])=>{const ok=k==='discover'||ids.length>=3;const m=Math.min(ids.length,PSIZE[k]);return `<button class="lbtn" data-k="${k}" ${ok?'':'disabled style="opacity:.5"'}><span class="e">${e}</span><span>${n}<small>${ok?`${d} · ${m} word${m===1?'':'s'}`:'Choose at least 3 words'}</small></span></button>`}).join('')}</div>
+   ${ids.length>PSIZE.check?`<p class="muted" style="font-size:13px;margin:0 2px 12px">The words you know least well come first.</p>`:''}
+   <button class="btn ghost wide" id="close">Close</button>`);
+  v.querySelector('#close').onclick=()=>v.remove();
+  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.disabled)return;v.remove();const k=b.dataset.k;
+    const pick=shuffle(weakest(ids,PSIZE[k]));
+    startGame({k,stop:CARDS[pick[0]].stop,ids:pick,review:k==='discover'},true,origin)});
+}
+
+/* ---------- journal ---------- */
+let jf={q:'',f:'all',sel:null};
+function renderJournal(){
+  const groups=STOPS.map(s=>({name:s.name,icon:s.icon,ids:s.ids})).concat(S.packs.map(p=>({name:p.name,icon:p.icon,ids:p.ids})));
+  const all=Object.keys(S.c).filter(id=>CARDS[id]);const due=dueIds();
+  app.innerHTML=`<div class="top"><div class="logo"><span class="dot">📖</span><div>Journal<small>${all.length} words collected</small></div></div></div>
+  ${all.length?`<div class="card" style="margin-bottom:14px"><div class="pc-head"><div><b class="pc-big">${tierCounts(all)[4]}</b> of ${all.length} mastered</div><div class="pc-m">${due.length?`<b>${due.length}</b> to review`:'All fresh ✨'}</div></div>${tierBar(all,14)}${tierLegend(all)}
+   <div class="row" style="margin-top:12px"><button class="btn sky small" id="pAll">🎯 Practise</button><button class="btn small" id="pTest">🎫 Test me</button></div>
+   <p class="muted" id="scope" style="font-size:13px;margin:8px 2px 0"></p></div>`:''}
+  <input class="search" id="q" placeholder="Search your words" value="${esc(jf.q)}">
+  <div class="chips">${[['all','All'],['practice','Needs practice'],['due','To review'],['mastered','Mastered']].map(([k,n])=>`<button data-f="${k}" class="${jf.f===k?'on':''}">${n}</button>`).join('')}<button id="selBtn" class="${jf.sel?'on':''}">${jf.sel?'✓ Selecting':'☐ Select words'}</button></div>
+  <div id="jl"></div><div id="selbar"></div>`;
+  let visible=[];
+  const draw=()=>{
+    const q=jf.q.toLowerCase().trim();let html='';visible=[];
+    groups.forEach((gr,gi)=>{
+      let ids=gr.ids.filter(seen);const got=ids.length;
+      if(q)ids=ids.filter(id=>CARDS[id].w.toLowerCase().includes(q)||(CARDS[id].d||'').toLowerCase().includes(q));
+      if(jf.f==='practice')ids=ids.filter(id=>tier(id)<3);
+      if(jf.f==='due')ids=ids.filter(isDue);
+      if(jf.f==='mastered')ids=ids.filter(id=>tier(id)===4);
+      if(!ids.length)return;visible=visible.concat(ids);
+      const mast=gr.ids.filter(id=>tier(id)===4).length;
+      html+=`<div class="sec jsec"><h2>${gr.icon} ${esc(gr.name)}</h2>${jf.sel?`<button class="btn ghost small" data-all="${gi}">Select all</button>`:`<button class="btn ghost small" data-g="${gi}">Practise</button>`}</div>
+      <div class="jmeta">${got}/${gr.ids.length} collected · ${mast} mastered</div>${tierBarFull(gr.ids,6)}
+      <div class="grid" style="margin-top:10px">${ids.map(id=>{const c=CARDS[id];const t=tier(id);const on=jf.sel&&jf.sel.has(id);return `<button class="tile ${on?'picked':''}" data-id="${id}" style="border-bottom-color:${TIERS[t].c}">${jf.sel?`<span class="tick">${on?'✓':''}</span>`:''}<span class="e">${c.i||'📌'}</span><b>${esc(c.w)}</b><span class="tl">${dots(t)}<small>${TIERS[t].n}</small></span></button>`}).join('')}</div>`;
+    });
+    $('#jl').innerHTML=html||`<div class="empty"><div class="big">🧳</div>${all.length?'No words match.':'Your journal is still empty. Start your trip to collect words!'}</div>`;
+    const sc=$('#scope');if(sc)sc.textContent=visible.length&&visible.length<all.length?`Practise and Test use the ${visible.length} word${visible.length===1?'':'s'} shown below.`:'';
+    $('#jl').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(jf.sel){jf.sel.has(id)?jf.sel.delete(id):jf.sel.add(id);draw()}else cardSheet(id)});
+    $('#jl').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const gr=groups[+b.dataset.g];practiceSheet(gr.ids.filter(seen),gr.icon+' '+gr.name,'Practise this stop','journal')});
+    $('#jl').querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const gr=groups[+b.dataset.all];const ids=gr.ids.filter(seen);const allOn=ids.every(id=>jf.sel.has(id));ids.forEach(id=>allOn?jf.sel.delete(id):jf.sel.add(id));draw()});
+    $('#selbar').innerHTML=jf.sel?`<div class="selbar"><span><b>${jf.sel.size}</b> selected</span><button class="btn ghost small" id="selX">Cancel</button><button class="btn small" id="selGo" ${jf.sel.size?'':'disabled'}>Practise these</button></div>`:'';
+    if(jf.sel){$('#selX').onclick=()=>{jf.sel=null;renderJournal()};$('#selGo').onclick=()=>{if(jf.sel.size){const picked=[...jf.sel];jf.sel=null;renderJournal();practiceSheet(picked,'Your selection','Words you picked','journal')}}}
+  };
+  $('#q').oninput=e=>{jf.q=e.target.value;draw()};
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{jf.f=b.dataset.f;app.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  $('#selBtn').onclick=()=>{jf.sel=jf.sel?null:new Set();renderJournal()};
+  const pa=$('#pAll');if(pa)pa.onclick=()=>{const label={all:'All your words',practice:'Words that need practice',due:'Words to review',mastered:'Your mastered words'}[jf.f];practiceSheet(visible.length?visible:all,'Practise',jf.q?`Search: ${jf.q}`:label,'journal')};
+  const pt=$('#pTest');if(pt)pt.onclick=()=>{const pool=visible.length?visible:all;if(pool.length<3){toast('Collect at least 3 words first.');return}startGame({k:'check',stop:CARDS[pool[0]].stop,ids:shuffle(pool).slice(0,10)},true,'journal')};
+  draw();
+}
+function cardSheet(id){
+  const c=CARDS[id];const sc=pctOf(id);const t=tier(id);const gp=gapOf(c);const stp=stopOf(c.stop);const cs=S.c[id]||{};
+  const next=t===4?'Mastered! It will come back now and then so you keep it.':t===3&&!cs.p?'Type it correctly once (Postcard home) to master it.':t===3?'Get it right on another day to master it.':t===0?'Practise it a few times to move it up.':'Keep practising on different days – that is what makes words stick.';
+  const ago=cs.l?(daysSince(cs.l)===0?'today':daysSince(cs.l)===1?'yesterday':daysSince(cs.l)+' days ago'):'';
+  const v=sheet(`<div style="display:flex;align-items:center;gap:14px"><span style="font-size:52px">${c.i||'📌'}</span><div style="flex:1"><h2 style="font-size:28px">${esc(c.w)}</h2><span class="muted">${esc(c.t||'')}${stp?' · '+esc(stp.name):''}</span></div><button class="speak" id="sp">🔊</button></div>
+   <p style="font-size:18px;font-weight:700">${esc(c.d)}</p>
+   ${c.e?`<div class="card" style="background:var(--sky2);box-shadow:none">${gp?`${esc(gp.before)}<b style="color:#1F6FA8">${esc(gp.form)}</b>${esc(gp.after)}`:esc(c.e)}</div>`:''}
+   ${c.x?`<p>💡 ${esc(c.x)}</p>`:''}${c.h?`<p>🇩🇪 ${esc(c.h)}</p>`:''}
+   <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;justify-content:space-between"><b>${TIERS[t].n}</b>${dots(t)}</div>
+   <div class="meter" style="height:12px;margin:8px 0"><i style="width:${sc}%;background:${TIERS[t].c}"></i></div>
+   <p class="muted" style="margin:0">${next}${ago?` Last practised ${ago}.`:''}</p></div>
+   <button class="btn ghost wide" id="close" style="margin-top:14px">Close</button>`);
+  v.querySelector('#sp').onclick=()=>say(c.w+'. '+(c.e||''));v.querySelector('#close').onclick=()=>v.remove();
+}
+
+/* ---------- passport ---------- */
+function renderPassport(){
+  const ids=Object.keys(S.c).filter(id=>CARDS[id]);
+  const mast=ids.filter(id=>tier(id)===4).length;
+  const stamped=STOPS.filter(s=>['explored','mastered'].includes(status(s).state)).length;
+  const stamp=s=>{const x=status(s);const cls=['arrived','explored','mastered'].includes(x.state)?x.state:'';const lab={arrived:'Arrived',explored:'Explored',mastered:'Mastered',started:`${x.col}/${x.n} words`,none:'Not visited yet'}[x.state];
+    return `<div class="stamp2 ${cls}"><div class="ring">${s.icon}</div><b>${esc(s.name)}</b><small>${lab}</small></div>`};
+  app.innerHTML=`<div class="top"><div class="logo"><span class="dot">🛂</span><div>Passport<small>Your stamps</small></div></div></div>
+  <div class="passport"><div class="crest">🌍</div><h1>Passport</h1><div style="opacity:.8;font-weight:700">Wordtrip · Traveller</div>
+   <div class="stats"><div><b>${ids.length}</b><span>Words</span></div><div><b>${mast}</b><span>Mastered</span></div><div><b>${stamped}/${STOPS.length}</b><span>Stops</span></div></div></div>
+  <div class="pages"><h3 style="margin-bottom:14px">Base Camp</h3><div class="stamps">${STOPS.map(stamp).join('')}</div>
+  ${S.packs.length?`<h3 style="margin:22px 0 14px">Teacher lists</h3><div class="stamps">${S.packs.map(p=>stamp(stopOf('pack:'+p.id))).join('')}</div>`:''}</div>
+  <div class="card" style="margin-top:14px"><b>How stamps work</b><p class="muted" style="margin:6px 0 0">🔵 <b>Arrived</b>: all words discovered · 🟢 <b>Explored</b>: most words practised well · 🟡 <b>Mastered</b>: most words known on different days and typed correctly at least once.</p></div>`;
+}
+
+/* ---------- more: import, settings ---------- */
+function parseList(txt){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let sep='\t';
+  if(!lines.some(l=>l.includes('\t'))){sep=lines.some(l=>/ [-–] /.test(l))?/ [-–] /:lines.some(l=>l.includes(';'))?';':','}
+  const out=[],bad=[];
+  lines.forEach(l=>{const parts=typeof sep==='string'?l.split(sep):l.split(sep);const w=(parts.shift()||'').trim();const d=parts.join(typeof sep==='string'?sep:' – ').trim();if(w&&d)out.push({w,d});else bad.push(l)});
+  return{cards:out,bad};
+}
+function renderMore(){
+  app.innerHTML=`<div class="top"><div class="logo"><span class="dot">⚙️</span><div>More<small>Lists & settings</small></div></div></div>
+  
+  <div class="list">
+   ${ONLINE&&!standalone()?`<button class="lbtn" id="inst"><span class="e">📲</span><span>Install Wordtrip on your phone<small>Opens like an app and also works offline</small></span></button>`:''}
+   ${API?`<button class="lbtn" id="cls"><span class="e">🏫</span><span>Class: ${esc(S.cls||'not chosen')}<small>Tap to change · only used for anonymous class totals</small></span></button>`:''}
+   ${API?`<button class="lbtn" id="fb"><span class="e">💬</span><span>Send feedback<small>Tell your teacher what works and what doesn't – anonymously</small></span></button>`:''}
+   <a class="lbtn" href="${esc(ggLink())}" target="_blank" rel="noopener"><span class="e">🏋️</span><span>Grammar Gym ↗<small>The sister app for grammar, spelling and style</small></span></a>
+  </div>
+  <div class="sec"><h2>Your own word lists</h2></div>
+  <div class="card" style="margin-top:4px"><h2 style="font-size:20px">📥 Add a word list</h2>
+   <p class="muted" style="margin:6px 0 0">For teachers: paste a Quizlet export (word, tab, definition – one card per line). It becomes a new stop on the map.</p>
+   <label class="label" for="pn">Name of the list</label><input class="field" id="pn" placeholder="e.g. Aims & ambitions">
+   <label class="label" for="pt">Cards</label><textarea id="pt" placeholder="ambition&#9;a strong wish to achieve something&#10;goal&#9;something you want to achieve"></textarea>
+   <div id="pv"></div>
+   <button class="btn wide teal" id="add" style="margin-top:10px">Create the stop</button></div>
+  ${S.packs.length?`<div class="sec"><h2>Your lists</h2></div>${S.packs.map(p=>`<div class="pack"><span class="e">${p.icon}</span><span class="meta"><b>${esc(p.name)}</b><small class="muted">${p.cards.length} words</small></span><button class="btn ghost small" data-del="${esc(p.id)}">Remove</button></div>`).join('')}`:''}
+  <div class="sec"><h2>Voice</h2></div>
+  <div class="card">${(()=>{const vs=loadVoices();const cur=curVoice();
+    if(!vs.length)return `<p style="margin:0"><b>No English voice found on this device.</b></p><p class="muted">The words are read by a German voice, which is why it sounds funny. Add an English voice in your device settings (Windows: Settings › Time &amp; language › Speech › Manage voices; iPhone/iPad: Settings › Accessibility › Spoken Content › Voices), then reload. In Chrome or Edge, English voices are usually already there.</p>`;
+    return `<label class="label" for="vsel" style="margin-top:0">English voice</label><select class="field" id="vsel">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google)\s*/,''))} (${esc(v.lang)})</option>`).join('')}</select>
+    <label class="label" for="vrate">Speed</label><input type="range" id="vrate" min="0.6" max="1.2" step="0.05" value="${S.rate||.92}" style="width:100%;margin:6px 0 12px">
+    <button class="btn ghost small" id="vtest">🔊 Test: "Have a lovely trip!"</button>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Voices come from your device and browser, so the list is different on every computer and phone. Names with "Natural" or "Online" usually sound best.</p>`})()}</div>
+  <div class="sec"><h2>Your trip</h2></div>
+  <div class="list">
+   <button class="lbtn" id="redo"><span class="e">🎒</span><span>Take the quick check again<small>Skip Base Camp stops you already know</small></span></button>
+   <button class="lbtn" id="reset"><span class="e">🧹</span><span>Start a new trip<small>Deletes all progress on this device</small></span></button>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:20px">Your progress is saved only on this device. No account, no names. Only anonymous class totals are counted.<br>Wordtrip · Base Camp</p>
+  ${API?`<p style="text-align:center"><button class="link" id="tch">For teachers</button></p>`:''}`;
+  const pv=()=>{const r=parseList($('#pt').value);$('#pv').innerHTML=$('#pt').value.trim()?`<div class="prev"><b>${r.cards.length} cards found</b>${r.bad.length?` · <span style="color:var(--bad)">${r.bad.length} line(s) skipped</span>`:''}<table>${r.cards.slice(0,4).map(c=>`<tr><td>${esc(c.w)}</td><td>${esc(c.d)}</td></tr>`).join('')}</table>${r.cards.length>4?`<span class="muted">… and ${r.cards.length-4} more</span>`:''}</div>`:''};
+  $('#pt').oninput=pv;
+  $('#add').onclick=()=>{
+    const r=parseList($('#pt').value);const name=$('#pn').value.trim()||'My list';
+    if(r.cards.length<4){toast('Please paste at least 4 cards.');return}
+    const icons=['🗽','🏙️','🎓','🌐','🎬','📚','🌱','🚀'];
+    const p={id:Date.now().toString(36),name,icon:icons[S.packs.length%icons.length],cards:r.cards};
+    S.packs.push(p);registerPacks();S.route=p.id;save();toast('New stop created – Robin is on it!');tab='trip';render();
+  };
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('Remove this list?','The words from this list and their progress will disappear from this device.','Remove',()=>{const id=b.dataset.del;const p=S.packs.find(p=>p.id===id);if(p)p.ids.forEach(x=>{delete S.c[x];delete CARDS[x]});S.packs=S.packs.filter(p=>p.id!==id);if(S.route===id)S.route='base';save();render()}));
+  const vsel=$('#vsel');if(vsel){vsel.onchange=()=>{S.voice=vsel.value;save();say('Hello! This is how I sound.')};$('#vrate').onchange=e=>{S.rate=+e.target.value;save();say('Have a lovely trip!')};$('#vtest').onclick=()=>say('Have a lovely trip!')}
+  const on=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
+  on('#inst',doInstall);on('#cls',()=>{delete S.cls;save();render()});on('#fb',feedbackSheet);on('#tch',teacherPage);
+  $('#redo').onclick=()=>placement();
+  $('#reset').onclick=()=>confirmBox('Start a new trip?','All your words, stamps and lists on this device will be deleted. This cannot be undone.','Delete everything',()=>{S=fresh();save();tab='trip';render()});
+}
+function confirmBox(t,txt,ok,fn){
+  const v=sheet(`<h2>${esc(t)}</h2><p class="muted">${esc(txt)}</p><div class="row"><button class="btn ghost" id="no">Cancel</button><button class="btn" id="yes">${esc(ok)}</button></div>`);
+  v.querySelector('#no').onclick=()=>v.remove();v.querySelector('#yes').onclick=()=>{v.remove();fn()};
+}
+
+/* ---------- online: class, anonymous stats, feedback, install, Grammar Gym ---------- */
+const ONLINE=/^https?:$/.test(location.protocol)&&window.top===window;
+let API=false,CLASSES=['9E','GK Q1','GK Q3'],GG='https://grammar-gym.jerathie.workers.dev';
+const qsCls=(()=>{try{return new URLSearchParams(location.search).get('cls')}catch(e){return null}})();
+function post(path,data){if(!API)return;try{fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),keepalive:true}).catch(()=>{})}catch(e){}}
+function ggLink(){return GG.replace(/\/$/,'')+'/'+(S.cls&&S.cls!=='Other'?'?cls='+encodeURIComponent(S.cls):'')}
+if(ONLINE)fetch('/api/classes').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!Array.isArray(d.classes))return;API=true;if(d.classes.length)CLASSES=d.classes;if(d.grammarGym)GG=d.grammarGym;
+  if(qsCls&&(CLASSES.includes(qsCls)||qsCls==='Other')){S.cls=qsCls;save()}
+  try{if(qsCls)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  if(!G&&!document.querySelector('.veil'))render();
+}).catch(()=>{});
+function needClass(){return API&&S.placed&&S.cls===undefined}
+function renderClass(){
+  showNav(false);
+  app.innerHTML=`<div class="welcome">${avatar('happy')}<h1>Which class are you in?</h1>
+  <p>This only counts how much each class practises – anonymously. No names, nothing you type.</p>
+  <div style="display:grid;gap:10px;max-width:360px;margin:0 auto">${CLASSES.map(c=>`<button class="btn ghost wide" data-cl="${esc(c)}">${esc(c)}</button>`).join('')}
+  <button class="btn ghost wide" data-cl="Other" style="color:var(--soft)">None of these</button></div></div>`;
+  app.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{S.cls=b.dataset.cl;save();render()});
+}
+function logStep(g,n,ok){S.rc=(S.rc||0)+1;save();post('/api/step',{cls:S.cls||'Other',k:g.k,stop:String(g.stop||'').startsWith('pack:')?'list':g.stop,n,ok})}
+function wantFeedback(){return API&&(S.rc||0)>=6&&(S.rc||0)-(S.fbAt||0)>=(S.fbAt?25:6)}
+function feedbackHTML(){return `<div class="card fbbox" id="fbbox"><b>Quick question: is Wordtrip helping you with your English?</b>
+  <div class="row" style="margin-top:10px" id="fbh"><button class="btn ghost small" data-h="yes">Yes</button><button class="btn ghost small" data-h="abit">A bit</button><button class="btn ghost small" data-h="no">Not really</button></div>
+  <label class="label" for="fbt">What would make it better? What is annoying? (optional – please no names)</label><textarea id="fbt" maxlength="600" style="min-height:80px;font-family:var(--body)"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn ghost small" id="fbn">Not now</button><button class="btn small" id="fbs" disabled>Send</button></div></div>`}
+function wireFeedback(root,done){
+  let hv='';const q=s=>root.querySelector(s);
+  root.querySelectorAll('#fbh [data-h]').forEach(b=>b.onclick=()=>{hv=b.dataset.h;root.querySelectorAll('#fbh [data-h]').forEach(x=>x.classList.toggle('on',x===b));q('#fbs').disabled=false});
+  q('#fbn').onclick=()=>{S.fbAt=S.rc||0;save();done(false)};
+  q('#fbs').onclick=()=>{S.fbAt=S.rc||0;save();post('/api/feedback',{cls:S.cls||'Other',helpful:hv,text:q('#fbt').value});done(true)};
+}
+function feedbackSheet(){
+  const v=sheet(feedbackHTML()+'');
+  wireFeedback(v,(sent)=>{v.remove();if(sent)toast('Thank you! Your feedback helps to make Wordtrip better.')});
+}
+// install as an app
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const UA=navigator.userAgent||'';
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(/macintosh/i.test(UA)&&navigator.maxTouchPoints>1);
+const inApp=/instagram|fban|fbav|tiktok|snapchat|line\/|wv\)/i.test(UA);
+let installEvt=null;
+function installHidden(){try{return Date.now()<+(localStorage.getItem('wordtrip.installHide')||0)}catch(e){return false}}
+function installMode(){if(!ONLINE||standalone())return '';if(installEvt)return 'prompt';if(inApp)return 'inapp';if(isIOS)return 'ios';return 'other'}
+async function doInstall(){
+  const m=installMode();
+  if(m==='prompt'){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>({}));installEvt=null;if(r.outcome==='accepted'){toast('Wordtrip is on your home screen!');showChip(false)}return}
+  const share=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>`;
+  const body=m==='ios'?`<h2>Wordtrip on your iPhone</h2><ol class="steps"><li>Tap the <b>Share</b> button ${share} in Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Wordtrip is now on your home screen.</li></ol><p class="muted">In Chrome on iPhone: tap ${share} and choose “Add to Home Screen”.</p>`
+   :m==='inapp'?`<h2>Open Wordtrip in your browser</h2><p>This app (e.g. Instagram) can't install Wordtrip. Tap the <b>⋯</b> menu, choose <b>Open in browser</b> – then tap “Install app” there.</p>`
+   :`<h2>Install Wordtrip</h2><p>Open the browser menu (<b>⋮</b> or <b>⋯</b>) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p><p class="muted">On a school computer this may be blocked – that's fine, the website works just as well.</p>`;
+  const v=sheet(body+`<button class="btn wide" id="ok" style="margin-top:10px">OK</button>`);v.querySelector('#ok').onclick=()=>v.remove();
+}
+function showChip(on){
+  let chip=$('#install');const m=on&&!installHidden()&&(installEvt||isIOS||inApp)?installMode():'';
+  if(!m||m==='other'){if(chip)chip.remove();return}
+  if(!chip){chip=document.createElement('div');chip.id='install';chip.className='ichip';
+    chip.innerHTML=`<button class="ig"><img src="/icons/icon-192.png" alt="" width="28" height="28"><span>Install Wordtrip</span></button><button class="ix" aria-label="Hide for now">×</button>`;
+    document.body.appendChild(chip);
+    chip.querySelector('.ix').onclick=()=>{try{localStorage.setItem('wordtrip.installHide',Date.now()+14*864e5)}catch(e){}chip.remove()};
+    chip.querySelector('.ig').onclick=doInstall;}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(tab==='trip'&&!G&&S.placed)showChip(true)});
+window.addEventListener('appinstalled',()=>{installEvt=null;showChip(false)});
+if(ONLINE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+// teacher page
+function teacherPage(){
+  showNav(false);let key='';try{key=localStorage.getItem('wordtrip.statskey')||''}catch(e){}
+  app.innerHTML=`<div class="gtop"><button class="x" id="tq" aria-label="Back">✕</button><h2 style="font-size:20px">For teachers</h2></div>
+  <div class="card"><p class="muted" style="margin-top:0">Anonymous totals per class and student feedback. Uses the same kind of password as Grammar Gym (Cloudflare secret <code>STATS_KEY</code>).</p>
+  <label class="label" for="tk" style="margin-top:0">Password</label><input class="field" id="tk" type="password" value="${esc(key)}"><button class="btn small" id="tl">Show</button></div><div id="tout"></div>`;
+  $('#tq').onclick=()=>{tab='more';render()};
+  const load=()=>{const k=$('#tk').value.trim();if(!k)return;try{localStorage.setItem('wordtrip.statskey',k)}catch(e){}
+    $('#tout').innerHTML='<p class="muted">Loading…</p>';
+    fetch('/api/stats',{headers:{'x-stats-key':k}}).then(r=>r.json()).then(d=>{
+      if(!d.ok){$('#tout').innerHTML='<p style="color:var(--bad);font-weight:700">Wrong password.</p>';return}
+      const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+      const tbl=(h,rows)=>`<div class="tscroll"><table class="st"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" class="muted">No data yet</td></tr>`}</tbody></table></div>`;
+      const sName=id=>(STOPMAP[id]&&STOPMAP[id].name)||(id==='list'?'Teacher lists':id);
+      const agg=(rows,key)=>{const m={};rows.forEach(r=>{const k=r[key];m[k]=m[k]||{steps:0,answers:0,ok:0};m[k].steps+=r.steps;m[k].answers+=r.answers;m[k].ok+=r.ok});return m};
+      const st=agg(d.byStop,'stop'),kd=agg(d.byKind,'kind');
+      $('#tout').innerHTML=`<div class="sec"><h2>By class</h2><span>steps from ${esc(d.minSteps)} up</span></div>${tbl(['Class','Steps','Days','Right'],d.byClass.map(c=>[c.cls,c.steps,c.days,pc(c.ok,c.answers)]))}
+       <div class="sec"><h2>By stop</h2></div>${tbl(['Stop','Steps','Right'],Object.keys(st).map(k=>[sName(k),st[k].steps,pc(st[k].ok,st[k].answers)]))}
+       <div class="sec"><h2>By game</h2></div>${tbl(['Game','Steps','Right'],Object.keys(kd).map(k=>[(GAMES[k]||{}).name||k,kd[k].steps,pc(kd[k].ok,kd[k].answers)]))}
+       <div class="sec"><h2>Feedback</h2><span>${d.feedback.length}</span></div>
+       ${d.feedback.map(f=>`<div class="card" style="margin-bottom:8px"><b>${({yes:'Helpful',abit:'A bit helpful',no:'Not really helpful'})[f.helpful]||''}</b>${f.text?`<p style="margin:6px 0">${esc(f.text)}</p>`:''}<small class="muted">${esc(f.day)} · ${esc(f.cls)}</small></div>`).join('')||'<p class="muted">No feedback yet.</p>'}`;
+    }).catch(()=>{$('#tout').innerHTML='<p class="muted">Could not load – are you online?</p>'})};
+  $('#tl').onclick=load;if(key)load();
+}
+
+window.__wt={S:()=>S,CARDS,STOPS,nextStep,gapOf};
+render();
+})();
+</script>
+</body>
+</html>
