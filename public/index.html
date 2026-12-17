@@ -253,6 +253,9 @@ a.lbtn{color:inherit;text-decoration:none}
 .tscroll{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow)}
 table.st{width:100%;border-collapse:collapse;font-size:14px}table.st th,table.st td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 table.st td:not(:first-child),table.st th:not(:first-child){text-align:right}
+.altbtn{display:block;margin:12px auto 0;font-weight:800;color:#1F6FA8;font-size:15px;padding:6px 10px}
+.tog{display:flex;gap:12px;align-items:flex-start;font-weight:800;cursor:pointer}.tog input{width:22px;height:22px;margin-top:2px;accent-color:var(--sky)}.tog small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.row .btn{padding:14px 12px;font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -817,6 +820,18 @@ function planGame(kind,stop){
   if(kind!=='check'&&ids.length>=4){const rev=reviewPool(stop.id,2);ids=ids.slice(0,size-rev.length).concat(rev)}
   return ids.length>=3?{k:kind,stop:stop.id,ids:shuffle(ids)}:null;
 }
+function nextNew(){
+  const stops=routeStops();const cur=currentStop(stops);const from=cur?stops.indexOf(cur):0;
+  for(let i=0;i<stops.length;i++){const s=stops[(from+i)%stops.length];const un=s.ids.filter(id=>!seen(id));if(un.length)return{k:'discover',stop:s.id,ids:un.slice(0,5)}}
+  return null;
+}
+function nextPractice(){
+  const stops=routeStops();const cur=currentStop(stops)||stops[stops.length-1];
+  const lg=(S.lastG||{})[S.route];const k=ORDER.includes(lg)?ORDER[(ORDER.indexOf(lg)+1)%ORDER.length]:'baggage';
+  if(cur.ids.filter(seen).length>=4){const p=planGame(k,cur);if(p)return p}
+  const all=Object.keys(S.c).filter(id=>CARDS[id]);if(all.length<3)return null;
+  const size={baggage:6,gate:8,postcard:6}[k];const ids=shuffle(weakest(all,size));return{k,stop:CARDS[ids[0]].stop,ids};
+}
 function nextStep(){
   const stops=routeStops();
   const stop=currentStop(stops);
@@ -846,6 +861,8 @@ function voiceScore(v){let s=0;const n=v.name||'';
 function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>voiceScore(v)>=0).sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){VOICES=[]}return VOICES}
 function curVoice(){if(!VOICES.length)loadVoices();return (S.voice&&VOICES.find(v=>v.name===S.voice))||VOICES[0]||null}
 try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(tab==='more'&&S.placed&&!G)renderMore()}}catch(e){}
+function autoOn(){return S.autoSay===undefined?!!curVoice():!!S.autoSay}
+function autoSay(t){if(autoOn())say(t)}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=curVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=S.rate||.92;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- fx ---------- */
@@ -950,7 +967,8 @@ function renderTrip(){
    <span class="chip">${stop.icon} ${esc(stop.name)}${step.review?' · review':''}</span>
    <h2 class="step-title">${GAMES[step.k].icon} ${GAMES[step.k].name}</h2>
    <p class="step-sub">${GAMES[step.k].sub(step.ids.length)}</p>
-   <button class="btn wide" id="go">Let's go</button></div>
+   <button class="btn wide" id="go">Let's go</button>
+   ${(()=>{const alt=step.k==='discover'?nextPractice():nextNew();return alt?`<button class="altbtn" id="alt">${step.k==='discover'?'or practise the words you have':'or learn 5 new words'} →</button>`:''})()}</div>
   ${progressCard()}
   ${route?`<div class="sec"><h2>Base Camp</h2><span>${STOPS.filter(s=>['explored','mastered'].includes(status(s).state)).length} of ${STOPS.length} stops explored</span></div>
   <div class="route">${stops.map((s,i)=>stopRow(s,s===cur,i,curIdx)).join('')}</div>
@@ -961,6 +979,7 @@ function renderTrip(){
   <a class="sister" href="${esc(ggLink())}" target="_blank" rel="noopener"><span class="e">🏋️</span><span><b>Grammar Gym</b><small>Practise grammar, spelling and tricky words – same class, separate app.</small></span><span class="arr">↗</span></a>`;
   showChip(true);
   $('#go').onclick=()=>startGame(step);
+  const al=$('#alt');if(al)al.onclick=()=>{const st2=step.k==='discover'?nextPractice():nextNew();if(st2)startGame(st2)};
   const tj=$('#toJ');if(tj)tj.onclick=()=>{tab='journal';render()};
   const rv=$('#rev');if(rv)rv.onclick=()=>practiceSheet(dueIds().slice(0,10),'Review','Words that are starting to fade','home');
   const p8=$('#pr8');if(p8)p8.onclick=()=>practiceSheet(weakest(Object.keys(S.c).filter(id=>CARDS[id]),10),'Practise','Your weakest words','home');
@@ -1008,10 +1027,10 @@ function startGame(step,free,origin){
   ({discover:gDiscover,baggage:gBaggage,gate:gChoice,postcard:gType,check:gCheck})[G.k]();
 }
 function gtop(){
-  return `<div class="gtop"><button class="x" id="quit" aria-label="Back to the map">✕</button><div class="bar"><i style="width:${G.i/G.ids.length*100}%"></i></div></div>
+  return `<div class="gtop"><button class="x" id="quit" aria-label="Back to the map">✕</button><div class="bar"><i style="width:${G.i/G.ids.length*100}%"></i></div><button class="x" id="snd" aria-label="Read words aloud: ${autoOn()?'on':'off'}" title="Read words aloud: ${autoOn()?'on':'off'}">${autoOn()?'🔊':'🔇'}</button></div>
   <div class="gname">${GAMES[G.k].icon} ${GAMES[G.k].name}${G.combo>=2?` <span class="badge gold">${G.combo} in a row</span>`:''}</div>`;
 }
-function wireQuit(){$('#quit').onclick=()=>{if(Object.keys(G.res).length)finish();else{const o=G.origin;G=null;if(o==='journal')tab='journal';render()}}}
+function wireQuit(){const sd=$('#snd');if(sd)sd.onclick=()=>{S.autoSay=!autoOn();save();sd.textContent=autoOn()?'🔊':'🔇';sd.title=sd.ariaLabel='Read words aloud: '+(autoOn()?'on':'off');if(!autoOn())try{speechSynthesis.cancel()}catch(e){};toast(autoOn()?'Words are read aloud':'Sound off – tap 🔊 on a card to hear a word')};$('#quit').onclick=()=>{if(Object.keys(G.res).length)finish();else{const o=G.origin;G=null;if(o==='journal')tab='journal';render()}}}
 function distractors(id,n){
   const c=CARDS[id];const st=stopOf(c.stop);
   let pool=(st?st.ids:[]).filter(x=>x!==id);
@@ -1065,7 +1084,7 @@ function gBaggage(){
     app.querySelectorAll('.bag').forEach(b=>b.onclick=()=>{
       if(b.dataset.id===id){
         if(!wrongOnce[id])mark(id,'rec',true);
-        sparks(b);b.classList.add('gone');say(c.w);k++;setTimeout(draw,reduce?150:550);
+        sparks(b);b.classList.add('gone');autoSay(c.w);k++;setTimeout(draw,reduce?150:550);
       }else{
         shake(b);if(!wrongOnce[id]){wrongOnce[id]=1;mark(id,'rec',false)}
         const fb=$('#fb');fb.className='feedback show no';fb.innerHTML=`That's <b>${esc(CARDS[b.dataset.id].w)}</b>: ${esc(CARDS[b.dataset.id].d)}`;
@@ -1092,7 +1111,7 @@ function gChoice(mixed){
     const fb=$('#fb');fb.className='feedback show '+(ok?'ok':'no');
     fb.innerHTML=(ok?CHEERS[Math.floor(Math.random()*CHEERS.length)]:`The answer is <b>${esc(gp?gp.form:c.w)}</b>.`)+`<small>${c.i||''} ${esc(c.w)} – ${esc(c.d)}</small>`;
     if(ok){sparks(b);$('#pr').classList.add('pop')}else shake(b);
-    say(c.w);
+    autoSay(c.w);
     $('#nx').innerHTML=`<button class="btn wide sky" id="next">Next</button>`;$('#next').onclick=()=>{G.i++;mixed?gCheck():gChoice()};$('#next').focus();
   });
 }
@@ -1124,7 +1143,7 @@ function gType(mixed){
     const fb=$('#fb');fb.style.background='';fb.style.color='';fb.className='feedback show '+(ok?'ok':'no');
     fb.innerHTML=exact?`${CHEERS[Math.floor(Math.random()*CHEERS.length)]}<small>${esc(c.e||c.d)}</small>`:close?`Almost! Watch the spelling: <b>${esc(ans)}</b><small>${esc(c.e||c.d)}</small>`:`It's <b>${esc(ans)}</b>.<small>${esc(c.e||c.d)}</small>`;
     if(ok){sparks(inp)}else shake(inp);
-    inp.disabled=true;say(ans);
+    inp.disabled=true;autoSay(ans);
     $('#nx').innerHTML=`<button class="btn wide sky" id="next">Next</button>`;$('#next').onclick=()=>{G.i++;mixed?gCheck():gType()};$('#next').focus();
   };
   $('#chk').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check()};
@@ -1160,12 +1179,15 @@ function finish(){
      return `<div class="wline ${g.res[id]===false?'miss':''}"><span class="e">${c.i||'📌'}</span><span class="wl"><b>${esc(c.w)}</b><small class="${up?'upl':''}">${up?'⬆ ':''}${TIERS[t].n}</small></span>${isDisc?'':`<span class="mark ${d>0?'up':d<0?'down':''}">${d>0?'+'+d:d<0?d:''}</span>`}<span class="sc"><span class="meter"><i style="width:${b}%;background:${TIERS[t].c}" data-to="${sc}"></i></span>${dots(t)}</span></div>`}).join('')}</div>
    ${x&&['explored','mastered'].includes(x.state)&&g.origin==='path'?`<div class="card" style="text-align:center;margin-bottom:14px">🛂 <b>${esc(stop.name)}</b> is stamped in your passport: <b>${x.state}</b>!</div>`:''}
    <div style="display:grid;gap:10px">${
-     g.origin==='path'?`<button class="btn wide" id="cont">Continue your trip</button><button class="btn ghost wide" id="home">Back to the map</button>`
+     g.origin==='path'&&isDisc?`<div class="row"><button class="btn sky" id="more5" ${nextNew()?'':'disabled'}>🃏 5 more new words</button><button class="btn" id="prac">🧳 Practise them</button></div><button class="btn ghost wide" id="home">Back to the map</button>`
+     :g.origin==='path'?`<button class="btn wide" id="cont">Continue your trip</button><button class="btn ghost wide" id="home">Back to the map</button>`
      :`${wrong.length&&!isDisc?`<button class="btn wide" id="again">Practise the ${wrong.length} tricky word${wrong.length===1?'':'s'}</button>`:''}<button class="btn ${wrong.length&&!isDisc?'ghost':''} wide" id="back">${g.origin==='journal'?'Back to the journal':'Back to the map'}</button>`}</div>`;
   requestAnimationFrame(()=>setTimeout(()=>app.querySelectorAll('[data-to]').forEach(i=>i.style.width=i.dataset.to+'%'),60));
   const on=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
   if(askFb){const box=$('#fbbox');wireFeedback(box,sent=>{box.innerHTML=sent?'<b>Thank you!</b> Your feedback helps to make Wordtrip better.':'';if(!sent)box.remove()})}
   on('#cont',()=>{tab='trip';rollDay();startGame(nextStep())});
+  on('#more5',()=>{const n=nextNew();if(n)startGame(n)});
+  on('#prac',()=>{const p=planGame(ORDER.includes((S.lastG||{})[g.route])?ORDER[(ORDER.indexOf(S.lastG[g.route])+1)%ORDER.length]:'baggage',stopOf(g.stop)||STOPS[0]);startGame(p&&p.ids.length>=3?p:(nextPractice()||nextStep()))});
   on('#home',()=>{tab='trip';render()});
   on('#back',()=>{tab=g.origin==='journal'?'journal':'trip';render()});
   on('#again',()=>{
@@ -1288,7 +1310,8 @@ function renderMore(){
    <button class="btn wide teal" id="add" style="margin-top:10px">Create the stop</button></div>
   ${S.packs.length?`<div class="sec"><h2>Your lists</h2></div>${S.packs.map(p=>`<div class="pack"><span class="e">${p.icon}</span><span class="meta"><b>${esc(p.name)}</b><small class="muted">${p.cards.length} words</small></span><button class="btn ghost small" data-del="${esc(p.id)}">Remove</button></div>`).join('')}`:''}
   <div class="sec"><h2>Voice</h2></div>
-  <div class="card">${(()=>{const vs=loadVoices();const cur=curVoice();
+  <div class="card"><label class="tog"><input type="checkbox" id="auto" ${autoOn()?'checked':''}><span>Read words aloud automatically in games<small>You can still tap 🔊 on a card to hear a word.</small></span></label></div>
+  <div class="card" style="margin-top:10px">${(()=>{const vs=loadVoices();const cur=curVoice();
     if(!vs.length)return `<p style="margin:0"><b>No English voice found on this device.</b></p><p class="muted">The words are read by a German voice, which is why it sounds funny. Add an English voice in your device settings (Windows: Settings › Time &amp; language › Speech › Manage voices; iPhone/iPad: Settings › Accessibility › Spoken Content › Voices), then reload. In Chrome or Edge, English voices are usually already there.</p>`;
     return `<label class="label" for="vsel" style="margin-top:0">English voice</label><select class="field" id="vsel">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google)\s*/,''))} (${esc(v.lang)})</option>`).join('')}</select>
     <label class="label" for="vrate">Speed</label><input type="range" id="vrate" min="0.6" max="1.2" step="0.05" value="${S.rate||.92}" style="width:100%;margin:6px 0 12px">
@@ -1311,6 +1334,7 @@ function renderMore(){
     S.packs.push(p);registerPacks();S.route=p.id;save();toast('New stop created – Robin is on it!');tab='trip';render();
   };
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('Remove this list?','The words from this list and their progress will disappear from this device.','Remove',()=>{const id=b.dataset.del;const p=S.packs.find(p=>p.id===id);if(p)p.ids.forEach(x=>{delete S.c[x];delete CARDS[x]});S.packs=S.packs.filter(p=>p.id!==id);if(S.route===id)S.route='base';save();render()}));
+  $('#auto').onchange=e=>{S.autoSay=e.target.checked;save()};
   const vsel=$('#vsel');if(vsel){vsel.onchange=()=>{S.voice=vsel.value;save();say('Hello! This is how I sound.')};$('#vrate').onchange=e=>{S.rate=+e.target.value;save();say('Have a lovely trip!')};$('#vtest').onclick=()=>say('Have a lovely trip!')}
   const on=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
   on('#inst',doInstall);on('#cls',()=>{delete S.cls;save();render()});on('#fb',feedbackSheet);on('#tch',teacherPage);
