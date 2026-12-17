@@ -158,26 +158,27 @@ function renderWelcome(){
 }
 function placement(){
   const qs=[];STOPS.forEach(s=>shuffle(s.ids).slice(0,2).forEach(id=>qs.push(id)));
-  const right={};let i=0;
+  // stop by stop in route order; the check ends after the second mistake, so struggling students are not kept long
+  const right={};let i=0,miss=0;const MAXMISS=2;
   function q(){
-    if(i>=qs.length)return finish();
+    if(i>=qs.length||miss>=MAXMISS)return finish();
     const id=qs[i],c=CARDS[id],stop=STOPMAP[c.stop];
     const opts=shuffle([id].concat(shuffle(stop.ids.filter(x=>x!==id)).slice(0,3)));
     app.innerHTML=`<div class="gtop"><button class="x" id="qx" aria-label="Stop">✕</button><div class="bar"><i style="width:${i/qs.length*100}%"></i></div></div>
-    <div class="gname">🎒 Quick check · ${i+1} of ${qs.length}</div>
+    <div class="gname">🎒 Quick check · ${stop.icon} ${esc(stop.name)}</div>
     <div class="prompt">Which word means: <br><span style="color:#1F6FA8">${esc(c.d)}</span>?</div>
     <div class="opts">${opts.map(o=>`<button class="opt" data-id="${o}">${esc(CARDS[o].w)}</button>`).join('')}
     <button class="opt" data-id="" style="color:var(--soft);font-weight:700">I don't know</button></div>`;
     $('#qx').onclick=()=>{S.placed=true;save();render()};
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.id===id){right[c.stop]=(right[c.stop]||0)+1}i++;q()});
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.id===id){right[c.stop]=(right[c.stop]||0)+1}else miss++;i++;q()});
   }
   function finish(){
-    const skip=STOPS.filter(s=>right[s.id]===2);
+    const skip=STOPS.filter(s=>right[s.id]===2);const early=i<qs.length;
     skip.forEach(s=>{S.fast[s.id]=true;s.ids.forEach(id=>{collect(id,50)})});
     S.newToday=0;S.placed=true;save();
     const start=currentStop(STOPS);
     app.innerHTML=`<div class="welcome">${avatar(skip.length?'wow':'happy')}<h1>${skip.length?'Nice – you know your stuff!':'Perfect, we start together.'}</h1>
-    <p>${skip.length?`You can skip <b style="color:var(--ink)">${skip.map(s=>s.name).join(', ')}</b>. Those words are already in your journal, and they'll pop up now and then so you don't forget them.`:"No problem – that's exactly what Base Camp is for. We'll take it step by step."}</p>
+    <p>${skip.length?`You can skip <b style="color:var(--ink)">${skip.map(s=>s.name).join(', ')}</b>. Those words are already in your journal, and they'll pop up now and then so you don't forget them.`:"No problem – that's exactly what Base Camp is for. We'll take it step by step."}${early?' That was enough to know where to start.':''}</p>
     ${start?`<p>Your first stop: <b style="color:var(--ink)">${start.icon} ${start.name}</b></p>`:''}
     <button class="btn" id="go">Let's go</button></div>`;
     $('#go').onclick=()=>{tab='trip';render()};
