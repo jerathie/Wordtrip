@@ -769,7 +769,7 @@ function map(){
 const voice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));return v.find(v=>/GB/i.test(v.lang))||v[0]}catch(e){}};
 try{speechSynthesis.getVoices()}catch(e){}
 const canSay=()=>S.snd&&!!voice();
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ …/g,''));u.voice=voice();u.lang=u.voice.lang;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,'').replace(/\bsth\b\.?/g,'something').replace(/\bsb\b\.?/g,'somebody').replace(/ \/ /g,', ').replace(/ …/g,''));u.voice=voice();u.lang=u.voice.lang;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 const sayB=(t,l='Listen')=>canSay()?`<button class="say" data-say="${esc(t)}">${hearI}${l}</button>`:'';
 
 /* ---------- screens ---------- */
@@ -927,7 +927,7 @@ async function getList(id){
 async function freshLists(){for(const id in S.lists)try{const r=await fetch('/api/list?id='+id);if(r.ok){const d=await r.json();if(d.text!==S.lists[id].text||d.title!==S.lists[id].title){S.lists[id]={title:d.title,text:d.text};addList(id,d);save()}}}catch(e){}}
 
 /* ---------- practice test in the formats of the vocabulary tests ---------- */
-const deOk=(v,h)=>{const n=x=>norm(x).replace(/\(.*?\)/g,'').replace(/^(der|die|das|ein|eine|sich) /,'').replace(/\s+/g,' ').trim(),a=n(v);return !!a&&h.split(/[,;]/).some(x=>n(x)===a)};
+const deOk=(v,h)=>{const n=x=>norm(x).replace(/\(.*?\)/g,'').replace(/\/(in|r|n)\b/g,'').replace(/\b(jdn|jdm|etw)\b/g,'').trim().replace(/^(der|die|das|ein|eine|sich) /,'').replace(/\s+/g,' ').trim(),a=n(v);return !!a&&h.split(/[,;]| \/ /).some(x=>n(x)===a)};
 function vTest(s){
   const cs=mix(s.ids).map(i=>CARD[i]),syn=cs.filter(c=>c.syn).slice(0,4),rest=cs.filter(c=>!syn.includes(c)),A=rest.slice(0,Math.min(8,Math.max(2,Math.ceil(rest.length*.6)))),hf=Math.ceil(A.length/2),C=[...rest.slice(A.length),...syn].filter(c=>c.d||c.e).slice(0,3);
   const f=(i,l,x='')=>`<label class="tq"><span>${l}</span>${x||`<input class="ty" data-q="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`}</label><div class="sol" id="s${i}" hidden></div>`;
@@ -1036,8 +1036,9 @@ function match(){
 }
 const cls=c=>/^to /.test(c.d)?'v':/^(a|an|the|what|something|somebody|people|brothers|small jobs|having|when)\b/.test(c.d)?'n':'a';
 const low=s=>/^I\b/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+const syno=(c,o)=>(c.syn||'').split(',').some(x=>bare(x)===bare(o.w))||(c.syn||'').includes(o.w);
 function others(c,n,f){ // wrong answers: same set, same kind of word first, never a synonym
-  const all=mix(setOf(c.set).ids.map(i=>CARD[i]).filter(o=>o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!(c.syn||'').includes(o.w)&&!(o.syn||'').includes(c.w)));
+  const all=mix(setOf(c.set).ids.map(i=>CARD[i]).filter(o=>o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!syno(c,o)&&!syno(o,c)));
   return [...all.filter(o=>cls(o)===cls(c)),...all.filter(o=>cls(o)!==cls(c))].slice(0,n);
 }
 function phrOthers(c){const o=[],u=new Set([c.grp]);for(const x of mix(setOf(c.set).ids.map(i=>CARD[i])))if(!u.has(x.grp)){u.add(x.grp);o.push(x);if(o.length===2)break}return o}
@@ -1047,7 +1048,7 @@ function ask(){
   const gapS=esc(c.e).replace(/\{.+?\}/,'<span class="bl">&nbsp;</span>');
   let sit,body,opts;
   if(it.k==='say'||it.k==='gap'||it.k==='pick'||it.k==='listen'){
-    const f=it.k==='gap'?x=>low(x.gap):x=>x.w;
+    const f=it.k==='gap'?x=>x.e[0]==='{'&&/^[a-z]/.test(x.w)?low(x.gap):x.gap:x=>x.w;
     opts=mix([c,...(it.k==='say'||(c.phr&&it.k!=='listen')?phrOthers(c):others(c,3,f))]);
     sit={say:['What do you say?',esc(c.d)],pick:['Which word is it?',esc(EN(c))],gap:['Which word fits?',gapS,esc(EN(c))],listen:['Listen and choose','<button class="say" style="color:#fff;margin:0 0 0 -10px;font-size:20px" data-say="'+esc(c.w)+'">'+hearI+'Play again</button>']}[it.k];
     body=`<div class="opts">${opts.map(o=>`<button class="o" data-i="${o.id}">${esc(f(o))}${c.d&&o.h?`<small lang="de" ${R.de&&!R.exam?'':'hidden'}>${esc(o.h)}</small>`:''}</button>`).join('')}</div>${R.exam||it.k==='listen'||!c.d||!c.h?'':deB()}`;
@@ -1068,6 +1069,7 @@ function ask(){
   if(it.k==='type'){const t=$('#ty');t.focus({preventScroll:true});scrollTo(0,0);t.onbeforeinput=e=>{if(R&&R.lock)e.preventDefault()};$('#tf .go').onmousedown=e=>e.preventDefault();
     if($('#hi'))$('#hi').onclick=()=>{it.hint=true;$('#ms').textContent=`It starts with “${c.gap.split(' ').map(w=>w[0]+'…').join(' ')}”.`;t.focus()};
     $('#tf').onsubmit=e=>{e.preventDefault();if(R.lock||!t.value.trim())return;const r=check(t.value,c);
+      if(r==='no'&&!it.syn&&(c.syn||'').split(',').some(x=>bare(x)&&bare(x)===bare(t.value))){it.syn=true;$('#ms').textContent='That fits too, but another word is wanted here. Try again.';t.select();return}
       if(r==='near'&&!it.try&&!R.exam){it.try=1;$('#ms').textContent='Almost. Check the spelling and try again.';return}
       const ok=r==='ok'||r==='base';R.lock=true;t.classList.add(ok?'r':'w');if(!ok||r==='base'||!S.auto){$('#tf .go').hidden=true;if($('#hi'))$('#hi').hidden=true}judge(ok,ok?(r==='base'?`In this sentence the form is “${esc(c.gap)}”.`:''):`You wrote “${esc(t.value.trim())}”.`)}}
   if(it.k==='build'){const d=()=>{$('#sl').innerHTML=it.a.map((i,p)=>`<button class="tl" data-p="${p}">${esc(it.w[i])}</button>`).join('');$('#bn').innerHTML=it.o.map(i=>`<button class="tl" data-w="${i}" ${it.a.includes(i)?'disabled':''}>${esc(it.w[i])}</button>`).join('');$('#ck').disabled=it.a.length<it.w.length;
@@ -1084,7 +1086,7 @@ const same=(v,w)=>!!bare(v)&&[w,...w.split(/[\/;,]/)].some(x=>bare(x)===bare(v))
 function check(v,c){
   if(!c.e&&same(v,c.w))return'ok';
   const g=norm(c.gap),a=norm(v)===g?g:norm(v).replace(/^to /,''),w=norm(c.w).replace(/^to /,'');
-  if(a===g||a===norm(ALT[g]||g)||(c.phr&&a===w))return'ok';if(!c.phr&&a===w)return'base';
+  if(a===g||a===norm(ALT[g]||g)||(c.phr&&a===w))return'ok';if(!c.phr&&(a===w||same(v,c.w)))return'base';
   return dist(a,g)<=(g.length>9?2:g.length>4?1:0)?'near':'no';
 }
 function judge(ok,note){
