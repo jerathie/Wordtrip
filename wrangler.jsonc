@@ -16,5 +16,5 @@
     }
   ],
   // Classes students can choose – keep this list the same as in Grammar Gym.
-  "vars": { "CLASSES": "9E,GK Q1,GK Q3", "GRAMMAR_GYM": "https://grammar-gym.jerathie.workers.dev" }
+  "vars": { "CLASSES": "7E,9E,GK Q1,GK Q3", "GRAMMAR_GYM": "https://grammar-gym.jerathie.workers.dev" }
 }

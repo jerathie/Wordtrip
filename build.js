@@ -1,7 +1,9 @@
 // Builds public/index.html from the files in app/. Run: node build.js
+// node build.js preview  -> also writes preview.html with the font inside (for a preview without the website)
 const fs = require("fs");
-const t = fs.readFileSync("app/template.html", "utf8");
-const data = fs.readFileSync("app/data.js", "utf8") + "\n" + fs.readFileSync("app/data2.js", "utf8") + "\n" + fs.readFileSync("app/data3.js", "utf8");
-const app = fs.readFileSync("app/app.js", "utf8");
-fs.writeFileSync("public/index.html", t.split("/*DATA*/").join(data).split("/*APP*/").join(app));
-console.log("public/index.html built");
+const read = (f) => fs.readFileSync(f, "utf8");
+const content = ["city-guides", "berlin-class", "berlin-life", "journey"].map((f) => read(`app/content/${f}.js`)).join("\n");
+const html = read("app/template.html").split("/*CSS*/").join(read("app/style.css")).split("/*APP*/").join(["app/sets.js"].map(read).join("\n") + content + "\n" + read("app/app.js"));
+fs.writeFileSync("public/index.html", html);
+if (process.argv[2] === "preview") fs.writeFileSync("preview.html", html.replace("/fonts/cabin.woff2", "data:font/woff2;base64," + fs.readFileSync("public/fonts/cabin.woff2").toString("base64")).replace(/<link rel="(manifest|icon|apple-touch-icon|preload)"[^>]*>\n?/g, ""));
+console.log("built");

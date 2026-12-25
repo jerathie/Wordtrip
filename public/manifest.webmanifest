@@ -1,14 +1,13 @@
 {
   "name": "Wordtrip",
   "short_name": "Wordtrip",
-  "description": "Collect English words on a trip around the world – games, a journal and passport stamps.",
+  "description": "Learn the words you need for your English lessons, on a trip around the English-speaking world.",
   "lang": "en",
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFF7EC",
-  "theme_color": "#4BA3E3",
+  "background_color": "#472052",
+  "theme_color": "#472052",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

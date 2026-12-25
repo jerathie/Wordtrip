@@ -1,6 +1,6 @@
 // Wordtrip service worker: works offline, never touches the statistics API.
-const CACHE = "wordtrip-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const CACHE = "wordtrip-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/fonts/cabin.woff2", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,9 +19,4 @@ self.addEventListener("fetch", (e) => {
     }).catch(() => caches.match(req.mode === "navigate" ? "/" : req).then((r) => r || caches.match("/"))));
     return;
   }
-  // fonts: saved copy first, refreshed in the background
-  e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => {
-    const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit);
-    return hit || net;
-  })));
 });
