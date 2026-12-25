@@ -32,7 +32,7 @@ async function postStep(request, env) {
   const b = await body(request);
   const kind = KINDS.has(b.k) ? b.k : null;
   const stop = /^[a-z]{2,12}$/.test(String(b.stop || "")) ? b.stop : "mix"; // mixed rounds and class lists
-  const n = Math.max(0, Math.min(20, parseInt(b.n, 10) || 0));
+  const n = Math.max(0, Math.min(200, parseInt(b.n, 10) || 0));
   const ok = Math.max(0, Math.min(n, parseInt(b.ok, 10) || 0));
   if (!kind || !n) return json({ ok: false }, 400);
   await env.DB.prepare(
