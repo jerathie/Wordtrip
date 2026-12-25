@@ -258,7 +258,7 @@ function addList(id,l){
 }
 async function getList(id){
   document.body.dataset.v='lists';app.innerHTML='<div class="wrap"><h1>Opening your list …</h1></div>';
-  try{const r=await fetch('/api/list?id='+encodeURIComponent(id));if(!r.ok)throw r.status;const d=await r.json();addList(id,d);S.lists[id]={title:d.title,text:d.text};S.cur='l-'+id;if(!S.yr)S.yr=0;save();history.replaceState(null,'','#set-l-'+id);render()}
+  try{const r=await fetch('/api/list?id='+encodeURIComponent(id));if(!r.ok)throw r.status;const d=await r.json();if(location.hash!=='#list-'+id)return;addList(id,d);S.lists[id]={title:d.title,text:d.text};S.cur='l-'+id;if(!S.yr)S.yr=0;save();history.replaceState(null,'','#set-l-'+id);render()}
   catch(e){if(S.lists[id]){history.replaceState(null,'','#set-l-'+id);return render()}
     app.innerHTML=`<div class="wrap"><h1>${e===404?'This list doesn’t exist any more':'The list could not be loaded'}</h1><p style="margin:10px 0 20px">${e===404?'Ask your teacher for the new link.':'Check your connection and open the link again.'}</p><a class="lk" href="#today">Go to the start screen</a></div>`}
 }
@@ -442,8 +442,8 @@ function visit(){ // each sign is sent once per week and device; the device itse
   if(any&&D.api)send('visit',d);
 }
 if(/^http/.test(location.protocol)&&!framed){
-  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;save()}if(!R&&!/^#(test|teacher)/.test(location.hash))render();freshLists()}).catch(()=>{});
+  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;save()}if(!R&&!/^#(test|teacher|list|set|words)/.test(location.hash))render();freshLists()}).catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
-addEventListener('hashchange',render);addEventListener('popstate',()=>{if(location.hash!=='#go')render()});
+addEventListener('hashchange',render);
 render();
