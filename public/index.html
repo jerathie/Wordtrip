@@ -98,7 +98,7 @@ table{border-collapse:collapse;width:100%;margin:10px 0 24px;font-size:16px}th,t
 .ft{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:18px;font-weight:700;line-height:1.15}.ft>:last-child{text-align:right}.ft>span{flex:1}.ft svg{width:76px;flex:none}
 .tear{height:24px;position:relative}.tear::before{content:"";position:absolute;left:22px;right:22px;top:11px;border-top:3px dotted #a988b4}
 .tear i{position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:var(--bg)}.tear i:first-child{left:-12px}.tear i:last-child{right:-12px}
-.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 20px 22px}.pf b{display:block;font-size:30px;line-height:1.1;color:var(--sig)}.pf span{font-size:15px;line-height:1.25;display:block;color:var(--soft)}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 20px 22px}.pf b{display:block;white-space:nowrap;font-size:26px;line-height:1.1;color:var(--sig)}.pf span{font-size:15px;line-height:1.25;display:block;color:var(--soft)}
 .list{list-style:none;padding:0;margin:10px 0 24px}.list li{padding:11px 0;border-bottom:1px solid var(--line)}.list small{display:block;color:var(--mute);font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;z-index:9}
 @media(min-width:900px){
@@ -110,6 +110,17 @@ table{border-collapse:collapse;width:100%;margin:10px 0 24px;font-size:16px}th,t
  .rows{grid-template-columns:1fr 1fr}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:52px;align-items:start}.shead .go{max-width:420px}
  .pairs .o{min-height:70px;font-size:17px}
 }
+/* set page, list, cue cards */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.gh{display:grid;place-items:center;min-height:52px;border:2px solid var(--dim);border-radius:14px;color:#fff;font-weight:700;text-decoration:none;text-align:center;padding:6px 12px}.duo.big{margin:0}.duo.big .gh{min-height:56px;font-size:19px}
+.seg{display:flex;background:var(--lil);border-radius:14px;padding:4px;gap:4px;margin:0 0 4px}.seg button{flex:1;min-height:44px;border-radius:11px;text-align:center;font-weight:600;color:var(--mute);padding:4px 8px}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
+section .seg{margin-top:10px}.lh{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.lh h2{margin-right:auto}.lk:disabled{opacity:.4;cursor:default}
+.wt{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;align-items:center}.wt.ph{grid-template-columns:1fr}.wt b{font-weight:600}.wt [lang]{color:var(--mute);hyphens:auto}
+.no-de .wt [lang],.no-en .wt b{color:transparent;background:var(--lil);border-radius:8px;user-select:none}.no-de .see .wt [lang]{color:var(--mute);background:none}.no-en .see .wt b{color:inherit;background:none}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--sig);border-radius:9px}.cnt{margin-left:12px;color:var(--mute);font-size:15px;white-space:nowrap}
+.rv{min-height:52px;border:2px dashed var(--line);border-radius:14px;padding:8px 16px;color:var(--mute);width:100%}.rv:hover{border-color:var(--edge);color:var(--ink)}.ans{font-size:22px;font-weight:600;background:var(--lil);border-radius:14px;padding:11px 16px}.mn{background:var(--lil);border-radius:14px;padding:12px 16px}.mn p+p{margin-top:6px}
+.two.eq{grid-template-columns:1fr 1fr}.ye{background:var(--okbg);border-color:var(--okbg)}.no{background:var(--nobg);border-color:var(--nobg)}.cf{display:flex;justify-content:space-between;margin-top:10px}
+@media(max-width:899px){.cols[data-tab] [data-p]{display:none}.cols[data-tab=list] [data-p=list],.cols[data-tab=ex] [data-p=ex],.cols[data-tab=te] [data-p=te]{display:block}.cols[data-tab]{gap:16px;padding-top:16px}.cols[data-tab=list]>div:not(.seg){display:none}}
+@media(min-width:900px){.tabs{display:none}[data-p=te]{margin-top:34px}.duo.big{max-width:460px}}
 /* practice test and print */
 .tq{display:block;margin-top:12px}.tq>span{display:block;font-weight:700;margin-bottom:5px}textarea.ty{padding:12px 16px;font-size:18px;line-height:1.35}.sol{padding:6px 2px;color:var(--mute)}.sol b{color:var(--ink)}.sol label{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)}.sol input{width:22px;height:22px}.sol select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}
 .prn td,.prn th{text-align:left;vertical-align:top}.qr svg{display:block;width:100%;max-width:300px;height:auto;margin:12px 0;border-radius:12px;background:#fff}
@@ -634,9 +645,9 @@ const setOf=id=>SETS.find(s=>s.id===id),LISTS=()=>SETS.filter(s=>s.line==='list'
 
 /* ---------- progress, only on this device ----------
    c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day}
-   sets[id] = {st: [finished exercises per step], b: badge '' | s | g | d} */
+   sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],lists:{},snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],lists:{},all:true,side:'en',snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}};
@@ -650,31 +661,32 @@ function mark(id,kind,ok,credit=true){
 }
 const stat=ids=>({n:ids.length,p:ids.filter(seen).length,k:ids.filter(known).length});
 const lit=ids=>{const s=stat(ids);return s.n&&s.k>=s.n*.7};
-const ss=s=>S.sets[s.id]||(S.sets[s.id]={st:[],b:''});
-function steps(s){const m=Math.max(1,Math.round(s.ids.length/8)),o=[];for(let i=0;i<m;i++)o.push(s.ids.slice(Math.round(i*s.ids.length/m),Math.round((i+1)*s.ids.length/m)));return o}
-const ROUTE=s=>s.phr?['cards','say','build','type']:['cards','match','gap','type'];
-const NAME={cards:'Cards',match:'Match',gap:'Gap sentence',say:'What do you say?',build:'Build the phrase',type:'Type it',listen:'Listen and choose',check:'Quick check',round:'Five-minute round',silver:'Silver challenge',gold:'Gold challenge',free:'My words'};
+const ss=s=>S.sets[s.id]||(S.sets[s.id]={b:''});
+const EX=s=>s.phr?['say','build','type']:['match','gap','type'];
+const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',say:'What do you say?',build:'Build the phrase',type:'Type it',listen:'Listen and choose',round:'Five-minute round',silver:'Silver challenge',gold:'Gold challenge',free:'My words'};
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','media','explain','help','school','friends','together','family'],x:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester']};
 const plan=()=>PLAN[S.yr]||(S.yr>9?PLAN[9]:PLAN.x);
-/* what comes next in a set: the next exercise of a step, words to type again, a challenge, or nothing */
+/* A round takes the words that need it most: new ones, then those to review, then the rest.
+   The exercise gets harder with the word: recognise it, then build or type it. */
+const need=id=>!seen(id)?0:due(id)&&!known(id)?1:due(id)?2:known(id)?4:3;
+const pickIds=(ids,all)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));return mix(all?m:m.slice(0,10))};
+const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n>1||x&&x.t.length?'type':n?(c.phr?'build':'type'):c.phr?'say':j%2?'pick':'gap'};
+const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextIn(s){
-  const st=ss(s).st,ch=steps(s);
-  for(let i=0;i<ch.length;i++)if((st[i]||0)<4)return{k:ROUTE(s)[st[i]||0],set:s.id,ids:ch[i],step:i,of:ch.length};
-  const d=s.ids.filter(i=>due(i)&&!known(i));if(d.length)return{k:'type',set:s.id,ids:mix(d).slice(0,8),again:true};
+  if(s.ids.some(i=>need(i)<2))return{k:'mix',set:s.id};
   if(!ss(s).b&&canSilver(s))return{k:'silver',set:s.id};
   return null;
 }
-const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextStep(){
   const c=setOf(S.cur);if(c){const n=nextIn(c);if(n)return n}
   for(const id of plan()){const n=nextIn(setOf(id));if(n)return n}
   return{k:'round'};
 }
 function says(n){
-  if(n.k==='round')return['All stations visited','Keep your words fresh with a five-minute round.'];
-  const s=setOf(n.set),w=noun(s)+'s',c=n.ids?n.ids.length:0;
-  return[(s.id===S.cur&&Object.keys(S.c).length?'Next stop: ':'Next stop: ')+s.name,n.again?`Type ${c===1?'one '+noun(s):c+' '+w} again. Two different days make a ${noun(s)} known.`:
-   {cards:`${c} new ${w}: look at the cards first.`,match:`Match ${c} words with their meanings.`,gap:`Find the right word for ${c} sentences.`,say:`Choose the right phrase for ${c} situations.`,build:`Put ${c} phrases in the right order.`,type:`Type ${c} ${w}. This is how they stick.`,silver:'You know this station well. Try for the silver badge.'}[n.k]];
+  if(n.k==='round')return['All stations visited','Keep your words fresh with a five-minute round.','Start'];
+  const s=setOf(n.set),x=stat(s.ids),w=noun(s)+'s';
+  if(n.k==='silver')return[s.name,'You know this station well. Try for the silver badge.','Silver challenge'];
+  return['Next stop: '+s.name,x.p?`${x.p} of ${x.n} ${w} practised, ${x.k} known.`:s.about+'.','Practise'];
 }
 
 /* ---------- pictures ---------- */
@@ -779,12 +791,12 @@ function weekH(){
   const t=(new Date().getDay()+6)%7,p=[...Array(7).keys()].map(i=>S.days.includes(iso(i-t))),n=p.filter(Boolean).length;
   return `<div class="week"><div class="wh"><h2>This week</h2><span>${pl(n,'day')} practised</span></div><div class="days">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map((d,i)=>`<div class="${p[i]?'d ':''}${i===t?'t':''}"><i></i>${d}</div>`).join('')}</div></div>`}
 function vToday(){
-  const n=nextStep(),[h,p]=says(n),all=Object.keys(S.c).filter(i=>CARD[i]),du=all.filter(due).length,en=all.filter(seen).length;
-  app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div>${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">Start</button></div></div></div></section>
+  const n=nextStep(),[h,p,bt]=says(n),all=Object.keys(S.c).filter(i=>CARD[i]),du=all.filter(due).length,en=all.filter(seen).length;
+  app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div>${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">${bt}</button>${n.set?`<div class="duo"><button class="gh" id="cc">Cue cards</button><a class="gh" href="#set-${n.set}">See the list</a></div>`:''}</div></div></div></section>
   <div class="wrap low"><div class="tiles"><button class="tile t1" id="five" ${en<6?'disabled':''}><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>Five-minute round</b><span>${en<6?'Opens after your first exercises':du?pl(du,'word')+' to review':'A mix of your words'}</span></button>
   <a class="tile t2" href="#explore"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11v8H9l-3 3v-3H4zM18 9h2v8h-2v3l-3-3h-4"/></svg><b>Berlin</b><span>Classroom phrases and everyday words</span></a></div>${weekH()}</div>
   ${D.api&&S.fb&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
-  $('#go').onclick=()=>begin(n);$('#five').onclick=()=>begin({k:'round'});
+  $('#go').onclick=()=>begin(n);if($('#cc'))$('#cc').onclick=()=>begin({k:'cards',set:n.set});$('#five').onclick=()=>begin({k:'round'});
   $$('.map g[role]').forEach(g=>{const f=()=>go(g.dataset.to);g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
   if(Object.keys(old).length){old={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
@@ -792,7 +804,7 @@ function vToday(){
 const rowH=s=>{const x=stat(s.ids);return `<a class="row" href="#set-${s.id}">${ring(s.ids,ss(s).b)}<span><b>${s.name}</b><small>${x.p?`${x.p} of ${x.n} practised, ${x.k} known`:`${s.about} (${x.n})`}</small></span></a>`};
 function wordH(id){
   const c=CARD[id],k=known(id)?'k':seen(id)?'l':'',on=S.stars.includes(id);
-  return `<div class="wd"><details><summary><span class="dot ${k}" title="${k==='k'?'known':k?'learning':'new'}"></span>${esc(c.w)}</summary><div>${c.phr?`<p>${esc(c.d)}</p>`:`<p>${esc(c.d)}</p><p>${hl(c.e)}</p>`}<p lang="de" class="mute">${esc(c.h)}</p>${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details><button class="st" data-star="${id}" aria-pressed="${on}" aria-label="Save in My words: ${esc(c.w)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.200L12 16.9 6.4 20l1.3-6.200L3 9.500l6.3-.7z"/></svg></button></div>`}
+  return `<div class="wd"><details><summary><span class="dot ${k}" title="${k==='k'?'known':k?'learning':'new'}"></span><span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="de">${esc(c.h)}</span></span></summary><div>${c.phr?`<p>${esc(c.d)}</p>`:`<p>${esc(c.d)}</p><p>${hl(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details><button class="st" data-star="${id}" aria-pressed="${on}" aria-label="Save in My words: ${esc(c.w)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.200L12 16.9 6.4 20l1.3-6.200L3 9.500l6.3-.7z"/></svg></button></div>`}
 const hl=e=>esc(e).replace('{','<mark>').replace('}','</mark>');
 const KEYH='<p class="key"><span><i class="dot"></i>new</span><span><i class="dot l"></i>learning</span><span><i class="dot k"></i>known</span></p>';
 function wireWords(){
@@ -811,28 +823,30 @@ function vExplore(){
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
     $('#hits').innerHTML=r.length?KEYH+r.map(c=>wordH(c.id)).join(''):'<div class="empty"><h3>Not in Wordtrip yet</h3><p>Try a shorter word or its German translation.</p></div>';wireWords()};
 }
+const lenH=n=>n>10?`<div class="seg" role="group" aria-label="How many"><button data-n="0" aria-pressed="${!S.all}">10 at a time</button><button data-n="1" aria-pressed="${S.all}">All ${n}</button></div>`:'';
 function vSet(s){
-  const x=stat(s.ids),n=nextIn(s),b=ss(s).b,st=ss(s).st,sum=st.reduce((a,v)=>a+(v||0),0),N=noun(s);
+  const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
   const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
-  const rank=b?'sgd'.indexOf(b):-1;
   app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${s.line==='list'?'lists':'explore'}">${backI}${s.line==='list'?'My lists':'Explore'}</a><div class="top">${ring(s.ids,b,true)}<div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
-  ${n?`<button class="go" id="go">${sum?'Continue: '+NAME[n.k]:'Start with '+pl(n.ids?n.ids.length:10,'new '+N)}</button>`:'<p>Everything is practised for today.</p>'}</div></section>
-  <div class="wrap cols"><div>${!sum?`<div class="empty"><h3>Do you know most of these?</h3><p>Try a quick check. If you make no more than two mistakes, you go straight to typing.</p><button class="sec" id="chk">Quick check</button></div>`:''}
-  <section class="grp" style="${sum?'margin-top:0':''}"><h2>Practise</h2><div class="chips">${[...ROUTE(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div></section>
-  <section class="grp"><h2>Challenges</h2>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section>
-  <section class="grp"><h2>Before a test</h2><div class="chips">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div></section></div>
-  <section><h2>All ${N}s</h2>${KEYH}${s.ids.map(wordH).join('')}</section></div>`;
-  if(n)$('#go').onclick=()=>{S.cur=s.id;begin(n)};
-  if($('#chk'))$('#chk').onclick=()=>{S.cur=s.id;begin({k:'check',set:s.id})};
-  $$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,by=[...s.ids].sort((a,c)=>(rec0(a)-rec0(c)));S.cur=s.id;begin({k,set:s.id,ids:k==='cards'?s.ids:mix(by.slice(0,8)),free:true})});
-  $$('[data-h]').forEach(b=>b.onclick=()=>go(b.dataset.h));$$('[data-c]').forEach(b=>b.onclick=()=>{S.cur=s.id;begin({k:b.dataset.c,set:s.id})});wireWords();
+  <div class="duo big"><button class="go" id="go">Practise</button><button class="gh" id="cc">Cue cards</button></div></div></section>
+  <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
+  <div><section data-p="ex"><h2>Exercises</h2>${lenH(x.n)}<div class="chips">${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises and starts with the ${N}s you need most.</p></section>
+  <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
+  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2><button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
+  const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
+  $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});
+  $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+  $$('[data-n]').forEach(b=>b.onclick=()=>{S.all=b.dataset.n==='1';save();$$('[data-n]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+  $$('[data-hide]').forEach(b=>b.onclick=()=>{const c='no-'+b.dataset.hide,on=!$('#wl').classList.contains(c);$('#wl').classList.remove('no-de','no-en');if(on)$('#wl').classList.add(c);$$('#wl .see').forEach(z=>z.classList.remove('see'));$$('[data-hide]').forEach(z=>{const y=z===b&&on;z.setAttribute('aria-pressed',y);z.textContent=(y?'Show ':'Hide ')+(z.dataset.hide==='de'?'German':'English')})});
+  $$('#wl summary').forEach(m=>m.addEventListener('click',e=>{if(!$('#wl').matches('.no-de,.no-en'))return;e.preventDefault();m.classList.toggle('see')}));
+  $$('[data-k]').forEach(b=>b.onclick=()=>st({k:b.dataset.k}));
+  $$('[data-h]').forEach(b=>b.onclick=()=>go(b.dataset.h));$$('[data-c]').forEach(b=>b.onclick=()=>st({k:b.dataset.c}));wireWords();
 }
-const rec0=id=>known(id)?1000+(S.c[id].r||0):(S.c[id]?S.c[id].r-S.c[id].w:0);
 function vLists(){
   const w=S.stars.filter(i=>CARD[i]);
   app.innerHTML=`<div class="wrap"><h1>My lists</h1><section class="grp"><h2>From your teacher</h2>${LISTS().length?`<div class="rows">${LISTS().map(rowH).join('')}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section>
-  <section class="grp"><h2>My words</h2>${w.length?`${w.length>3?`<div class="two" style="grid-template-columns:1fr 1fr;margin:12px 0"><button class="sec" id="mm">Practise a mix</button><button class="sec" id="mt">Type them</button></div>`:'<p>Save at least four words to practise them together.</p>'}${KEYH}${w.map(wordH).join('')}`:'<div class="empty"><h3>Make your own list</h3><p>Tap the star next to a word in any station, for example for words you keep forgetting.</p></div>'}</section></div>`;
-  wireWords();if($('#mm')){$('#mm').onclick=()=>begin({k:'free',ids:mix(w).slice(0,12)});$('#mt').onclick=()=>begin({k:'free',ids:mix(w).slice(0,12),only:'type'})}
+  <section class="grp"><h2>My words</h2>${w.length?`${w.length>3?`<div class="two" style="grid-template-columns:1fr 1fr;margin:12px 0"><button class="sec" id="mm">Practise</button><button class="sec" id="mt">Cue cards</button></div>`:'<p>Save at least four words to practise them together.</p>'}${KEYH}${w.map(wordH).join('')}`:'<div class="empty"><h3>Make your own list</h3><p>Tap the star next to a word in any station, for example for words you keep forgetting.</p></div>'}</section></div>`;
+  wireWords();if($('#mm')){$('#mm').onclick=()=>begin({k:'free',ids:pickIds(w,false)});$('#mt').onclick=()=>begin({k:'cards',ids:w})}
 }
 function vMe(){
   const a=stat(Object.keys(CARD)),bs=SETS.map(s=>ss(s).b).filter(Boolean);
@@ -841,7 +855,7 @@ function vMe(){
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${[7,8,9,10,11,12].map(y=>`<option ${y===S.yr?'selected':''}>${y}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   ${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section></div>
-  <div class="txt"><h2>How it works</h2><p><b>Practised</b> means you got a word right at least once. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station turns <b>yellow</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p><b>Practised</b> means you got a word right in an exercise. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station turns <b>yellow</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
   $('#sy').onchange=e=>{S.yr=+e.target.value;S.cur=plan()[0];save();render()};
@@ -918,36 +932,58 @@ function vPrint(s){ // s = one set, or nothing for all words
 /* ---------- a round ---------- */
 let begin=function(n){
   const s=n.set&&setOf(n.set);let items;const A=k=>i=>({id:i,k});
-  if(n.k==='cards'||n.k==='match'){R={...n,s,items:n.ids.map(A(n.k)),i:0,g:0,first:{}}}
+  if(n.k==='cards')R={...n,s,deck:[...(n.ids||s.ids)],i:0,no:[],yes:0,first:{}};
+  else if(n.k==='match')R={...n,s,items:pickIds(s.ids,S.all).slice(0,S.all?99:8).map(A('match')),g:0,first:{}};
   else{
-    if(n.k==='check')items=mix(s.ids).slice(0,10).map(A(s.phr?'say':'pick'));
-    else if(n.k==='silver'){const ks=s.phr?['say','build']:['gap','pick','type'];items=mix(s.ids).slice(0,10).map((i,j)=>({id:i,k:ks[j%ks.length]}))}
+    if(n.k==='silver'){const ks=s.phr?['say','build']:['gap','pick','type'];items=mix(s.ids).slice(0,10).map((i,j)=>({id:i,k:ks[j%ks.length]}))}
     else if(n.k==='gold')items=mix(s.ids).slice(0,10).map(A('type'));
-    else if(n.k==='round'||n.k==='free'){
-      let ids=n.ids;if(!ids){const all=Object.keys(S.c).filter(i=>CARD[i]&&seen(i)),d=all.filter(due).sort((a,b)=>S.c[a].d<S.c[b].d?-1:1),rest=mix(all.filter(i=>!due(i))).sort((a,b)=>S.c[a].t.length-S.c[b].t.length);ids=[...d,...rest].slice(0,12)}
-      items=mix(ids).map(i=>{const c=CARD[i];return{id:i,k:n.only||(S.c[i]&&(S.c[i].t.length||S.c[i].r>2)?'type':c.phr?(Math.random()<.5?'say':'build'):'gap')}})}
-    else items=n.ids.map(A(n.k));
+    else if(n.k==='mix'||n.k==='round'||n.k==='free'){
+      let ids=n.ids;
+      if(n.k==='mix')ids=pickIds(s.ids,S.all);
+      if(n.k==='round')ids=mix(mix(Object.keys(S.c).filter(i=>CARD[i]&&seen(i))).sort((a,b)=>need(a)-need(b)).slice(0,12));
+      items=ids.map((i,j)=>({id:i,k:kindFor(i,j)}))}
+    else items=(n.ids||pickIds(s.ids,S.all)).map(A(n.k));
     if(!items.length)return;
-    R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['check','silver','gold'].includes(n.k)};
+    R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['silver','gold'].includes(n.k)};
   }
   R.de=false;R.tips={};
   document.body.dataset.v='round';
   if(location.hash!=='#go')try{history.pushState(null,'','#go')}catch(e){}
   R.k==='cards'?card():R.k==='match'?match():ask();
 };
-const quit=()=>{R=null;go('today')};
+const quit=()=>{const s=R&&R.s;R=null;go(s?'set-'+s.id:'today')};
 const top_=p=>`<div class="rt"><button class="x" id="cl" aria-label="Stop and go back"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pr" id="pr" aria-hidden="true">${p}</div></div>`;
-const line=(n,f,c)=>[...Array(n).keys()].map(i=>`${i?`<u class="${f(i)&&f(i-1)?'f':''}"></u>`:''}<i class="${f(i)?'f':i===c?'c':''}"></i>`).join('');
+const line=(n,f,c)=>n>12?`<span class="bar"><b style="width:${[...Array(n).keys()].filter(f).length/n*100}%"></b></span><span class="cnt">${[...Array(n).keys()].filter(f).length} of ${n}</span>`:[...Array(n).keys()].map(i=>`${i?`<u class="${f(i)&&f(i-1)?'f':''}"></u>`:''}<i class="${f(i)?'f':i===c?'c':''}"></i>`).join('');
 const focusH=()=>{scrollTo(0,0);const h=$('.rnd h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 const deB=()=>`<button class="lk" id="de" aria-pressed="${R.de}">${R.de?'Hide German':'Show German'}</button>`;
 function wireDe(f){const b=$('#de');if(b)b.onclick=()=>{R.de=!R.de;f?f():($$('small[lang=de],.de').forEach(x=>x.hidden=!R.de),b.textContent=R.de?'Hide German':'Show German',b.setAttribute('aria-pressed',R.de))}}
-function card(){
-  const n=R.items.length,c=CARD[R.items[R.i].id];
-  app.innerHTML=`<div class="rnd">${top_(n>12?`<span class="mute">${R.i+1} of ${n}</span>`:line(n,i=>i<R.i,R.i))}<div class="cd"><h1>${esc(c.w)}</h1><p class="de" lang="de" ${R.de?'':'hidden'}>${esc(c.h)}</p>${c.phr?`<p>${esc(c.d)}</p>`:`<p>${esc(c.d)}</p><p>${hl(c.e)}</p>`}${c.syn||c.x?`<p class="mute">${[c.syn&&'Similar: '+esc(c.syn),esc(c.x)].filter(Boolean).join('<br>')}</p>`:''}${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</div>
-  <div class="two"><button class="sec" id="bk" ${R.i?'':'disabled style="opacity:.4"'}>Back</button><button class="go" id="nx">${R.i+1<n?'Next':R.free?'Finish':'Now practise them'}</button></div>${deB()}</div>`;
-  $('#cl').onclick=quit;$('#bk').onclick=()=>{R.i--;card()};wireDe();
-  $('#nx').onclick=()=>{if(++R.i<n)return card();day();if(R.free)return go('set-'+R.set);advance();save();begin(nextIn(R.s))};focusH();
+/* cue cards: one side first, German and meaning only on tap. Sorting is for the student and does not count as practised. */
+function card(show={}){
+  const n=R.deck.length,c=CARD[R.deck[R.i]],en=S.side==='en',N=c.phr?'When you say it':'Meaning';
+  const bt=(k,l)=>`<button class="rv" data-v="${k}">${l}</button>`;
+  app.innerHTML=`<div class="rnd">${top_(`<span class="bar"><b style="width:${R.i/n*100}%"></b></span><span class="cnt">${R.i+1} of ${n}</span>`)}
+  <div class="cd"><h1 lang="${en?'en':'de'}">${esc(en?c.w:c.h)}</h1>
+  ${show.o?`<p class="ans" lang="${en?'de':'en'}">${esc(en?c.h:c.w)}</p>`:bt('o',en?'Show German':'Show English')}
+  ${show.m?`<div class="mn"><p>${esc(c.d)}</p>${c.phr?'':`<p>${!en&&!show.o?esc(c.e).replace(/\{.+?\}/,'…'):hl(c.e)}</p>`}${show.o&&(c.syn||c.x)?`<p class="mute">${[c.syn&&'Similar: '+esc(c.syn),esc(c.x)].filter(Boolean).join('<br>')}</p>`:''}</div>`:bt('m','Show '+N.toLowerCase().replace('when','when'))}
+  ${en||show.o?sayB(c.w):''}</div>
+  <div class="two eq"><button class="sec no" id="no">Not yet</button><button class="sec ye" id="ye">Got it</button></div>
+  <div class="cf"><button class="lk" id="bk" ${R.i?'':'disabled'}>Back</button><button class="lk" id="sh">Shuffle</button><button class="lk" id="sd">${en?'German':'English'} first</button></div></div>`;
+  $('#cl').onclick=quit;
+  $$('.rv').forEach(b=>b.onclick=()=>{const k=b.dataset.v;card({...show,[k]:1});(k==='o'&&$('.rv')||$('#ye')).focus({preventScroll:true})});
+  const nx=ok=>{const id=R.deck[R.i];R.no=R.no.filter(x=>x!==id);if(!ok)R.no.push(id);++R.i<n?card():cardEnd()};
+  $('#no').onclick=()=>nx(false);$('#ye').onclick=()=>nx(true);$('#bk').onclick=()=>{R.i--;card()};
+  $('#sh').onclick=()=>{R.deck=mix(R.deck);R.i=0;R.no=[];card()};$('#sd').onclick=()=>{S.side=en?'de':'en';save();card()};
+  if(!show.o&&!show.m)focusH();
 }
+function cardEnd(){
+  const n=R.deck.length,no=R.no,s=R.s,ids=R.ids;day();save();
+  app.innerHTML=`<div class="rnd"><div class="pass"><div class="ph"><h1>${no.length?`${n-no.length} of ${n}: got it`:'You got them all'}</h1><p>${s?s.name:'My words'}</p></div></div>
+  ${no.length?`<h2>Not yet</h2><ul class="list">${no.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul><button class="go" id="ag">Go through ${no.length===1?'this one':'these '+no.length} again</button>`:''}
+  ${s?`<button class="${no.length?'sec':'go'}" id="pr2">Practise this station</button>`:''}<button class="sec" id="hm">${s?'Back to the list':'Back to my lists'}</button></div>`;
+  if($('#ag'))$('#ag').onclick=()=>begin({k:'cards',set:s&&s.id,ids:mix(no)});if($('#pr2'))$('#pr2').onclick=()=>begin({k:'mix',set:s.id});
+  $('#hm').onclick=()=>{R=null;go(s?'set-'+s.id:'lists')};focusH();
+}
+addEventListener('keydown',e=>{if(!R||R.k!=='cards'||!$('.cd'))return;const k={ArrowRight:'#ye',ArrowLeft:'#no'}[e.key];if(k)$(k).click();else if(e.key==='ArrowUp'||e.key==='ArrowDown'){const b=$('.rv');if(b){e.preventDefault();b.click()}}});
 function match(){
   const g=R.items.slice(R.g,R.g+4+(R.items.length-R.g===5?1:0)).map(x=>x.id),L=R.ord&&R.ord.g===R.g?R.ord:R.ord={g:R.g,l:mix(g),r:mix(g),done:[]};
   const draw=(sel,bad)=>{
@@ -1010,7 +1046,6 @@ function judge(ok,note){
   const k=R.q.shift(),it=R.items[k],c=CARD[it.id],first=!(k in R.first);
   if(first){R.first[k]=ok;mark(c.id,it.k,ok,!it.hint)}else if(ok)rec(c.id).r++;
   if(ok)R.okd.add(k);else if(!R.exam)R.q.push(k);
-  const miss=Object.values(R.first).filter(x=>!x).length;if(R.k==='check'&&miss>2)R.q=[];
   $('#pr').innerHTML=line(R.items.length,i=>R.exam?!!R.first[i]:R.okd.has(i),k);save();
   const sol=c.phr?c.w:it.k==='gap'||it.k==='type'?c.e.replace(/[{}]/g,''):c.w;
   const show=!ok||it.k==='type'||it.k==='gap';
@@ -1018,22 +1053,20 @@ function judge(ok,note){
   $('#nx').onclick=()=>R.q.length?ask():finish();$('#nx').focus({preventScroll:true});
 }
 function day(){visit();if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
-function advance(){if(R.free||R.again||R.step===undefined)return;const st=ss(R.s).st;if((st[R.step]||0)===ROUTE(R.s).indexOf(R.k))st[R.step]=(st[R.step]||0)+1}
 function finish(){
   const n=R.items.length,vals=Object.values(R.first),ok=vals.filter(Boolean).length,s=R.s,before=R.b0;
   let h=ok===n?'All right first time':ok>=n*.6?'Well done':'Good that you kept going',p=NAME[R.k],b='';
-  day();advance();S.rounds++;if(!S.fb)S.fb=8;
-  if(R.k==='check'){if(vals.length-ok<=2){ss(s).st=steps(s).map((_,i)=>Math.max(3,ss(s).st[i]||0));h='You know this station';p='You can go straight to typing.'}else{h='Worth a visit';p='Some of these are new for you. Start with the cards.'}}
+  day();S.rounds++;if(!S.fb)S.fb=8;
   if(R.k==='silver'||R.k==='gold'){const got=R.k==='silver'?(ok>=n*.8?'s':''):ok===n?'d':ok>=n*.8?'g':'',rank=x=>' sgd'.indexOf(x||' ');if(got){b=got;if(rank(got)>rank(ss(s).b))ss(s).b=got;h=BN[got]+' badge!';p=s.name}else{h='Not this time';p=`You need ${Math.ceil(n*.8)} right. Practise a bit and try again.`}}
   send('step',{stop:s?(s.line==='list'?'lists':s.id):'mix',k:R.k,n:vals.length,ok});save();
-  const nx=s?nextIn(s)||nextStep():nextStep(),x=s?stat(s.ids):stat(Object.keys(S.c).filter(i=>CARD[i])),miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
-  const to=nx.set&&nx.set!==(s&&s.id)?setOf(nx.set).name:NAME[nx.k];
+  const tried=R.k,nx=s&&nextIn(s)||nextStep(),x=s?stat(s.ids):stat(Object.keys(S.c).filter(i=>CARD[i])),miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
+  const more=nx.set&&s&&nx.set===s.id,to=nx.k==='silver'?NAME.silver:more?s.name:nx.set?setOf(nx.set).name:NAME[nx.k];
   app.innerHTML=`<div class="rnd" style="padding-bottom:40px"><div class="pass"><div class="ph ${b?'b':''}">${b?badge(b,'bg'):''}<h1>${h}</h1><p>${s&&p===NAME[R.k]?s.name:p}</p>
-  <div class="ft"><span>${NAME[R.k]}</span><svg viewBox="0 0 76 20" aria-hidden="true"><path d="M10 10h56" stroke="#ffc933" stroke-width="6"/><circle cx="10" cy="10" r="6.5" fill="var(--plum)" stroke="#fff" stroke-width="4"/><circle cx="66" cy="10" r="7" fill="#ffc933" stroke="#fff" stroke-width="4"/></svg><span>${to}</span></div></div>
+  <div class="ft"><span>${more?NAME[R.k]:s?s.name:NAME[R.k]}</span><svg viewBox="0 0 76 20" aria-hidden="true"><path d="M10 10h56" stroke="#ffc933" stroke-width="6"/><circle cx="10" cy="10" r="6.5" fill="var(--plum)" stroke="#fff" stroke-width="4"/><circle cx="66" cy="10" r="7" fill="#ffc933" stroke="#fff" stroke-width="4"/></svg><span>${to}</span></div></div>
   <div class="tear"><i></i><i></i></div><div class="pf"><div><b>${ok} of ${vals.length}</b><span>right first time</span></div><div><b>${x.p}</b><span>${s?`of ${x.n} practised`:'words practised'}</span></div><div><b>${x.k}</b><span>known</span></div></div></div>
   ${miss.length?`<h2>Look at ${miss.length===1?'this one':'these'} again</h2><ul class="list">${miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul>`:''}
-  <button class="go" id="nx">Next: ${to}</button><button class="sec" id="hm">Back to my line</button></div>`;
-  $('#nx').onclick=()=>{if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=quit;focusH();
+  <button class="go" id="nx">${nx.k==='silver'?'Silver challenge':more?'Keep practising':'Next: '+to}</button>${s?'<button class="sec" id="ls">Back to the list</button>':''}<button class="sec" id="hm">My line</button></div>`;
+  $('#nx').onclick=()=>{if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;focusH();
 }
 /* remember the numbers before a round, so that the ring on the start screen can move */
 const begin0=begin;begin=n=>{SETS.forEach(s=>{if(!(s.id in old))old[s.id]=stat(s.ids).p});begin0(n)};

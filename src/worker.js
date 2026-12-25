@@ -4,7 +4,7 @@
 
 const MIN_STEPS = 5; // a class is shown separately on the teacher page only after this many steps
 const OTHER = "Other";
-const KINDS = new Set(["match", "gap", "say", "build", "type", "listen", "check", "round", "free", "silver", "gold", "test"]);
+const KINDS = new Set(["mix", "match", "gap", "say", "build", "type", "listen", "round", "free", "silver", "gold", "test"]);
 const HELP = new Set(["yes", "abit", "no"]);
 
 const json = (data, status = 200) =>
@@ -51,7 +51,7 @@ async function postFeedback(request, env) {
   return json({ ok: true });
 }
 
-// Sent once per day by a device. The device itself knows if it has been used before; no ID is sent.
+// Each sign (used this week, came back, outside lessons) is sent once per week by a device. No ID is sent.
 const monday = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 async function postVisit(request, env) {
   const b = await body(request);
