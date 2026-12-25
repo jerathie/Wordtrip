@@ -4,7 +4,7 @@
 
 const MIN_STEPS = 5; // a class is shown separately on the teacher page only after this many steps
 const OTHER = "Other";
-const KINDS = new Set(["mix", "match", "gap", "say", "build", "type", "listen", "round", "free", "silver", "gold", "test"]);
+const KINDS = new Set(["mix", "match", "gap", "say", "build", "type", "listen", "round", "free", "silver", "gold", "test", "plan", "express"]);
 const HELP = new Set(["yes", "abit", "no"]);
 
 const json = (data, status = 200) =>
@@ -84,7 +84,7 @@ async function lists(request, env, url) {
   if (request.method !== "POST") return json({ ok: false }, 405);
   const b = await body(request, 60000);
   const title = String(b.title || "").trim().slice(0, 80), text = String(b.text || "").trim(), id = listId(b.id) || newId();
-  const n = text.split("\n").length;
+  const n = text.split("\n").filter((l) => !l.startsWith("@")).length; // first line may be "@test 2027-01-11"
   if (!title || n < 4 || n > 200) return json({ ok: false }, 400);
   await env.DB.prepare("INSERT INTO lists (id, title, body, n, changed) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET title = ?2, body = ?3, n = ?4, changed = ?5")
     .bind(id, title, text, n, new Date().toISOString()).run();
