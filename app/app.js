@@ -27,7 +27,7 @@ const ss=s=>S.sets[s.id]||(S.sets[s.id]={st:[],b:''});
 function steps(s){const m=Math.max(1,Math.round(s.ids.length/8)),o=[];for(let i=0;i<m;i++)o.push(s.ids.slice(Math.round(i*s.ids.length/m),Math.round((i+1)*s.ids.length/m)));return o}
 const ROUTE=s=>s.phr?['cards','say','build','type']:['cards','match','gap','type'];
 const NAME={cards:'Cards',match:'Match',gap:'Gap sentence',say:'What do you say?',build:'Build the phrase',type:'Type it',listen:'Listen and choose',check:'Quick check',round:'Five-minute round',silver:'Silver challenge',gold:'Gold challenge',free:'My words'};
-const PLAN={7:['place','guide','together','help','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','media','help','school','friends','together','family'],x:['help','together','media','friends','school','family','place','guide','london','manchester']};
+const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','media','explain','help','school','friends','together','family'],x:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester']};
 const plan=()=>PLAN[S.yr]||(S.yr>9?PLAN[9]:PLAN.x);
 /* what comes next in a set: the next exercise of a step, words to type again, a challenge, or nothing */
 function nextIn(s){
@@ -77,6 +77,7 @@ function map(){
   const bhere=cur.line==='berlin',bs=stat(bIds);
   const berlin=(x,y)=>{const r=13,c=2*Math.PI*r;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${bhere?'#ffc933':'var(--plum)'}" stroke="${bs.p?'var(--dim)':'#fff'}" stroke-width="4"/>${bs.p?`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${bs.p/bs.n*c} ${c}" transform="rotate(-90 ${x} ${y})"/>`:''}<path d="M${x-6} ${y}l6-5.5 6 5.500M${x-4} ${y-1}v6h8v-6" fill="none" stroke="${bhere?'#2b1033':'#fff'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`};
   const g=(to,label,x)=>`<g role="link" tabindex="0" data-to="${to}" aria-label="${label}">${x}</g>`;
+  const ST=SETS.filter(s=>s.zone==='Scotland'),SI=ST.flatMap(s=>s.ids),scot=(x,y,r)=>node(x,y,r,SI,'scot',cur.zone==='Scotland',''),far=stat(SI).p||cur.zone==='Scotland'?'#ffc933':'var(--dim)',sc=()=>{const x=stat(SI);return x.p?`${x.p} of ${x.n}`:'3 stations'};
   const P=setOf('place').ids,G=setOf('guide').ids,L=setOf('london').ids,M=setOf('manchester').ids;
   if(S.yr>8){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'':'stroke-dasharray="1 10"'}/>`;
@@ -98,24 +99,24 @@ function map(){
   }
   return `<svg class="map p" viewBox="0 0 360 336" role="group" aria-label="Your line">
  <rect x="4" y="108" width="352" height="124" rx="18" fill="var(--plum2)"/>
- ${ln('M196 196V232L164 264H124','var(--dim)')}${ln('M124 264H48','var(--dim)','stroke-dasharray="1 13"')}${ln('M40 22H154L196 64V196','#ffc933')}
+ ${ln('M196 196V232L164 264H124',far)}${ln('M124 264H48','var(--dim)','stroke-dasharray="1 13"')}${ln('M40 22H154L196 64V196','#ffc933')}
  ${g('explore','Berlin',berlin(40,22)+tx(24,53,'Berlin',15,'start')+tx(24,70,'home',14,'start','s'))}
  ${g('set-london','London',st('london',128,22,10)+tx(128,53,'London',15)+tx(128,70,shrt(L),14,'middle','s'))}
  ${g('set-manchester','Manchester',st('manchester',196,68,10)+tx(218,66,'Manchester',15,'start')+tx(218,83,shrt(M),14,'start','s'))}
  ${tx(20,164,'City Guides',19,'start')}${tx(20,184,'2 stations',14,'start','s')}
  ${g('set-place','Describing a place',st('place',196,142,cur.id==='place'?17:13)+tx(226,139,'Describing a place',15,'start')+tx(226,156,sub(P),14,'start','s'))}
  ${g('set-guide','Being a tour guide',st('guide',196,196,cur.id==='guide'?17:13)+tx(226,193,'Being a tour guide',15,'start')+tx(226,210,sub(G),14,'start','s'))}
- ${dead(124,264)}${dead(48,264)}${tx(132,294,'Scotland',15)}${tx(132,311,'from February',14,'middle','s')}${tx(48,294,'Graphic novel',14)}${tx(48,311,'later',14,'middle','s')}
+ ${dead(48,264)}${g('explore','Scotland',scot(124,264,11)+tx(132,296,'Scotland',15)+tx(132,313,sc(),14,'middle','s'))}${tx(48,294,'Graphic novel',14)}${tx(48,311,'later',14,'middle','s')}
  </svg><svg class="map w" viewBox="0 0 780 290" role="group" aria-label="Your line">
  <rect x="272" y="100" width="316" height="172" rx="22" fill="var(--plum2)"/>
- ${ln('M505 160H590L660 90H690','var(--dim)')}${ln('M690 90L726 126V200','var(--dim)','stroke-dasharray="1 14"')}${ln('M36 90H236L306 160H505','#ffc933')}
+ ${ln('M505 160H590L660 90H690',far)}${ln('M690 90L726 126V200','var(--dim)','stroke-dasharray="1 14"')}${ln('M36 90H236L306 160H505','#ffc933')}
  ${g('explore','Berlin',berlin(36,90)+tx(36,60,'Berlin',17)+tx(36,126,'home',15,'middle','s'))}
  ${g('set-london','London',st('london',120,90,11)+tx(120,60,'London',17)+tx(120,126,shrt(L),15,'middle','s'))}
  ${g('set-manchester','Manchester',st('manchester',214,90,11)+tx(214,60,'Manchester',17)+tx(210,126,shrt(M),15,'middle','s'))}
  ${tx(430,128,'City Guides',19)}
  ${g('set-place','Describing a place',st('place',350,160,cur.id==='place'?19:15)+tx(350,210,'Describing a place',17)+tx(350,231,sub(P),15,'middle','s'))}
  ${g('set-guide','Being a tour guide',st('guide',505,160,cur.id==='guide'?19:15)+tx(505,210,'Being a tour guide',17)+tx(505,231,sub(G),15,'middle','s'))}
- ${dead(690,90)}${dead(726,204)}${tx(690,44,'Scotland',17)}${tx(690,64,'from February',15,'middle','s')}${tx(712,236,'Graphic novel',17)}${tx(712,257,'later',15,'middle','s')}
+ ${dead(726,204)}${g('explore','Scotland',scot(690,90,12)+tx(690,42,'Scotland',17)+tx(690,62,sc(),15,'middle','s'))}${tx(712,236,'Graphic novel',17)}${tx(712,257,'later',15,'middle','s')}
  </svg>`;
 }
 
@@ -155,7 +156,7 @@ function vToday(){
   app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div>${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">Start</button></div></div></div></section>
   <div class="wrap low"><div class="tiles"><button class="tile t1" id="five" ${en<6?'disabled':''}><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>Five-minute round</b><span>${en<6?'Opens after your first exercises':du?pl(du,'word')+' to review':'A mix of your words'}</span></button>
   <a class="tile t2" href="#explore"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h11v8H9l-3 3v-3H4zM18 9h2v8h-2v3l-3-3h-4"/></svg><b>Berlin</b><span>Classroom phrases and everyday words</span></a></div>${weekH()}</div>
-  ${D.api&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
+  ${D.api&&S.fb&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
   $('#go').onclick=()=>begin(n);$('#five').onclick=()=>begin({k:'round'});
   $$('.map g[role]').forEach(g=>{const f=()=>go(g.dataset.to);g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
@@ -176,8 +177,8 @@ function vExplore(){
   const WORLD=()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'));
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
   ${S.yr>8?WORLD():''}${grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))}${grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life'))}
-  ${grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))}${grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))}${S.yr>8?'':WORLD()}
-  <section class="grp"><h2>Coming later</h2><p>Scotland from February, then the graphic novel. After that the USA.</p></section></div></div>`;
+  ${grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))}${grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))}${grp('British Isles: Scotland','Stories, manners and nature',z('Scotland'))}${S.yr>8?'':WORLD()}
+  <section class="grp"><h2>Coming later</h2><p>A station for your graphic novel in spring. After that the USA.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -302,7 +303,7 @@ let begin=function(n){
   }
   R.de=false;R.tips={};
   document.body.dataset.v='round';
-  if(location.hash!=='#go'){history.pushState(null,'','#go')}
+  if(location.hash!=='#go')try{history.pushState(null,'','#go')}catch(e){}
   R.k==='cards'?card():R.k==='match'?match():ask();
 };
 const quit=()=>{R=null;go('today')};
@@ -372,7 +373,7 @@ const ALT={apologise:'apologize',neighbour:'neighbor',practise:'practice',harbou
 const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.,!?…“”"]/g,'').replace(/\s+/g,' ').trim();
 function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
 function check(v,c){
-  const a=norm(v).replace(/^to /,''),g=norm(c.gap),w=norm(c.w).replace(/^to /,'');
+  const g=norm(c.gap),a=norm(v)===g?g:norm(v).replace(/^to /,''),w=norm(c.w).replace(/^to /,'');
   if(a===g||a===norm(ALT[g]||g)||(c.phr&&a===w))return'ok';if(!c.phr&&a===w)return'base';
   return dist(a,g)<=(g.length>9?2:g.length>4?1:0)?'near':'no';
 }

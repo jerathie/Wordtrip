@@ -1,31 +1,13 @@
 # Wordtrip
 
-Vocabulary practice for English learners (from A2), framed as a trip with a travel buddy. Sister app of Grammar Gym. Hosted on Cloudflare Workers.
+Vocabulary app for English lessons (year 7 and up). Students travel along a line of stations; each station is a set of words or phrases.
 
-- `app/` – the app's source: `template.html` (styles), `data.js`, `data2.js`, `data3.js` (Base Camp words), `app.js` (the app)
-- `public/index.html` – the built app students use (`node build.js` builds it from `app/`)
-- `public/manifest.webmanifest`, `public/sw.js`, `public/icons/` – install as an app, works offline
-- `src/worker.js` – anonymous statistics API (`/api/classes`, `/api/step`, `/api/feedback`, `/api/stats`)
-- `migrations/` – D1 database schema (`wordtrip-stats`)
-- `wrangler.jsonc` – Cloudflare config: class list (`CLASSES`, keep it the same as in Grammar Gym) and the Grammar Gym address
+- `app/content/*.js` – all words and phrases, one card per line (format explained in `city-guides.js`)
+- `app/sets.js` – turns the lists into cards · `app/app.js` – the app · `app/style.css` – the look · `app/template.html` – the frame
+- `node tests/check-content.js` checks all cards, `node build.js` builds `public/index.html`. Run both after every change and commit the result.
+- `src/worker.js` – anonymous totals, class lists, teacher page (password: Cloudflare secret `STATS_KEY`)
+- `migrations/` – database tables. New tables must exist before a new version goes live.
 
-## First setup (once)
+No accounts, no names, no device IDs, no typed answers. Nothing is loaded from other servers.
 
-The database `wordtrip-stats` already exists and has its tables (its id is in `wrangler.jsonc`).
-
-1. `npx.cmd wrangler secret put STATS_KEY` – the password for the teacher page (can be the same as Grammar Gym's).
-2. `npx.cmd wrangler deploy`
-
-## Change and deploy
-
-1. Edit the files in `app/`.
-2. Build: `node build.js`
-3. Deploy: `npx.cmd wrangler deploy` (Windows) / `npx wrangler deploy`.
-
-## Links between the apps
-
-Wordtrip links to Grammar Gym (`GRAMMAR_GYM` in `wrangler.jsonc`) and passes the student's class as `?cls=…`, so they don't have to choose it again. Grammar Gym does the same the other way round.
-
-## Data protection
-
-Progress stays in the student's browser. The server keeps daily totals per class, stop and game type, plus optional feedback text – no names, device IDs or typed answers. A class appears separately on the teacher page only after 5 steps.
+Font: Cabin (SIL Open Font License, `public/fonts/OFL.txt`). QR codes: qrcode-generator by Kazuhiko Arase (MIT).

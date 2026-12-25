@@ -50,3 +50,55 @@ I {can't see} the board. | Ich kann die Tafel nicht sehen. | Someone tall is sit
 I was ill. What did I {miss}? | Ich war krank. Was habe ich verpasst? | You weren't at school last lesson. | missed
 I {haven't finished} yet. | Ich bin noch nicht fertig. | The teacher wants to go on, but you need another minute. | time
 `);
+SET({id:'picture',name:'Pictures and texts',line:'berlin',zone:'In class',level:'Core',kind:'phrases',about:'Describe a picture, talk about a text'},`
+{In the foreground}, there's a boat. | Im Vordergrund ist ein Boot. | You describe what is at the front of a photo. | where
+{In the background}, you can see mountains. | Im Hintergrund sieht man Berge. | You describe what is far away in a photo. | where
+{In the top left corner}, there's a bird. | In der oberen linken Ecke ist ein Vogel. | You describe a small thing near the edge of a picture. | where
+{The picture shows} a village by a lake. | Das Bild zeigt ein Dorf an einem See. | You begin and say in one sentence what we see. | begin
+The people {look as if} they're cold. | Die Leute sehen aus, als ob ihnen kalt wäre. | You guess how people feel from their faces and clothes. | guess
+{It might be} early in the morning. | Es könnte früh am Morgen sein. | You aren't sure what time of day it is. | guess
+The picture {makes me feel} calm. | Das Bild lässt mich ruhig werden. | You talk about your own reaction to a picture. | react
+{It reminds me of} our holiday. | Es erinnert mich an unseren Urlaub. | A picture brings back a memory. | memory
+{The text is about} two friends. | Der Text handelt von zwei Freunden. | You tell someone the topic of a story. | topic
+{In line} twelve, it says that he's afraid. | In Zeile zwölf steht, dass er Angst hat. | You prove your answer with words from the text. | proof
+{At the beginning}, she's alone. | Am Anfang ist sie allein. | You talk about the first part of a story. | start
+{The author wants to} make us think. | Der Autor will uns zum Nachdenken bringen. | You say why someone wrote a text. | why
+I think {the title means} that he's free now. | Ich glaube, der Titel bedeutet, dass er jetzt frei ist. | You explain the words above a text. | title
+{I like the part where} she runs away. | Mir gefällt die Stelle, an der sie wegläuft. | You talk about your favourite moment in a story. | like
+`);
+SET({id:'tasks',name:'Understanding tasks',line:'berlin',zone:'In class',level:'Core',about:'What the task wants you to do'},`
+underline | unterstreichen | to draw a line below a word | {Underline} all the verbs in the text.
+circle | einkreisen | to draw a ring around something | {Circle} the right answer.
+tick | ankreuzen, abhaken | to put a ✓ next to something | {Tick} the correct box. | | AmE: check
+fill in | ausfüllen, eintragen | to write the missing words into gaps | {Fill in} the gaps with the correct form.
+match | zuordnen | to find things that belong together | {Match} the pictures with the captions.
+complete | vervollständigen | to add what is missing | {Complete} the sentences with your own ideas. | finish
+describe | beschreiben | to say what someone or something is like | {Describe} the room in three sentences.
+compare | vergleichen | to say what is the same and what is different | {Compare} the two cities.
+explain | erklären | to make something clear, for example by giving reasons | {Explain} why Tom is angry.
+summarise | zusammenfassen | to give only the most important points in a few words | {Summarise} the text in five sentences. | sum up | AmE: summarize
+give reasons | Gründe nennen, begründen | to say why you think something | {Give reasons} for your answer. | say why
+discuss | diskutieren, besprechen | to talk about different opinions | {Discuss} the question in your group. | talk about | no “about” after discuss
+find evidence | Belege finden | to look for places in the text that prove your answer | {Find evidence} for your answer in the text. | prove
+correct | verbessern, berichtigen | to change something that is wrong | {Correct} the mistakes in your partner's text.
+put in the right order | in die richtige Reihenfolge bringen | to decide what comes first, second and third | Read the sentences and {put them in the right order}.
+make up | sich ausdenken, erfinden | to use your fantasy to create something | {Make up} a new ending for the story. | invent
+swap | tauschen | to give something to a partner and get something back | {Swap} your texts and read them. | exchange
+at least | mindestens | not fewer than | Write {at least} 80 words. | | opposite: at most
+`);
+SET({id:'explain',name:'Explaining a word',line:'berlin',zone:'In class',level:'Core',kind:'phrases',about:'What to say when a word is missing'},`
+{I don't know the word}, but I can explain it. | Ich kenne das Wort nicht, aber ich kann es erklären. | You are in the middle of a sentence and something is missing. | gap
+{It's a kind of} animal. | Es ist eine Art Tier. | You want to say which group a thing belongs to. | group
+It's {a person who} cuts hair. | Das ist eine Person, die Haare schneidet. | You want to explain a job. | person
+It's {a place where} you can borrow books. | Das ist ein Ort, an dem man Bücher ausleihen kann. | You want to explain a library or another building. | place
+It's {a thing that} keeps you dry. | Das ist ein Ding, das einen trocken hält. | You want to explain an object, for example an umbrella. | thing
+{You use it to} open a bottle. | Man benutzt es, um eine Flasche zu öffnen. | You want to say what a tool is for. | use
+{You need it when} it rains. | Man braucht es, wenn es regnet. | You want to say in which situation an object is useful. | when
+{It's the opposite of} noisy. | Es ist das Gegenteil von laut. | You know the word with the contrary meaning. | opposite
+{It means the same as} huge. | Es bedeutet dasselbe wie riesig. | You know a synonym. | same
+{It looks like} a small horse. | Es sieht aus wie ein kleines Pferd. | You compare the shape of something with an animal we know. | look
+{It's made of} glass. | Es ist aus Glas gemacht. | You want to talk about the material. | material
+{It's something you do} before a test. | Das ist etwas, das man vor einem Test macht. | You want to explain an activity. | action
+{Do you know what I mean}? | Weißt du, was ich meine? | You have explained a word and want to know if it worked. | check
+{What's the word for} that? | Wie heißt das Wort dafür? | You have explained something and hope that your partner can name it. | ask
+`);
