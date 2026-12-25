@@ -2,7 +2,7 @@
 // node build.js preview  -> also writes preview.html with the font inside (for a preview without the website)
 const fs = require("fs");
 const read = (f) => fs.readFileSync(f, "utf8");
-const content = ["city-guides", "berlin-class", "berlin-life", "journey", "scotland", "world"].map((f) => read(`app/content/${f}.js`)).join("\n");
+const content = ["city-guides", "berlin-class", "berlin-life", "journey", "scotland", "australia", "world"].map((f) => read(`app/content/${f}.js`)).join("\n");
 const html = read("app/template.html").split("/*CSS*/").join(read("app/style.css")).split("/*APP*/").join(["app/sets.js"].map(read).join("\n") + content + "\n" + read("app/app.js"));
 fs.writeFileSync("public/index.html", html);
 if (process.argv[2] === "preview") fs.writeFileSync("preview.html", html.replace("/fonts/cabin.woff2", "data:font/woff2;base64," + fs.readFileSync("public/fonts/cabin.woff2").toString("base64")).replace(/<link rel="(manifest|icon|apple-touch-icon|preload)"[^>]*>\n?/g, ""));
