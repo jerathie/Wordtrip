@@ -3,7 +3,7 @@ SET({id:'story',name:'Telling a story',line:'uk',zone:'Scotland',level:'Core',ab
 legend | Sage, Legende | a very old story that may not be true | There is a {legend} about a monster in the lake. | myth
 ghost | Geist, Gespenst | the spirit of a dead person | People say that a {ghost} walks through the castle at night. | spirit
 creature | Wesen, Geschöpf | a living thing, often a strange one | A huge {creature} came out of the water. | being
-haunted | verwunschen, Spuk- | visited by spirits again and again | Nobody wants to sleep in the {haunted} tower.
+haunted | gespenstisch, von Geistern heimgesucht | visited by spirits again and again | Nobody wants to sleep in the {haunted} tower.
 once upon a time | es war einmal | the typical beginning of a fairy tale | {Once upon a time}, a girl lived by the sea.
 one day | eines Tages | words that start the exciting part of a story | {One day}, she found a golden key.
 suddenly | plötzlich | quickly, when nobody expects it | {Suddenly}, the lights went out. | all of a sudden

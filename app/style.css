@@ -104,3 +104,5 @@ table{border-collapse:collapse;width:100%;margin:10px 0 24px;font-size:16px}th,t
 /* year 9 and up: flight map in night blue */
 .air{--plum:#16365c;--plum2:#234a77;--dim:#6f93b8;--soft:#d3e0ee;--on:#10243d;--ink:light-dark(#10243d,#edf3fa);--bg:light-dark(#fff,#0c1826);--mute:light-dark(#4f647b,#a9bbce);--card:light-dark(#fff,#16283c);--line:light-dark(#cfdae6,#35506c);--edge:light-dark(#16365c,#fff);--lil:light-dark(#e9f0f8,#1a3049)}
 .air .t1{background:#cfe0f3}.air .t1:disabled{background:var(--lil)}.air .map .s{fill:#c6d6e8}.air .tear::before{border-color:#7fa0c4}
+.prn table{table-layout:fixed}.prn td{overflow-wrap:break-word;hyphens:auto}.prn th:nth-child(1){width:30%}.prn th:nth-child(2){width:28%}@media(max-width:600px){.prn table{font-size:15px}}
+@page{margin:14mm}

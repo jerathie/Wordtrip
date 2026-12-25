@@ -91,6 +91,6 @@ pocket money | Taschengeld | what parents give their children every week or mont
 be allowed to | dürfen | to have permission to do something | We {are allowed to} stay up late on Fridays.
 curfew | Ausgangszeit (wann man zu Hause sein muss) | the time when you must be home in the evening | My {curfew} is nine o'clock during the week.
 guest | Gast | a person who is visiting your home | You're our {guest}, so you don't have to cook. | visitor
-homesick | Heimweh haben | sad because you are far away from your family | I felt {homesick} in the first week of the exchange. | | be / feel homesick
+be homesick | Heimweh haben | to feel sad because you are far away from your family | I {was homesick} in the first week of the exchange.
 celebrate | feiern | to do something special on an important day | We {celebrate} birthdays with a big breakfast.
 `);

@@ -137,15 +137,15 @@ function render(){
   if(h==='go'&&!R)return go('today');
   if(h==='go')return;
   if(h.startsWith('list-'))return getList(h.slice(5));
-  const v=!S.yr&&h!=='teacher'&&!/^\w+-l-/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':['today','explore','lists','me','teacher'].includes(h)?h:'today';
+  const v=!S.yr&&h!=='teacher'&&!/^\w+-l-/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':h==='words'?'print':['today','explore','lists','me','teacher'].includes(h)?h:'today';
   document.body.dataset.v=v;
   $$('nav a').forEach(a=>{const on=a.hash==='#'+(v==='set'||v==='test'||v==='print'?(/^\w+-l-/.test(h)?'lists':'explore'):v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   $('#yr').textContent=S.yr?'Year '+S.yr:'';$('#yr').hidden=!S.yr;document.body.classList.toggle('air',S.yr>8);
-  ({start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher})[v]();
+  ({start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher})[v]();
   scrollTo(0,0);
 }
 function vStart(){
-  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${[7,8,9,10,11,12,13].map(y=>`<li><button data-y="${y}"><i></i>Year ${y}</button></li>`).join('')}</ul></div>`;
+  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${[7,8,9,10,11,12].map(y=>`<li><button data-y="${y}"><i></i>Year ${y}</button></li>`).join('')}</ul></div>`;
   $$('[data-y]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.y;S.cur=S.cur||plan()[0];save();go('today');render()});
 }
 function weekH(){
@@ -211,12 +211,12 @@ function vMe(){
   const a=stat(Object.keys(CARD)),bs=SETS.map(s=>ss(s).b).filter(Boolean);
   app.innerHTML=`<div class="wrap cols"><div><h1>Me</h1><div class="nums"><div><b>${a.p}</b><span>practised</span></div><div><b>${a.k}</b><span>known</span></div><div><b>${bs.length}</b><span>${bs.length===1?'badge':'badges'}</span></div></div>
   ${bs.length?`<section class="grp"><h2>My badges</h2>${SETS.filter(s=>ss(s).b).map(s=>`<div class="bd">${badge(ss(s).b)}<span><b>${s.name}</b><small>${BN[ss(s).b]}</small></span></div>`).join('')}</section>`:''}
-  <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${[7,8,9,10,11,12,13].map(y=>`<option ${y===S.yr?'selected':''}>${y}</option>`).join('')}</select></label>
+  <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${[7,8,9,10,11,12].map(y=>`<option ${y===S.yr?'selected':''}>${y}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   ${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section></div>
   <div class="txt"><h2>How it works</h2><p><b>Practised</b> means you got a word right at least once. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station turns <b>yellow</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
-  ${D.gg?`<p style="margin-top:20px"><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
+  <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
   $('#sy').onchange=e=>{S.yr=+e.target.value;S.cur=plan()[0];save();render()};
   if($('#sc'))$('#sc').onchange=e=>{S.cls=e.target.value;save()};
   if($('#sn'))$('#sn').onchange=e=>{S.snd=e.target.checked;save()};
@@ -281,8 +281,10 @@ function vTest(s){
     const sum=()=>{const n=Q.reduce((a,q)=>a+q.p,0);$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1><p>Compare your explanations with the examples and give yourself fair points.</p></div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
     $$('[data-pt]').forEach(x=>x.onchange=()=>{Q[x.dataset.pt].p=x.type==='checkbox'?+x.checked:+x.value;sum()});day();S.rounds++;save();sum();send('step',{stop:s.line==='list'?'lists':s.id,k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
-function vPrint(s){
-  app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#set-${s.id}">${backI}${s.name}</a>${framed?'<p class="mute">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div><h1>${s.name}</h1><table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table></div>`;
+const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
+function vPrint(s){ // s = one set, or nothing for all words
+  const all=!s,ss_=all?SETS.filter(x=>x.line!=='list'):[s];
+  app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
   if($('#pp'))$('#pp').onclick=()=>print();
 }
 
