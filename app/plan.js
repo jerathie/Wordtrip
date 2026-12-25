@@ -30,8 +30,8 @@ function express(n){
   const next=()=>{if(R!==r)return;lock=false;if(!q.length)q=mix(ids);const c=CARD[q.pop()],o=mix([c,...(c.phr?phrOthers(c):others(c,2,x=>x.w))]);
     $('#xq').innerHTML=`<div class="sit"><h1 lang="${LG(c,DE(c))}">${esc(DE(c))}</h1></div><div class="opts">${o.map(x=>`<button class="o" data-i="${x.id}">${esc(x.w)}</button>`).join('')}</div>`;
     $$('#xq .o').forEach(b=>b.onclick=()=>{if(lock||R!==r)return;lock=true;const ok=b.dataset.i===c.id;r.first[r.i++]=ok;b.classList.add(ok?'r':'w');
-      if(ok){r.pts++;r.row++;if(r.row%5===0){r.t=Math.min(60,r.t+3);$('#rw').textContent=r.row+' in a row: 3 more seconds'}}else{r.row=0;if(!r.miss.includes(c.id))r.miss.push(c.id);$('#rw').textContent='';$$('#xq .o').find(z=>z.dataset.i===c.id).classList.add('r')}
-      $('#sc').textContent=r.pts;five();setTimeout(next,ok?120:900)})};
+      if(ok){r.pts++;r.row++;if(r.row%5===0){r.t=Math.min(60,r.t+3);$('#rw').textContent=r.row+' in a row: 3 more seconds';replay($('#tb').parentNode,'glow')}}else{r.row=0;if(!r.miss.includes(c.id))r.miss.push(c.id);$('#rw').textContent='';$$('#xq .o').find(z=>z.dataset.i===c.id).classList.add('r')}
+      $('#sc').textContent=r.pts;if(ok){b.insertAdjacentHTML('beforeend',tickI);replay($('#sc'),'bump')}five();setTimeout(next,ok?170:900)})};
   /* the clock stops while the app is in the background */
   r.iv=setInterval(()=>{if(R!==r)return clearInterval(r.iv);const now=performance.now();r.t-=Math.min(250,now-last)/1000;last=now;$('#tb').style.width=Math.max(0,r.t/60*100)+'%';$('#tn').textContent=Math.ceil(Math.max(0,r.t));if(r.t<=0){clearInterval(r.iv);expEnd(r)}},100);
   next();scrollTo(0,0);
@@ -40,7 +40,7 @@ function expEnd(r){
   leave();const key=r.key,old=S.best[key]||0,rec=r.pts>old;if(rec)S.best[key]=r.pts;save();
   app.innerHTML=`<div class="rnd"><div class="pass"><div class="ph"><h1>${rec&&old?'New record!':rec?'Your first record':r.pts===old&&old?'As good as your record':'Time is up'}</h1><p>${r.name}</p></div><div class="tear"><i></i><i></i></div><div class="pf"><div><b>${r.pts}</b><span>right</span></div><div><b>${S.best[key]||0}</b><span>your record</span></div><div><b>${r.miss.length}</b><span>to look at</span></div></div></div>
   ${r.miss.length?`<h2>Look at ${r.miss.length===1?'this one':'these'} again</h2><ul class="list">${r.miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="${LG(CARD[i],DE(CARD[i]))}">${esc(DE(CARD[i]))}</small></li>`).join('')}</ul><p class="pills" style="margin:-8px 0 18px">${addT(r.miss,'Put on my practice list')}</p>`:''}<button class="go" id="ag">Once more</button><button class="sec" id="bk2">${r.s||r.from==='lists'?'Back to the list':'Back'}</button><button class="sec" id="hm">My map</button></div>`;
-  paint();$('#ag').onclick=()=>goExpress(r.key,r.from);$('#bk2').onclick=quit;$('#hm').onclick=()=>{R=null;go('today')};focusH();
+  paint();$('#ag').onclick=()=>goExpress(r.key,r.from);party(rec);$('#bk2').onclick=quit;$('#hm').onclick=()=>{R=null;go('today')};focusH();
 }
 /* key = a set, 'mine', or 'all' = every word practised so far (at the start: the words of the next station) */
 function goExpress(key,from){

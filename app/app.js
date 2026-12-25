@@ -69,6 +69,7 @@ function says(n){
 }
 
 /*PLACES*/
+/*MOTION*/
 /*PLAN*/
 /* ---------- pictures ---------- */
 const BC={s:['#dfe4ea','#5a6470'],g:['#ffc933','#6b4a00'],d:['#a9e4f5','#14566b']},BN={s:'Silver',g:'Gold',d:'Diamond'};
@@ -81,15 +82,15 @@ function ring(ids,b,onPlum){
 const hearI='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 2 1.5 4 0 6"/></svg>';
 const backI='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 /* the line on the start screen. old = numbers before the last round, so that the ring moves */
-let old={};
+let old={},oldL={};
 function map(){
-  const ln=(d,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+  const ln=(d,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" ${c==='#ffc933'?'pathLength="1" class="dr"':''} ${x}/>`;
   const tx=(x,y,t,s,a='middle',c='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" class="${c}">${t}</text>`;
   const cur=setOf(nextStep().set||S.cur)||{},bIds=SETS.filter(s=>s.line==='berlin').flatMap(s=>s.ids);
   const pic=(i,x,y,r,o=1)=>`<g transform="translate(${x} ${y}) scale(${(r/15).toFixed(2)})" opacity="${o}">${PIC[i]}</g>`;
   /* a station: picture inside, ring = practised, yellow ring and tick = 70 % known, yellow halo = next stop */
   const node=(x,y,r,ids,key,here,b,ic)=>{const s=stat(ids),l=lit(ids),c=2*Math.PI*r,f=v=>`${v/s.n*c} ${c}`,q=r*.72;
-    return `${here?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffc933" stroke-width="3.500"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${l?'#ffc933':'var(--dim)'}" stroke-width="4"/>${s.p&&!l?`<circle class="arc" data-to="${f(s.p)}" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${f(old[key]??s.p)}" transform="rotate(-90 ${x} ${y})"/>`:''}${pic(ic,x,y,r)}${l?`<g transform="translate(${x+q} ${y+q})"><circle r="7.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M-3.300 0l2.400 2.400 4.200-4.600" fill="none" stroke="#2b1033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}${b?badgeG(b,x+q+2,y-q-1,9):''}`};
+    return `${here?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffc933" stroke-width="3.500"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${l?'#ffc933':'var(--dim)'}" stroke-width="4"/>${s.p&&!l?`<circle class="arc" data-to="${f(s.p)}" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${f(old[key]??s.p)}" transform="rotate(-90 ${x} ${y})"/>`:''}${pic(ic,x,y,r)}${l?`<g transform="translate(${x+q} ${y+q})"><g class="${oldL[key]===false?'newlit':''}"><circle r="7.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M-3.300 0l2.400 2.400 4.200-4.600" fill="none" stroke="#2b1033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g></g>`:''}${b?badgeG(b,x+q+2,y-q-1,9):''}`};
   const sub=ids=>{const s=stat(ids);return s.k?`${s.k} of ${s.n} known`:s.p?`${s.p} of ${s.n} practised`:`${s.n} ${setOf(CARD[ids[0]].set).phr?'phrases':'words'}`};
   const shrt=ids=>{const s=stat(ids);return s.k||s.p?`${s.p} of ${s.n}`:'to revise'};
   const dead=(x,y,r=14)=>ghost(x,y,r)+pic('comic',x,y,r,.8);
@@ -107,15 +108,15 @@ function map(){
       return {ny:C[0],s:`<path d="M${pt.join('L')}Z" fill="var(--plum2)" stroke="var(--plum2)" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2c130b" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd98a" stroke-width="2" stroke-dasharray="8 8"/>${C.map(([n,x,y],i)=>{const [dx,dy,w]=sg[i],H=z*2+13;return soon(n,`<rect x="${x+dx}" y="${y+dy}" width="${w}" height="${H}" rx="7" fill="#17603c" stroke="#fff" stroke-width="2"/>${tx(x+dx+w/2,y+dy+z+3,n,z)}${tx(x+dx+w/2,y+dy+z*2+4,'coming soon',14,'middle','s')}${ghost(x,y,z,'#ffd98a')}${pic(['newyork','savannah','texas','sanfrancisco'][i],x,y,z+1)}`)}).join('')}`}};
     const UK=['place','guide','london','manchester'].flatMap(i=>setOf(i).ids),isl=(x,y,z)=>g('at-uk','British Isles',node(x,y,16,UK,'uk',cur.line==='uk','','london')+tx(x,y+z+16,'British Isles',z)+tx(x,y+2*z+18,shrt(UK),14,'middle','s')),fl=d=>`<path d="${d}" fill="none" stroke="var(--dim)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>`;
     const a=usa(10,104,338,190,[[-114,-36,94],[-40,21,104],[-52,21,104],[21,-24,122]],15),b=usa(60,20,520,274,[[-138,-30,112],[24,-6,118],[-60,23,116],[25,-28,142]],17);
-    return `<svg class="map p" viewBox="0 0 360 334" role="group" aria-label="Your road trip">${ln('M66 24H292','#ffc933')}${fl(`M296 38Q340 90 ${a.ny[1]+4} ${a.ny[2]-14}`)}${a.s}${isl(66,24,15)}${g('at-berlin','Berlin',berlin(292,24)+tx(274,55,'Berlin',15,'end')+tx(274,72,'home',14,'end','s'))}</svg>
+    return `<svg class="map p" viewBox="0 0 360 334" role="group" aria-label="Your road trip">${ln('M66 24H292','#ffc933')}${fl(`M296 38Q340 90 ${a.ny[1]+4} ${a.ny[2]-14}`)}${a.s}${isl(66,24,15)}${g('at-berlin','Berlin',berlin(292,24)+tx(258,55,'Berlin',15,'end')+tx(258,72,'home',14,'end','s'))}</svg>
  <svg class="map w" viewBox="0 0 780 330" role="group" aria-label="Your road trip">${ln('M700 54V196','#ffc933')}${fl(`M686 60Q600 50 ${b.ny[1]+14} ${b.ny[2]-6}`)}${b.s}${isl(700,206,17)}${g('at-berlin','Berlin',berlin(700,52,18)+tx(700,20,'Berlin',17))}</svg>`;
   }
   if(S.yr===10){ // sea chart: islands in any order
     const I=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-52 6C-56-22-22-34 4-30S58-24 56 4 26 34-4 32-48 30-52 6Z" fill="none" stroke="var(--dim)" stroke-width="1.500" opacity=".6" transform="scale(1.22)"/><path d="M-52 6C-56-22-22-34 4-30S58-24 56 4 26 34-4 32-48 30-52 6Z" fill="var(--plum2)"/></g>`,F=d=>`<path d="${d}" fill="none" stroke="var(--dim)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>`;
-    const boat=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#ffc933"><path d="M-16 4H16L10 13H-10Z"/><path d="M-1-15V1H-13ZM2-11V1H11Z"/></g>`,more=(x,y,z)=>soon('More topics',ghost(x,y,z)+pic('more',x,y,z)+tx(x,y+3*z-2,'More topics',z)+tx(x,y+4*z+1,'coming soon',14,'middle','s'));
+    const more=(x,y,z)=>soon('More topics',ghost(x,y,z)+pic('more',x,y,z)+tx(x,y+3*z-2,'More topics',z)+tx(x,y+4*z+1,'coming soon',14,'middle','s'));
     const A=[['discuss',96,104],['chart',264,88],['englishes',96,206],['novel',264,190],['work',96,308]],B=[['discuss',210,64],['chart',430,56],['englishes',656,72],['novel',150,214],['work',390,212]];
-    return `<svg class="map p sea" viewBox="0 0 360 386" role="group" aria-label="Your islands">${[...A.map(q=>q.slice(1)),[264,292]].map(([x,y])=>I(x,y,.8)).join('')}${F('M44 34Q50 80 96 104Q180 60 264 88Q200 150 96 206Q180 160 264 190Q200 250 96 308Q180 330 264 292')}${boat(182,70,1)}${g('at-berlin','Berlin',berlin(42,26)+tx(64,24,'Berlin',15,'start')+tx(64,41,'home port',14,'start','s'))}${A.map(([i,x,y])=>stn(i,x,y,16,'',15,42)).join('')}${more(264,292,15)}</svg>
- <svg class="map w sea" viewBox="0 0 780 300" role="group" aria-label="Your islands">${[...B.map(q=>q.slice(1)),[630,220]].map(([x,y])=>I(x,y,1.1)).join('')}${F('M44 60Q120 90 210 64Q320 20 430 56Q540 100 656 72Q740 160 630 220Q500 180 390 212Q270 250 150 214Q60 180 44 60')}${boat(318,44,1.2)}${g('at-berlin','Berlin',berlin(44,60,18)+tx(44,28,'Berlin',17)+tx(44,96,'home port',15,'middle','s'))}${B.map(([i,x,y])=>stn(i,x,y,19,'',17,50)).join('')}${more(630,220,17)}</svg>`;
+    return `<svg class="map p sea" viewBox="0 0 360 386" role="group" aria-label="Your islands">${[...A.map(q=>q.slice(1)),[264,292]].map(([x,y])=>I(x,y,.8)).join('')}${F('M44 34Q50 80 96 104Q180 60 264 88Q200 150 96 206Q180 160 264 190Q200 250 96 308Q180 330 264 292')}${g('at-berlin','Berlin',berlin(42,26)+tx(64,24,'Berlin',15,'start')+tx(64,41,'home port',14,'start','s'))}${A.map(([i,x,y])=>stn(i,x,y,16,'',15,42)).join('')}${more(264,292,15)}</svg>
+ <svg class="map w sea" viewBox="0 0 780 300" role="group" aria-label="Your islands">${[...B.map(q=>q.slice(1)),[630,220]].map(([x,y])=>I(x,y,1.1)).join('')}${F('M44 60Q120 90 210 64Q320 20 430 56Q540 100 656 72Q740 160 630 220Q500 180 390 212Q270 250 150 214Q60 180 44 60')}${g('at-berlin','Berlin',berlin(44,60,18)+tx(44,28,'Berlin',17)+tx(44,96,'home port',15,'middle','s'))}${B.map(([i,x,y])=>stn(i,x,y,19,'',17,50)).join('')}${more(630,220,17)}</svg>`;
   }
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
@@ -125,14 +126,13 @@ function map(){
  <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(286,152,17,104,19)}</svg>`;
   }
   if(S.yr===9){
-    const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'':'stroke-dasharray="1 10"'}/>`;
+    const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
     const done=id=>lit(setOf(id).ids)||ss(setOf(id)).b||cur.id===id,lb=(id,x,y,p,a,z)=>g('set-'+id,N(id),(p?tx(x,y,p,z-2,a,'s'):'')+tx(x,y+z+2,N(id),z,a)+tx(x,y+2*z+3,(setOf(id).past?shrt:sub)(setOf(id).ids),z-2,a,'s'));
-    const plane=(x,y,d)=>`<path transform="translate(${x} ${y}) rotate(${d})" d="M0-11c1.5 0 2.2 2 2.2 4v4.500l9 6v2.500l-9-3V8l3 2.500V12L0 11l-5.2 1v-1.500l3-2.500V3l-9 3V3.500l9-6V-7c0-2 .7-4 2.2-4z" fill="#ffc933"/>`;
     const land=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="var(--plum2)"><ellipse cx="0" cy="0" rx="46" ry="26"/><ellipse cx="34" cy="16" rx="30" ry="20"/><ellipse cx="-30" cy="14" rx="26" ry="16"/></g>`;
     return `<svg class="map p" viewBox="0 0 360 400" role="group" aria-label="Your route">${land(70,40,1)}${land(238,46,1.35)}
  ${arc('M44 36Q92 112 168 30',1)}${arc('M168 30V84',1)}${arc('M168 84Q84 100 60 190',1)}<g transform="translate(0 60)">${land(86,146,.9)}${land(282,120,1.1)}${land(268,250,1)}${land(70,290,.9)}
  ${arc('M60 130Q140 60 214 104',done('englishes')||done('chart'))}${arc('M214 104V152',done('chart'))}${arc('M214 152Q250 200 214 236',done('novel'))}${arc('M214 236Q130 190 54 280',done('work'))}
- ${plane(134,92,78)}
+ 
  ${w('discuss',60,130,16)}${lb('discuss',24,166,'Nairobi','start',14)}
  ${tx(240,80,'Singapore',13,'start','s')}${w('englishes',214,104,16)}${lb('englishes',240,86,'','start',14)}${w('chart',214,152,16)}${lb('chart',240,134,'','start',14)}
  ${w('novel',214,236,16)}${lb('novel',240,218,'Book club','start',13)}${w('work',54,280,16)}${lb('work',82,266,'Back in Berlin','start',14)}</g>
@@ -140,7 +140,7 @@ function map(){
  <svg class="map w" viewBox="0 0 780 366" role="group" aria-label="Your route">${land(80,70,1.3)}${land(300,72,1.7)}
  ${arc('M60 70Q130 170 230 50',1)}${arc('M230 50V114',1)}${arc('M230 114Q150 150 160 270',1)}<g transform="translate(0 70)">${land(170,220,1.2)}${land(410,120,1.7)}${land(580,220,1.3)}${land(690,80,1.2)}
  ${arc('M160 200Q230 60 370 100',done('englishes')||done('chart'))}${arc('M370 100Q400 130 390 170',done('chart'))}${arc('M390 170Q470 270 570 200',done('novel'))}${arc('M570 200Q600 90 690 80',done('work'))}
- ${plane(243,98,58)}
+ 
  ${w('discuss',160,200,19)}${lb('discuss',160,242,'Nairobi','middle',17)}
  ${tx(400,64,'Singapore',15,'start','s')}${w('englishes',370,100,19)}${lb('englishes',400,78,'','start',17)}${w('chart',390,170,19)}${lb('chart',420,148,'','start',17)}
  ${w('novel',570,200,19)}${lb('novel',586,240,'Book club','middle',17)}${w('work',690,80,19)}${lb('work',690,120,'Back in Berlin','middle',17)}</g>
@@ -193,7 +193,7 @@ function render(){
   $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-l-/.test(h)?'lists':UP.startsWith('at-')?'today':UP):v==='at'?'today':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(pv==='explore'&&v!=='explore')exY=py;look();
   ({at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher})[v]();
-  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();
+  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
 const upN=()=>UP==='explore'?'Explore':UP==='lists'?'My lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:'Map';
@@ -218,7 +218,7 @@ function paint(){
   if(on)$('#mb').innerHTML=`<div><a href="#lists"><b>${pl(w.length,'word')}</b><small>on my practice list</small></a><button class="gh" data-run="cards">Cards</button><button class="go" data-run="free">Practise</button></div>`;
 }
 function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(w,S.all)})}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();put(a.dataset.add.split(' '))}if(b)run(b.dataset.run);if(s)toast(s.dataset.soon+': coming soon')});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
   app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
   const done=()=>{S.cur=S.cur||plan()[0];save();go('today');render()};
@@ -238,10 +238,11 @@ function vToday(){
   <a class="tile t2" href="#${mine().length?'lists':'explore'}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17 11v8M13 15h8"/></svg><b>My practice list</b><span>${mine().length?pl(mine().length,'word')+' you chose':'Tap + next to any word or set'}</span></a></div>${weekH()}</div>
   ${D.api&&S.fb&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
   $('#go').onclick=()=>n.k==='plan'?goPlan(n.key):begin(n);if($('#cc'))$('#cc').onclick=()=>begin({k:'cards',set:n.set,ids:n.p?n.p.todo:undefined});$('#five').onclick=()=>begin({k:'round'});
-  $$('.map g[data-to]').forEach(g=>{const f=()=>go(g.dataset.to);g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
+  $$('.map g[data-to]').forEach(g=>{const f=()=>tapped(g,()=>go(g.dataset.to));g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
+  drive();
   $$('.map g[data-soon]').forEach(g=>g.onkeydown=e=>{if(e.key==='Enter')toast(g.dataset.soon+': coming soon')});
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
-  if(Object.keys(old).length){old={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
+  if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
 const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s.ids,ss(s).b)}<span><b>${s.name}</b><small>${x.p?`${x.p} of ${x.n} practised, ${x.k} known`:`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
 function wordH(id){
@@ -275,7 +276,7 @@ const wireLen=()=>$$('[data-n]').forEach(b=>b.onclick=()=>{S.all=b.dataset.n==='
 function vSet(s){
   const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
   const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
-  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s.ids,b,true)}<div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
+  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top"><span class="rp">${ring(s.ids,b,true)}${SETPIC[s.id]&&!lit(s.ids)?`<svg class="pi" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[SETPIC[s.id]]}</svg>`:''}</span><div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
   <div class="duo big"><button class="go" id="go">Practise</button><button class="gh" id="cc">Cue cards</button></div>${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
   <div><section data-p="ex"><h2>Exercises</h2>${lenH(x.n)}<div class="chips"><button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises and starts with the ${N}s you need most.</p></section>
@@ -445,7 +446,7 @@ function card(){
   <div class="two eq"><button class="sec no" id="no">Not yet</button><button class="sec ye" id="ye">Got it</button></div>
   <div class="cf"><button class="lk" id="bk" ${R.i?'':'disabled'}>Back</button><button class="lk" id="sh">Shuffle</button><button class="lk" id="sd">Change sides</button></div></div>`;
   $('#cl').onclick=quit;
-  const nx=ok=>{const id=R.deck[R.i];R.no=R.no.filter(x=>x!==id);if(!ok)R.no.push(id);++R.i;five();R.i<n?card():cardEnd()};
+  const nx=(ok,dx)=>{flyCard(ok,dx);const id=R.deck[R.i];R.no=R.no.filter(x=>x!==id);if(!ok)R.no.push(id);++R.i;five();R.i<n?card():cardEnd()};
   $('#no').onclick=()=>nx(false);$('#ye').onclick=()=>nx(true);$('#bk').onclick=()=>{R.i--;card()};
   $('#sh').onclick=()=>{R.deck=mix(R.deck);R.i=0;R.no=[];card()};$('#sd').onclick=sides;
   if($('#mo'))$('#mo').onclick=()=>{$('#mx').hidden=false;$('#mo').hidden=true};
@@ -455,7 +456,7 @@ function card(){
   cd.onclick=e=>{const b=e.target.closest('button');if(Math.abs(dx)<10&&(!b||'turn' in b.dataset))R.turn()};
   cd.onpointerdown=e=>{dx=0;if(!e.target.closest('button'))x0=e.clientX};
   cd.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)<10)return;try{cd.setPointerCapture(e.pointerId)}catch(x){}cd.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;cd.classList.toggle('gy',dx>70);cd.classList.toggle('gn',dx<-70)};
-  cd.onpointerup=()=>{const d=dx,on=x0!==null;rest();if(on&&Math.abs(d)>70)nx(d>0)};cd.onpointercancel=rest;
+  cd.onpointerup=()=>{const d=dx,on=x0!==null;rest();if(on&&Math.abs(d)>70)nx(d>0,d)};cd.onpointercancel=rest;
   scrollTo(0,0);fr.focus({preventScroll:true});
 }
 function cardEnd(){
@@ -464,18 +465,18 @@ function cardEnd(){
   ${no.length?`<h2>Not yet</h2><ul class="list">${no.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul><button class="go" id="ag">Go through ${no.length===1?'this one':'these '+no.length} again</button><p class="pills" style="margin-top:12px">${addT(no,'Put on my practice list')}</p>`:''}
   ${s?`<button class="${no.length?'sec':'go'}" id="pr2">Practise this station</button>`:`<button class="${no.length?'sec':'go'}" data-run="free">Practise my list</button>`}<button class="sec" id="hm">${s?'Back to the list':'Back to my lists'}</button></div>`;
   if($('#ag'))$('#ag').onclick=()=>begin({k:'cards',set:s&&s.id,ids:mix(no)});paint();if($('#pr2'))$('#pr2').onclick=()=>begin({k:'mix',set:s.id});
-  $('#hm').onclick=()=>{R=null;go(s?'set-'+s.id:'lists')};focusH();
+  $('#hm').onclick=()=>{R=null;go(s?'set-'+s.id:'lists')};focusH();party(!no.length&&n>4);
 }
 addEventListener('keydown',e=>{if(!R||R.k!=='cards'||!$('.cd'))return;const k={ArrowRight:'#ye',ArrowLeft:'#no'}[e.key];if(k)$(k).click();else if(['ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){if(!([' ','Enter'].includes(e.key)&&/BUTTON/.test(e.target.tagName))){e.preventDefault();R.turn()}}});
 function match(){
   const g=R.items.slice(R.g,R.g+4+(R.items.length-R.g===5?1:0)).map(x=>x.id),L=R.ord&&R.ord.g===R.g?R.ord:R.ord={g:R.g,l:mix(g),r:mix(g),done:[]};
-  const draw=(sel,bad)=>{
+  const draw=(sel,bad,ev={})=>{const mk=z=>ev.ok===z.slice(1)?'hit':ev.no&&ev.no.includes(z)?'miss':'';
     app.innerHTML=`<div class="rnd">${top_(line(R.items.length,i=>i<R.g+L.done.length,R.g+L.done.length))}<h1 style="font-size:23px">Match the words with their meanings</h1><p class="msg" aria-live="polite">${bad?`Not a pair. “${esc(CARD[bad].w)}” means something else.`:sel?(sel[0]==='l'?'Now tap the meaning.':'Now tap the word.'):'Tap a word or a meaning.'}</p>
-    <div class="pairs">${L.l.map((a,i)=>[a,L.r[i]]).map(([a,b])=>`<button class="o ${L.done.includes(a)?'done':'l'+a===sel?'sel':''}" data-l="${a}" ${L.done.includes(a)?'disabled':''}>${esc(CARD[a].w)}</button><button class="o ${L.done.includes(b)?'done':'r'+b===sel?'sel':''}" data-r="${b}" ${L.done.includes(b)?'disabled':''}>${esc(EN(CARD[b]))}${CARD[b].d&&CARD[b].h?`<small lang="de" ${R.de?'':'hidden'}>${esc(CARD[b].h)}</small>`:''}</button>`).join('')}</div>${g.some(i=>CARD[i].d&&CARD[i].h)?deB():''}</div>`;
+    <div class="pairs">${L.l.map((a,i)=>[a,L.r[i]]).map(([a,b])=>`<button class="o ${mk('l'+a)} ${L.done.includes(a)?'done':'l'+a===sel?'sel':''}" data-l="${a}" ${L.done.includes(a)?'disabled':''}>${esc(CARD[a].w)}</button><button class="o ${mk('r'+b)} ${L.done.includes(b)?'done':'r'+b===sel?'sel':''}" data-r="${b}" ${L.done.includes(b)?'disabled':''}>${esc(EN(CARD[b]))}${CARD[b].d&&CARD[b].h?`<small lang="de" ${R.de?'':'hidden'}>${esc(CARD[b].h)}</small>`:''}</button>`).join('')}</div>${g.some(i=>CARD[i].d&&CARD[i].h)?deB():''}</div>`;
     $('#cl').onclick=quit;wireDe();
     $$('[data-l],[data-r]').forEach(b=>b.onclick=()=>{const me=b.dataset.l?'l'+b.dataset.l:'r'+b.dataset.r;if(!sel||sel[0]===me[0])return draw(me);
       const w=(me[0]==='l'?me:sel).slice(1),ok=sel.slice(1)===me.slice(1);if(!(w in R.first)){R.first[w]=ok;mark(w,'match',ok);five()}else if(ok)again(w);save();
-      if(!ok)return draw(null,w);L.done.push(w);draw();if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&match()},250):finish()});
+      if(!ok)return draw(null,w,{no:[me,sel]});L.done.push(w);draw(null,null,{ok:w});if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&match()},250):finish()});
   };draw();$('.rnd h1').tabIndex=-1;$('.rnd h1').focus({preventScroll:true});scrollTo(0,0);
 }
 const cls=c=>/^to /.test(c.d)?'v':/^(a|an|the|what|something|somebody|people|brothers|small jobs|having|when)\b/.test(c.d)?'n':'a';
@@ -537,7 +538,10 @@ function judge(ok,note){
   const k=R.q.shift(),it=R.items[k],c=CARD[it.id],first=!(k in R.first);
   if(first){R.first[k]=ok;mark(c.id,it.k,ok,!it.hint);five()}else if(ok)again(c.id);
   if(ok)R.okd.add(k);else if(!R.exam)R.q.push(k);
-  $('#pr').innerHTML=line(R.items.length,i=>R.exam?!!R.first[i]:R.okd.has(i),k);save();
+  const nB=$('#pr .bar b'),nD=i=>R.exam?!!R.first[i]:R.okd.has(i);R.row=ok?(R.row||0)+1:0;
+  if(nB){const z=R.items.filter((_,i)=>nD(i)).length;nB.style.width=z/R.items.length*100+'%';$('#pr .cnt').textContent=z+' of '+R.items.length}else{$('#pr').innerHTML=line(R.items.length,nD,k);if(ok)$$('#pr i')[k].classList.add('hop')}
+  if(ok){if($('.o.r'))$('.o.r').insertAdjacentHTML('beforeend',tickI);if(R.row%5===0){$('#pr').classList.add('glow');$('#pr').insertAdjacentHTML('beforeend',`<em class="row5">${R.row} in a row</em>`)}}
+  save();
   const sol=c.phr||!c.e?c.w:it.k==='gap'||it.k==='type'?c.e.replace(/[{}]/g,''):c.w;
   if(ok&&!note&&S.auto){ // right: the word goes into the gap and the next task comes by itself; a tap or Enter is faster
     if($('.bl'))$('.bl').outerHTML=`<b class="fl">${esc(c.gap)}</b>`;
@@ -564,10 +568,10 @@ function finish(){
   <div class="tear"><i></i><i></i></div><div class="pf"><div><b>${ok} of ${vals.length}</b><span>right first time</span></div><div><b>${x.p}</b><span>${s?`of ${x.n} practised`:'words practised'}</span></div><div><b>${x.k}</b><span>known</span></div></div></div>
   ${miss.length?`<h2>Look at ${miss.length===1?'this one':'these'} again</h2><ul class="list">${miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul><p class="pills" style="margin:-8px 0 18px">${addT(miss,'Put on my practice list')}</p>`:''}
   <button class="go" id="nx">${nx.k==='free'?(nx.pool?'10 more':'Once more'):nx.k==='plan'?'Next: words for your test':nx.k==='silver'?'Silver challenge':more?'Keep practising':'Next: '+to}</button>${miss.length&&!R.exam?`<button class="sec" id="ms2">Practise ${miss.length===1?'this one':'these '+miss.length} again</button>`:''}${s||nx.k==='free'?`<button class="sec" id="ls">${nx.pool?'Back to '+nx.name:'Back to the list'}</button>`:''}<button class="sec" id="hm">My map</button></div>`;paint();if($('#ms2'))$('#ms2').onclick=()=>begin({k:'free',ids:mix(miss),set:s&&s.id});
-  $('#nx').onclick=()=>{if(nx.k==='plan')return goPlan(nx.key);if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;focusH();
+  $('#nx').onclick=()=>{if(nx.k==='plan')return goPlan(nx.key);if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;focusH();party(b||ok===n&&n>4||h==='Done for today');
 }
 /* remember the numbers before a round, so that the ring on the start screen can move */
-const begin0=begin;begin=n=>{const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old))old[s.id]=stat(s.ids).p});begin0(n)};
+const begin0=begin;begin=n=>{const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old)){old[s.id]=stat(s.ids).p;oldL[s.id]=lit(s.ids)}});begin0(n)};
 
 /* ---------- anonymous totals: no names, no device IDs, no typed answers ---------- */
 function send(what,d){if(D.api)fetch('/api/'+what,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cls:S.cls||'Other',...d}),keepalive:true}).catch(()=>{})}
