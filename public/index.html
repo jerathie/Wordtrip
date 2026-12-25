@@ -902,7 +902,7 @@ async function tLists(key){
   $$('[data-dl]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Really delete?';return}await fetch('/api/list?id='+b.dataset.dl,{method:'DELETE',headers:H});tLists(key)});
 }
 /* One line of a class list → [word, German, meaning, example, synonym, note]. With two parts, the second one may be German or English. */
-const looksEn=t=>!/[äöüß]/i.test(t)&&!/\b(der|die|das|ein|eine|einen|sich|und|oder|jdn|jdm|jemand\w*|etw|etwas|von|mit|für|nicht|sein|werden)\b/i.test(t)&&/^to \w|\b(a|an|the|of|or|and|that|which|who|someone|somebody|something|when|you|your|with|very|not|without|from|for|people|used|opposite)\b/i.test(t);
+const looksEn=t=>!/[äöüß]/i.test(t)&&!/\b(der|die|das|ein|eine|einen|sich|und|oder|jdn|jdm|jemand\w*|etw|etwas|von|mit|für|nicht|sein|werden)\b/i.test(t)&&/^to \w|\b(a|an [aeiou]\w*|the|of|or|and|that|which|who|someone|somebody|something|when|you|your|with|very|without|between|from|for|like|people|person|place|used|opposite)\b/i.test(t);
 function readLine(l){
   const tab=l.includes('\t')&&!l.includes('|'),p=l.split(tab?'\t':'|').map(x=>x.trim().replace(/\|/g,'/'));let err='';
   while(p.length>1&&!p[p.length-1])p.pop();
