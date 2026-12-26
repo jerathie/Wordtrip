@@ -1,27 +1,28 @@
 /* ---------- test date: the words are spread over the days that are left ----------
    S.tests[key] = {d: day of the test, day, ids: the words for that day}. key = id of a set, or 'mine' = practice list.
+   On the last day a word is only done when it is ready.
    New words are shared out so that the last day is free for revising; words due for review come on top. */
 const dayN=d=>Math.round((new Date(d+'T12:00')-new Date(iso()+'T12:00'))/864e5);
 const dateT=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const idsOf=k=>k==='mine'?mine():(setOf(k)||{ids:[]}).ids,nameOf=k=>k==='mine'?'My practice list':(setOf(k)||{}).name;
-const doneToday=i=>!!S.c[i]&&S.c[i].l===iso();
+const doneToday=i=>!!S.c[i]&&S.c[i].l===iso()&&sign(i)!==1;
 function planOf(k){
   const t=S.tests[k],ids=idsOf(k),left=dayN(t.d);
   if(t.day!==iso()||t.n!==ids.length){
-    const fresh=ids.filter(i=>!seen(i)&&!doneToday(i)),old=ids.filter(i=>seen(i)&&(due(i)||doneToday(i)||left<2&&!known(i)));
+    const fresh=ids.filter(i=>!seen(i)&&!doneToday(i)),old=ids.filter(i=>seen(i)&&(due(i)||doneToday(i)||sign(i)===1||left<2&&!known(i)));
     t.day=iso();t.n=ids.length;t.ids=[...old,...(left<1?[]:mix(fresh).slice(0,Math.ceil(fresh.length/Math.max(1,left-1))))];save()}
-  const all=t.ids.filter(i=>CARD[i]);return{k,left,all,todo:all.filter(i=>!doneToday(i))};
+  const all=t.ids.filter(i=>CARD[i]);return{k,left,all,todo:all.filter(i=>!doneToday(i)||left<2&&sign(i)<3)};
 }
 function plans(){for(const k in S.tests)if(dayN(S.tests[k].d)<0||k!=='mine'&&!setOf(k))delete S.tests[k];return Object.keys(S.tests).filter(k=>idsOf(k).length).map(planOf).sort((a,b)=>a.left-b.left)}
 const inDays=n=>n<1?'today':n===1?'tomorrow':'in '+n+' days';
 const planH=k=>{const t=S.tests[k],p=t&&planOf(k);return `<div class="tdate"><label>My test is on <input type="date" data-test="${k}" min="${iso(1)}" value="${t?t.d:''}"></label>${p?`<span>${p.left<1?'Good luck today!':p.todo.length?`${pl(p.todo.length,'word')} left for today`:'Done for today'}</span><button class="lk" data-notest="${k}">Remove</button>`:''}</div>`};
-const planRow=p=>`<a class="row" href="#${p.k==='mine'?'lists':'set-'+p.k}"><span><b>${nameOf(p.k)}</b><small>Test ${inDays(p.left)}, ${dateT(S.tests[p.k].d)}</small><span class="bar"><b style="width:${p.all.length?(p.all.length-p.todo.length)/p.all.length*100:100}%"></b></span></span><em>${p.todo.length?`${p.all.length-p.todo.length} of ${p.all.length}<br>today`:'Done<br>for today'}</em></a>`;
+const planRow=p=>`<a class="row" href="#${p.k==='mine'?'lists':'set-'+p.k}"><span><b>${nameOf(p.k)}</b><small>Test ${inDays(p.left)}, ${dateT(S.tests[p.k].d)}<br>${stat(idsOf(p.k)).y} of ${idsOf(p.k).length} ${readyW(p.left)}</small><span class="bar"><b style="width:${p.all.length?(p.all.length-p.todo.length)/p.all.length*100:100}%"></b></span></span><em>${p.todo.length?`${p.all.length-p.todo.length} of ${p.all.length}<br>today`:'Done<br>for today'}</em></a>`;
 document.addEventListener('change',e=>{const k=e.target.dataset.test;if(!k)return;const v=e.target.value;if(v&&v<=iso())return toast('Choose a day after today.');v?S.tests[k]={d:v}:delete S.tests[k];save();if(v){const p=planOf(k);toast(`Test ${inDays(p.left)}: ${pl(p.all.length,'word')} for today.`)}const y=scrollY,o=e.target.closest('.tdate');o.outerHTML=planH(k);scrollTo(0,y)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-notest]');if(!b)return;delete S.tests[b.dataset.notest];save();b.closest('.tdate').outerHTML=planH(b.dataset.notest)});
-const goPlan=k=>{const p=planOf(k);begin({k:'plan',plan:k,name:nameOf(k),set:k==='mine'?undefined:k,ids:mix(p.todo)})};
+const goPlan=k=>{const p=planOf(k);begin({k:'plan',plan:k,name:nameOf(k),set:k==='mine'?undefined:k,ids:pickIds(p.todo)})};
 
 /* ---------- Express: 60 seconds, choose the right word, beat your own record ----------
-   Five in a row = 3 more seconds. It is about speed and does not change "practised" or "known". */
+   Five in a row = 3 more seconds. It is about speed and does not change the signs of the words. */
 function express(n){
   const ids=n.ids;let q=mix(ids);R={...n,k:'express',items:ids,first:{},t:60,pts:0,row:0,i:0,miss:[],s:n.set&&setOf(n.set)};const r=R;
   document.body.dataset.v='round';paint();if(location.hash!=='#go')try{history.pushState(null,'','#go')}catch(e){}

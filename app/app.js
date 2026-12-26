@@ -9,7 +9,8 @@ const setOf=id=>SETS.find(s=>s.id===id),LISTS=()=>SETS.filter(s=>s.line==='list'
 const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
 
 /* ---------- progress, only on this device ----------
-   c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day}
+   c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day,
+            h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
 const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},back:'',auto:true,snd:true,rounds:0,fb:0});
@@ -20,13 +21,29 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}}
 const rec=id=>S.c[id]||(S.c[id]={r:0,w:0,t:[],d:''});
 const seen=id=>!!S.c[id]&&S.c[id].r>0, known=id=>!!S.c[id]&&S.c[id].t.length>1;
 const due=id=>seen(id)&&S.c[id].d<=iso();
+const note=(c,x)=>c.h=((c.h||'')+x).slice(-5);
 function mark(id,kind,ok,credit=true){
-  const c=rec(id);
-  if(ok){c.r++;c.l=iso();if(kind==='type'&&credit&&!c.t.includes(iso()))c.t.push(iso());c.d=iso([1,1,4,10,21][Math.min(4,c.t.length)])}
+  const c=rec(id),ty=kind==='type'&&credit;note(c,ok?(ty?'t':'r'):'x');
+  if(ok){c.r++;c.l=iso();if(ty&&!c.t.includes(iso()))c.t.push(iso());c.d=iso([1,1,4,10,21][Math.min(4,c.t.length)])}
   else{c.w++;c.t=c.t.slice(0,1).filter(d=>d!==iso());c.d=iso(1)}
 }
-const again=id=>{const c=rec(id);c.r++;c.l=iso()}; // l = last day with a right answer
-const stat=ids=>({n:ids.length,p:ids.filter(seen).length,k:ids.filter(known).length});
+const again=id=>{const c=rec(id);c.r++;c.l=iso();note(c,'r')}; // right after a mistake in the same round: one tick. l = last day with a right answer
+/* The sign of a word: 0 new · 1 wrong last time · 2 right last time · 3 ready for now (right twice in a row, at least once typed without a hint)
+   · 4 gold = known (typed right on two different days). Progress from before the signs has no history: practised = 2. */
+function sign(id){
+  const c=S.c[id];if(!c||!c.r&&!c.w)return 0;if(known(id))return 4;
+  const h=c.h||(c.r?'r':'x'),run=h.slice(h.lastIndexOf('x')+1);
+  return !run?1:run.length>1&&run.includes('t')?3:2;
+}
+const stat=ids=>{const g=ids.map(sign),f=t=>g.filter(t).length;return{n:ids.length,p:ids.filter(seen).length,k:f(x=>x>3),y:f(x=>x>2),m:f(x=>x===2),o:f(x=>x<2)}};
+const notReady=ids=>ids.filter(i=>sign(i)<3),check_=ids=>ids.filter(i=>sign(i)===3&&due(i)); // check_ = ready, but not typed on a second day yet
+const readyT=ids=>{const x=stat(ids);return [[x.y,'ready'],[x.m,'nearly'],[x.o,'not yet']].filter(([n],i)=>n||!i&&!x.m).map(([n,t])=>`<b>${n}</b> ${t}`).join(' · ')};
+const readyW=d=>d===1?'ready for tomorrow':d===0?'ready for today':'ready for now'; // d = days until the test
+/* what "Practise" takes: the words that are not ready; if all are ready, those to check again today; otherwise everything */
+const todo=ids=>[notReady(ids),check_(ids),ids].find(x=>x.length)||[];
+const practT=(ids,w='word')=>{const a=notReady(ids).length,b=check_(ids).length;return a===ids.length?'Practise all '+a:a?`Practise the ${a} that ${a===1?'isn’t':'aren’t'} ready`:b?`Check ${pl(b,w)} again`:'Practise again'};
+/* one line of advice under the numbers */
+const readyH=ids=>{const x=stat(ids),b=check_(ids).length,r=x.y-x.k;return b?`${pl(b,'word')} to check again today. Type ${b===1?'it':'them'} right and the ticks turn gold.`:r?'Words from one evening fade. Check the ready ones again tomorrow, then their ticks turn gold.':''};
 const lit=ids=>{const s=stat(ids);return s.n&&s.k>=s.n*.7};
 const ss=s=>S.sets[s.id]||(S.sets[s.id]={b:''});
 const EX=s=>s.phr?['say','build','type']:s.ids.some(i=>CARD[i].e)?['match','gap','type']:['match','pick','type'];
@@ -43,14 +60,17 @@ function setYr(y){if(S.yr)S.last[S.yr]=S.cur;S.yr=y;S.cur=S.last[y]||plan()[0];s
 const from_=w=>new Set(w.map(i=>CARD[i].set)).size,mineT=w=>pl(w.length,'word')+(from_(w)>1?' from '+from_(w)+' sets':'');
 const mine=()=>S.stars.filter(i=>CARD[i]),onList=ids=>ids.filter(i=>S.stars.includes(i)).length;
 function put(ids){const u=new Set(S.stars);if(onList(ids)===ids.length)ids.forEach(i=>u.delete(i));else ids.forEach(i=>u.add(i));S.stars=[...u];save();paint()}
-/* A round takes the words that need it most: new ones, then those to review, then the rest.
+/* Order in practice and tests: new words, problems (wrong, then right once), ready ones, gold last. Within the same sign: to review first, then mixed.
    The exercise gets harder with the word: recognise it, then build or type it. */
-const need=id=>!seen(id)?0:due(id)&&!known(id)?1:due(id)?2:known(id)?4:3;
-const pickIds=(ids,all=true)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));return mix(all?m:m.slice(0,10))};
+const need=id=>sign(id)*2+(due(id)?0:1);
+const pickIds=(ids,all=true)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));return all?m:m.slice(0,10)};
+/* five-minute round: up to three gold words due for review, then problems and other words to review */
+const roundIds=()=>{const a=mix(Object.keys(S.c).filter(i=>CARD[i]&&sign(i))),w=i=>sign(i)===1?0:due(i)?known(i)?2:1:known(i)?4:3,g=a.filter(i=>known(i)&&due(i)).slice(0,3);
+  return pickIds([...g,...a.filter(i=>!g.includes(i)).sort((x,y)=>w(x)-w(y)).slice(0,12-g.length)])};
 const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n>1||x&&x.t.length?'type':n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
 const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextIn(s){
-  if(s.ids.some(i=>need(i)<2))return{k:'mix',set:s.id};
+  if(s.ids.some(i=>sign(i)<2||due(i)&&!known(i)))return{k:'mix',set:s.id};
   if(!ss(s).b&&canSilver(s))return{k:'silver',set:s.id};
   return null;
 }
@@ -63,10 +83,10 @@ function nextStep(){
 const SOON={8:'The USA stations are coming soon. Until then, get ready in Berlin.',11:'The semester topics are coming soon.'};
 function says(n){
   if(n.k==='round')return['All stations visited','Keep your words fresh with a five-minute round.','Start'];
-  if(n.k==='plan')return['Test '+inDays(n.p.left),`${nameOf(n.key)}: ${n.p.todo.length} of ${pl(n.p.all.length,'word')} left for today.`,'Practise '+pl(n.p.todo.length,'word')];
+  if(n.k==='plan')return['Test '+inDays(n.p.left),`${nameOf(n.key)}: ${stat(idsOf(n.key)).y} of ${idsOf(n.key).length} ${readyW(n.p.left)}, ${pl(n.p.todo.length,'word')} left for today.`,'Practise '+pl(n.p.todo.length,'word')];
   const s=setOf(n.set),x=stat(s.ids),w=noun(s)+'s';
   if(n.k==='silver')return[s.name,'You know this station well. Try for the silver badge.','Silver challenge'];
-  return['Next stop: '+s.name,(SOON[S.yr]?SOON[S.yr]+' ':'')+(x.p?`${x.p} of ${x.n} ${w} practised, ${x.k} known.`:s.about+'.'),'Practise'];
+  return['Next stop: '+s.name,(SOON[S.yr]?SOON[S.yr]+' ':'')+(x.p||x.y?readyT(s.ids)+'.':s.about+'.'),'Practise'];
 }
 
 /*PLACES*/
@@ -91,7 +111,7 @@ function map(){
   /* a station: picture inside, ring = practised, yellow ring and tick = 70 % known, yellow halo = next stop */
   const node=(x,y,r,ids,key,here,b,ic)=>{const s=stat(ids),l=lit(ids),c=2*Math.PI*r,f=v=>`${v/s.n*c} ${c}`,q=r*.72;
     return `${here?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffc933" stroke-width="3.500"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${l?'#ffc933':'var(--dim)'}" stroke-width="4"/>${s.p&&!l?`<circle class="arc" data-to="${f(s.p)}" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${f(old[key]??s.p)}" transform="rotate(-90 ${x} ${y})"/>`:''}${pic(ic,x,y,r)}${l?`<g transform="translate(${x+q} ${y+q})"><g class="${oldL[key]===false?'newlit':''}"><circle r="7.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M-3.300 0l2.400 2.400 4.200-4.600" fill="none" stroke="#2b1033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g></g>`:''}${b?badgeG(b,x+q+2,y-q-1,9):''}`};
-  const sub=ids=>{const s=stat(ids);return s.k?`${s.k} of ${s.n} known`:s.p?`${s.p} of ${s.n} practised`:`${s.n} ${setOf(CARD[ids[0]].set).phr?'phrases':'words'}`};
+  const sub=ids=>{const s=stat(ids);return s.k?`${s.k} of ${s.n} gold`:s.p?`${s.p} of ${s.n} practised`:`${s.n} ${setOf(CARD[ids[0]].set).phr?'phrases':'words'}`};
   const shrt=ids=>{const s=stat(ids);return s.k||s.p?`${s.p} of ${s.n}`:'to revise'};
   const dead=(x,y,r=14)=>ghost(x,y,r)+pic('comic',x,y,r,.8);
   const st=(id,x,y,r)=>node(x,y,r,setOf(id).ids,id,cur.id===id,ss(setOf(id)).b,SETPIC[id]);
@@ -217,7 +237,7 @@ function paint(){
   const w=mine(),on=w.length&&['explore','set','at'].includes(document.body.dataset.v);$('#mb').hidden=!on;document.body.classList.toggle('mb',!!on);
   if(on)$('#mb').innerHTML=`<div><a href="#lists"><b>${pl(w.length,'word')}</b><small>${from_(w)>1?'from '+from_(w)+' sets, ':''}my practice list</small></a><button class="gh" data-run="cards">Cards</button><button class="go" data-run="free">Practise</button></div>`;
 }
-function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(w)})}
+function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(k==='free'?todo(w):w)})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
   app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
@@ -244,17 +264,21 @@ function vToday(){
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
   if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
-const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.p?`${x.p} of ${x.n} practised, ${x.k} known`:`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
+const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.o<x.n?readyT(s.ids):`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
 function wordH(id){
-  const c=CARD[id],k=known(id)?'k':seen(id)?'l':'';
-  return `<div class="wd"><details><summary><span class="dot ${k}" title="${k==='k'?'known':k?'learning':'new'}"></span><span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p>${hl(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
+  const c=CARD[id],k=sign(id);
+  return `<div class="wd"><details><summary>${signI(k)}<span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p>${hl(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${histH(id)}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
 const hl=e=>esc(e).replace('{','<mark>').replace('}','</mark>');
-const KEYH='<p class="key"><span><i class="dot"></i>new</span><span><i class="dot l"></i>learning</span><span><i class="dot k"></i>known</span><span><b>+</b>my practice list</span></p>';
+const SIGN=['new','wrong last time','right last time','ready for now','gold: known'],TICK=(x,c='')=>`<path class="${c}" d="M${x} 12.500l4 4 7.500-9"/>`;
+const signI=(k,h)=>`<svg class="sg s${k}" viewBox="0 0 28 24" ${h?'aria-hidden="true"':`role="img" aria-label="${SIGN[k]}"`}>${[`<circle cx="14" cy="12" r="7"/>`,'<path d="M8 6l12 12M20 6L8 18"/>',TICK(8.2),TICK(3)+TICK(12.5),TICK(3,'e')+TICK(12.5,'e')+TICK(3)+TICK(12.5)][k]}</svg>`;
+/* the last answers of a word and what is missing until it is ready */
+const histH=id=>{const h=(S.c[id]||{}).h,k=sign(id);return h?`<p class="hist"><span>Last answers:</span> ${[...h].map(x=>signI(x==='x'?1:2)).join('')}</p>${k===2?'<p class="mute">Type it right once more, without a hint, and it is ready.</p>':k===3?`<p class="mute">Type it right ${due(id)?'today':'on another day'} and the ticks turn gold.</p>`:''}`:''};
+const KEYH=`<p class="key">${SIGN.map((t,k)=>`<span>${signI(k,1)}${t}</span>`).join('')}<span><b>+</b>my practice list</span></p>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
 /* one place on the map with its sets */
 function vAt(k){
   const P=PLACE[k],ids=placeIds(k),x=stat(ids);
-  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#today">${backI}Map</a><div class="top"><svg class="r" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[P.i]}</svg><div><h1>${P.n}</h1><p>${P.p}</p><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div><div class="duo big"><button class="go" id="go">Practise 10</button><button class="gh" id="ex">Express</button></div></div></section>
+  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#today">${backI}Map</a><div class="top"><svg class="r" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[P.i]}</svg><div><h1>${P.n}</h1><p>${P.p}</p><p class="rd">${readyT(ids)}</p></div></div><div class="duo big"><button class="go" id="go">Practise 10</button><button class="gh" id="ex">Express</button></div></div></section>
   <div class="wrap">${P.sets().map(([h,l])=>`<section class="grp"><h2>${h}</h2><div class="rows">${l.map(rowH).join('')}</div></section>`).join('')}</div>`;
   $('#go').onclick=()=>begin({k:'free',ids:pickIds(ids,false),pool:k,name:P.n});$('#ex').onclick=()=>begin({k:'express',key:'at-'+k,name:P.n,ids,best:S.best['at-'+k]||0});
 }
@@ -274,36 +298,36 @@ function vExplore(){
 function vSet(s){
   const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
   const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
-  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s,true)}<div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
-  <div class="duo big"><button class="go" id="go">Practise</button><button class="gh" id="cc">Cue cards</button></div>${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
+  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s,true)}<div><h1>${s.name}</h1><p class="rd">${readyT(s.ids)}</p></div></div>
+  <div class="duo big rg"><button class="go" id="go">${practT(s.ids,N)}</button><button class="gh" id="cc">Cue cards</button></div>${readyH(s.ids)?`<p class="hint">${readyH(s.ids)}</p>`:''}${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
-  <div><section data-p="ex"><h2>Exercises</h2><div class="chips"><button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises and starts with the ${N}s you need most.</p></section>
+  <div><section data-p="ex"><h2>Exercises</h2><div class="chips">${notReady(s.ids).length<x.n?`<button data-k="mix" data-all>Practise all ${x.n}</button>`:''}<button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises. New ${N}s come first, then the ones that still cause problems.</p></section>
   <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
-  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2><button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.k&&x.k<x.n?addT(s.ids.filter(i=>!known(i)),(x.n-x.k)+' not known yet'):''}${addT(s.ids.filter(i=>S.c[i]&&S.c[i].w&&!known(i)),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
+  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2><button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
   const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
   $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});if($('#sd'))$('#sd').onclick=()=>st({k:'cards',pick:true});
   $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
   $$('[data-hide]').forEach(b=>b.onclick=()=>{const c='no-'+b.dataset.hide,on=!$('#wl').classList.contains(c);$('#wl').classList.remove('no-de','no-en');if(on)$('#wl').classList.add(c);$$('#wl .see').forEach(z=>z.classList.remove('see'));$$('[data-hide]').forEach(z=>{const y=z===b&&on;z.setAttribute('aria-pressed',y);z.textContent=(y?'Show ':'Hide ')+(z.dataset.hide==='de'?'German':'English')})});
   $$('#wl summary').forEach(m=>m.addEventListener('click',e=>{if(!$('#wl').matches('.no-de,.no-en'))return;e.preventDefault();m.classList.toggle('see')}));
-  $$('[data-k]').forEach(b=>b.onclick=()=>st({k:b.dataset.k}));
+  $$('[data-k]').forEach(b=>b.onclick=()=>st({k:b.dataset.k,ids:'all' in b.dataset?s.ids:undefined}));
   $$('[data-h]').forEach(b=>b.onclick=()=>go(b.dataset.h));$$('[data-c]').forEach(b=>b.onclick=()=>st({k:b.dataset.c}));
 }
 function vLists(){
   const w=mine(),kn=w.filter(known);
-  app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}, ${kn.length} known. Add more from any set with +.</p><div class="two eq" style="margin:12px 0 10px"><button class="go" data-run="free">Practise</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
-  <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the known word':'the '+kn.length+' known words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
+  app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}. Add more from any set with +.</p><p class="rd">${readyT(w)}</p>${readyH(w)?`<p class="mute">${readyH(w)}</p>`:''}<div class="two eq rg" style="margin:12px 0 10px"><button class="go" data-run="free">${practT(w)}</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
+  <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the gold word':'the '+kn.length+' gold words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
   <section class="grp"><h2>Lists from your teacher</h2>${LISTS().length?`<div class="rows">${LISTS().map(rowH).join('')}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
   const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
-  if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Known words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
+  if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Gold words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
 }
 function vMe(){
   const a=stat(Object.keys(CARD)),bs=SETS.map(s=>ss(s).b).filter(Boolean);
-  app.innerHTML=`<div class="wrap cols"><div><h1>Me</h1><div class="nums"><div><b>${a.p}</b><span>practised</span></div><div><b>${a.k}</b><span>known</span></div><div><b>${bs.length}</b><span>${bs.length===1?'badge':'badges'}</span></div></div>
+  app.innerHTML=`<div class="wrap cols"><div><h1>Me</h1><div class="nums"><div><b>${a.y}</b><span>ready</span></div><div><b>${a.k}</b><span>gold</span></div><div><b>${bs.length}</b><span>${bs.length===1?'badge':'badges'}</span></div></div>
   ${bs.length?`<section class="grp"><h2>My badges</h2>${SETS.filter(s=>ss(s).b).map(s=>`<div class="bd">${badge(ss(s).b)}<span><b>${s.name}</b><small>${BN[ss(s).b]}</small></span></div>`).join('')}</section>`:''}
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section></div>
-  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p><b>Practised</b> means you got a word right in an exercise. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station gets a <b>yellow ring and a tick</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
   $('#sy').onchange=e=>setYr(+e.target.value);
@@ -369,7 +393,7 @@ async function freshLists(){for(const id in S.lists)try{const r=await fetch('/ap
 /* ---------- practice test in the formats of the vocabulary tests ---------- */
 const deOk=(v,h)=>{const n=x=>norm(x).replace(/\(.*?\)/g,'').replace(/\/(in|r|n)\b/g,'').replace(/\b(jdn|jdm|etw)\b/g,'').trim().replace(/^(der|die|das|ein|eine|sich) /,'').replace(/\s+/g,' ').trim(),a=n(v);return !!a&&h.split(/[,;]| \/ /).some(x=>n(x)===a)};
 function vTest(s){
-  const cs=mix(s.ids).map(i=>CARD[i]),syn=cs.filter(c=>c.syn).slice(0,4),rest=cs.filter(c=>!syn.includes(c)),A=rest.slice(0,Math.min(8,Math.max(2,Math.ceil(rest.length*.6)))),hf=Math.ceil(A.length/2),C=[...rest.slice(A.length),...syn].filter(c=>c.d||c.e).slice(0,3);
+  const cs=pickIds(s.ids).map(i=>CARD[i]),syn=cs.filter(c=>c.syn).slice(0,4),rest=cs.filter(c=>!syn.includes(c)),A=rest.slice(0,Math.min(8,Math.max(2,Math.ceil(rest.length*.6)))),hf=Math.ceil(A.length/2),C=[...rest.slice(A.length),...syn].filter(c=>c.d||c.e).slice(0,3);
   const f=(i,l,x='')=>`<label class="tq"><span>${l}</span>${x||`<input class="ty" data-q="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`}</label><div class="sol" id="s${i}" hidden></div>`;
   const Q=[...A.slice(0,hf).map(c=>({c,t:'en'})),...A.slice(hf).map(c=>({c,t:c.h?'de':'en'})),...syn.map(c=>({c,t:'syn'})),...C.map(c=>({c,t:'ex'}))],P=q=>q.t==='ex'?2:1,max=Q.reduce((a,q)=>a+P(q),0);
   const part=t=>Q.map((q,i)=>q.t!==t?'':t==='ex'?f(i,esc(q.c.w),`<textarea class="ty" rows="2" data-q="${i}"></textarea>`):f(i,t==='en'?`<span lang="${LG(q.c,DE(q.c))}">${esc(DE(q.c))}</span>`:esc(q.c.w))).join('');
@@ -383,8 +407,12 @@ function vTest(s){
       const sol=esc(q.t==='en'?c.w:q.t==='de'?c.h:q.t==='syn'?c.syn:[c.d,c.e.replace(/[{}]/g,'')].filter(Boolean).join(' – '));
       if(q.t!=='ex')el.classList.add(ok?'r':'w');
       o.innerHTML=ok?'Right':q.t==='ex'?`For example: ${sol}<label><select data-pt="${i}"><option value="0">0 points</option><option value="1">1 point: partly</option><option value="2">2 points: clear and correct</option></select></label>`:`Answer: <b>${sol}</b>${v?`<label><input type="checkbox" data-pt="${i}"> My answer means the same</label>`:''}`;q.p=ok?1:0});
-    const sum=()=>{const n=Q.reduce((a,q)=>a+q.p,0);$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
-    $$('[data-pt]').forEach(x=>x.onchange=()=>{Q[x.dataset.pt].p=x.type==='checkbox'?+x.checked:+x.value;sum()});day();S.rounds++;save();sum();send('step',{stop:s.line==='list'?'lists':s.id,k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
+    /* The answers count for the signs. Points can still be changed, so start again from the state before the test each time.
+       Explanations only count once the student has rated them; "partly" changes nothing. */
+    const was={};Q.forEach(q=>was[q.c.id]=JSON.stringify(S.c[q.c.id]||null));const wasK=Q.filter(q=>known(q.c.id)).map(q=>q.c.id);
+    const count=()=>{for(const i in was){const c=JSON.parse(was[i]);if(c)S.c[i]=c;else delete S.c[i]}if($$('[data-q]').some(e=>e.value.trim()))Q.forEach(q=>{if(q.t!=='ex')mark(q.c.id,q.t==='en'?'type':q.t,!!q.p);else if(q.rated&&q.p!==1)mark(q.c.id,'ex',q.p===2)});save()};
+    const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
+    $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{stop:s.line==='list'?'lists':s.id,k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
 const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
@@ -400,19 +428,20 @@ let begin=function(n){
   if(n.k==='cards')R={...n,s,deck:[...(n.ids||s.ids)],i:0,no:[],yes:0,first:{}};
   else if(n.k==='match')R={...n,s,items:pickIds(n.ids||s.ids).map(A('match')),g:0,first:{}};
   else{
-    if(n.k==='silver'){const ks=s.phr?['say','build']:['gap','pick','type'];items=mix(s.ids).slice(0,10).map((i,j)=>{const k=ks[j%ks.length];return{id:i,k:k==='gap'&&!CARD[i].e?'pick':k}})}
-    else if(n.k==='gold')items=mix(s.ids).slice(0,10).map(A('type'));
+    if(n.k==='silver'){const ks=s.phr?['say','build']:['gap','pick','type'];items=pickIds(s.ids,false).map((i,j)=>{const k=ks[j%ks.length];return{id:i,k:k==='gap'&&!CARD[i].e?'pick':k}})}
+    else if(n.k==='gold')items=pickIds(s.ids,false).map(A('type'));
     else if(n.k==='mix'||n.k==='round'||n.k==='free'||n.k==='plan'){
       let ids=n.ids;
-      if(n.k==='mix')ids=pickIds(s.ids);
-      if(n.k==='round')ids=mix(mix(Object.keys(S.c).filter(i=>CARD[i]&&seen(i))).sort((a,b)=>need(a)-need(b)).slice(0,12));
+      if(n.k==='mix')ids=pickIds(n.ids||todo(s.ids));
+      if(n.k==='round')ids=roundIds();
       items=ids.map((i,j)=>({id:i,k:kindFor(i,j)}))}
     else items=(n.ids||pickIds(n.k==='gap'?s.ids.filter(i=>CARD[i].e):s.ids)).map(A(n.k));
     if(!items.length)return;
-    items.sort((a,b)=>(a.k==='type')-(b.k==='type')); // typing last: the keyboard opens once and stays open
+    /* typing last within every ten words: the keyboard stays open, and the order by sign is kept */
+    const by=[];for(let i=0;i<items.length;i+=10)by.push(...items.slice(i,i+10).sort((a,b)=>(a.k==='type')-(b.k==='type')));items=by;
     R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['silver','gold'].includes(n.k)};
   }
-  R.de=false;R.tips={};
+  R.de=false;R.tips={};R.au=[];
   document.body.dataset.v='round';paint();if($('#toast'))$('#toast').hidden=true;
   if(location.hash!=='#go')try{history.pushState(null,'','#go')}catch(e){}
   R.k==='cards'?(S.back&&!n.pick?card():sides()):R.k==='match'?match():ask();
@@ -543,12 +572,12 @@ function nextQ(on=ask){
   paint();$('#cl').onclick=$('#st10').onclick=quit;$('#on10').onclick=()=>on();focusH();$('#on10').focus({preventScroll:true});party(ok===last.length);
 }
 function judge(ok,note){
-  const k=R.q.shift(),it=R.items[k],c=CARD[it.id],first=!(k in R.first);
+  const k=R.q.shift(),it=R.items[k],c=CARD[it.id],first=!(k in R.first),was=known(c.id);
   if(first){R.first[k]=ok;mark(c.id,it.k,ok,!it.hint);five()}else if(ok)again(c.id);
   if(ok)R.okd.add(k);else if(!R.exam)R.q.push(k);
   const nB=$('#pr .bar b'),nD=i=>R.exam?!!R.first[i]:R.okd.has(i);R.row=ok?(R.row||0)+1:0;
   if(nB){const z=R.items.filter((_,i)=>nD(i)).length;nB.style.width=z/R.items.length*100+'%';$('#pr .cnt').textContent=z+' of '+R.items.length}else{$('#pr').innerHTML=line(R.items.length,nD,k);if(ok)$$('#pr i')[k].classList.add('hop')}
-  if(ok){if($('.o.r'))$('.o.r').insertAdjacentHTML('beforeend',tickI);if(R.row%5===0){$('#pr').classList.add('glow');$('#pr').insertAdjacentHTML('beforeend',`<em class="row5">${R.row} in a row</em>`)}}
+  if(ok){if($('.o.r'))$('.o.r').insertAdjacentHTML('beforeend',tickI);if(!was&&known(c.id)){R.au.push(c.id);$('#pr').classList.add('glow');$('#pr').insertAdjacentHTML('beforeend',`<em class="row5 au">${signI(4,1)}Gold</em>`)}else if(R.row%5===0){$('#pr').classList.add('glow');$('#pr').insertAdjacentHTML('beforeend',`<em class="row5">${R.row} in a row</em>`)}}
   save();
   const sol=c.phr||!c.e?c.w:it.k==='gap'||it.k==='type'?c.e.replace(/[{}]/g,''):c.w;
   if(ok&&!note&&S.auto){ // right: the word goes into the gap and the next task comes by itself; a tap or Enter is faster
@@ -563,20 +592,22 @@ const skip=e=>{if(!R||!R.go||e.target.closest&&e.target.closest('#cl'))return;e.
 document.addEventListener('click',skip,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat)return skip(e);if(R&&!R.go&&/^[1-4]$/.test(e.key)&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){const o=$$('.opts .o')[e.key-1];if(o&&!o.disabled)o.click()}},true);
 function day(){visit();if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
+const goldT=n=>n?`<p class="gt">${signI(4,1)}${pl(n,'word')} turned gold</p>`:'';
 function finish(){
   const n=R.items.length,vals=Object.values(R.first),ok=vals.filter(Boolean).length,s=R.s,before=R.b0;
   let h=ok===n?'All right first time':ok>=n*.6?'Well done':'Good that you kept going',p=R.name||NAME[R.k],b='';if(R.plan&&!planOf(R.plan).todo.length){const l=planOf(R.plan).left;h='Done for today';p=nameOf(R.plan)+(l>0?', test '+inDays(l):'')}
   day();S.rounds++;if(!S.fb)S.fb=8;
   if(R.k==='silver'||R.k==='gold'){const got=R.k==='silver'?(ok>=n*.8?'s':''):ok===n?'d':ok>=n*.8?'g':'',rank=x=>' sgd'.indexOf(x||' ');if(got){b=got;if(rank(got)>rank(ss(s).b))ss(s).b=got;h=BN[got]+' badge!';p=s.name}else{h='Not this time';p=`You need ${Math.ceil(n*.8)} right. Practise a bit and try again.`}}
   if(!R.sent)send('step',{stop:s?(s.line==='list'?'lists':s.id):'mix',k:R.k,n:vals.length,ok});R.sent=true;save();
-  const tried=R.k,nx=R.pool?{k:'free',ids:pickIds(placeIds(R.pool),false),pool:R.pool,name:R.name,from:R.from}:R.k!=='round'&&R.k!=='plan'&&!s?{k:'free',ids:pickIds(mine().length?mine():R.items.map(i=>i.id)),from:R.from}:R.plan&&planOf(R.plan).todo.length?{k:'plan',key:R.plan}:s&&R.k!=='plan'&&nextIn(s)||nextStep(),x=s?stat(s.ids):stat(Object.keys(S.c).filter(i=>CARD[i])),miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
-  const more=nx.set&&s&&nx.set===s.id,to=nx.k==='silver'?NAME.silver:more?s.name:nx.k==='plan'?NAME.plan:nx.set?setOf(nx.set).name:nx.name||NAME[nx.k];
+  const nr=s&&!R.exam&&!R.plan?notReady(s.ids):[],go2=s&&nextIn(s),alt=nr.length&&go2&&go2.k==='silver'?go2:null;
+  const nx=R.pool?{k:'free',ids:pickIds(placeIds(R.pool),false),pool:R.pool,name:R.name,from:R.from}:R.k!=='round'&&R.k!=='plan'&&!s?{k:'free',ids:pickIds(todo(mine().length?mine():R.items.map(i=>i.id))),from:R.from}:R.plan&&planOf(R.plan).todo.length?{k:'plan',key:R.plan}:nr.length?{k:'mix',set:s.id}:s&&R.k!=='plan'&&go2||nextStep(),own=R.plan?idsOf(R.plan):s?s.ids:[...new Set(R.items.map(i=>i.id))],x=stat(own),dl=R.plan&&S.tests[R.plan]?dayN(S.tests[R.plan].d):s&&S.tests[s.id]?dayN(S.tests[s.id].d):9,miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
+  const more=nx.set&&s&&nx.set===s.id,to=nx.k==='silver'&&more?NAME.silver:more?s.name:nx.k==='plan'?NAME.plan:nx.set?setOf(nx.set).name:nx.name||NAME[nx.k];
   app.innerHTML=`<div class="rnd" style="padding-bottom:40px"><div class="pass"><div class="ph ${b?'b':''}">${b?badge(b,'bg'):''}<h1>${h}</h1><p>${s&&p===NAME[R.k]?s.name:p}</p>
   <div class="ft"><span>${more?NAME[R.k]:s?s.name:R.name||NAME[R.k]}</span><svg viewBox="0 0 76 20" aria-hidden="true"><path d="M10 10h56" stroke="#ffc933" stroke-width="6"/><circle cx="10" cy="10" r="6.5" fill="var(--plum)" stroke="#fff" stroke-width="4"/><circle cx="66" cy="10" r="7" fill="#ffc933" stroke="#fff" stroke-width="4"/></svg><span>${to}</span></div></div>
-  <div class="tear"><i></i><i></i></div><div class="pf"><div><b>${ok} of ${vals.length}</b><span>right first time</span></div><div><b>${x.p}</b><span>${s?`of ${x.n} practised`:'words practised'}</span></div><div><b>${x.k}</b><span>known</span></div></div></div>
+  <div class="tear"><i></i><i></i></div><div class="pf"><div><b>${ok} of ${vals.length}</b><span>right first time</span></div><div><b>${x.y||x.m} of ${x.n}</b><span>${!x.y&&x.m?'nearly ready':readyW(dl)}</span></div><div><b>${x.k}</b><span>gold</span></div></div>${goldT(R.au.length)}</div>
   ${miss.length?`<h2>Look at ${miss.length===1?'this one':'these'} again</h2><ul class="list">${miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul><p class="pills" style="margin:-8px 0 18px">${addT(miss,'Put on my practice list')}</p>`:''}
-  <button class="go" id="nx">${nx.k==='free'?(nx.pool?'10 more':'Once more'):nx.k==='plan'?'Next: words for your test':nx.k==='silver'?'Silver challenge':more?'Keep practising':'Next: '+to}</button>${miss.length&&!R.exam?`<button class="sec" id="ms2">Practise ${miss.length===1?'this one':'these '+miss.length} again</button>`:''}${s||nx.k==='free'?`<button class="sec" id="ls">${nx.pool?'Back to '+nx.name:'Back to the list'}</button>`:''}<button class="sec" id="hm">My map</button></div>`;paint();if($('#ms2'))$('#ms2').onclick=()=>begin({k:'free',ids:mix(miss),set:s&&s.id});
-  $('#nx').onclick=()=>{if(nx.k==='plan')return goPlan(nx.key);if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;focusH();party(b||ok===n&&n>4||h==='Done for today');
+  <button class="go" id="nx">${nx.k==='free'?(nx.pool?'10 more':practT(mine().length?mine():own)):nx.k==='plan'?'Next: words for your test':nx.k==='silver'&&more?'Silver challenge':more?practT(s.ids,noun(s)):'Next: '+to}</button>${alt?'<button class="sec" id="al">Silver challenge</button>':''}${miss.length&&!R.exam&&!(more&&nr.length&&nr.length<=miss.length)?`<button class="sec" id="ms2">Practise ${miss.length===1?'this one':'these '+miss.length} again</button>`:''}${s||nx.k==='free'?`<button class="sec" id="ls">${nx.pool?'Back to '+nx.name:'Back to the list'}</button>`:''}<button class="sec" id="hm">My map</button></div>`;paint();if($('#ms2'))$('#ms2').onclick=()=>begin({k:'free',ids:mix(miss),set:s&&s.id});
+  $('#nx').onclick=()=>{if(nx.k==='plan')return goPlan(nx.key);if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;if(alt)$('#al').onclick=()=>begin(alt);focusH();party(b||ok===n&&n>4||h==='Done for today'||R&&R.au.length);
 }
 /* remember the numbers before a round, so that the ring on the start screen can move */
 const begin0=begin;begin=n=>{zoom();const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old)){old[s.id]=stat(s.ids).p;oldL[s.id]=lit(s.ids)}});begin0(n)};
