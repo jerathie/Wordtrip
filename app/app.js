@@ -269,7 +269,9 @@ function vToday(){
 const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.o<x.n?readyT(s.ids):`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
 function wordH(id){
   const c=CARD[id],k=sign(id);
-  return `<div class="wd"><details><summary>${signI(k)}<span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p>${hl(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${histH(id)}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
+  return `<div class="wd"><details><summary>${signI(k)}<span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p class="ex">${exQ(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${histH(id)}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
+/* example sentence in quotation marks, so that it looks different from the meaning */
+const exQ=e=>{if(/^“[^“”]*”$/.test(e))return hl(e);let n=0;return '“'+hl(e.replace(/[“”"]/g,x=>x==='“'||x==='"'&&n++%2===0?'‘':'’'))+'”'};
 const hl=e=>esc(e).replace('{','<mark>').replace('}','</mark>');
 const SIGN=['new','wrong last time','right last time','ready for now','gold: known'],TICK=(x,c='')=>`<path class="${c}" d="M${x} 12.500l4 4 7.500-9"/>`;
 const signI=(k,h)=>`<svg class="sg s${k}" viewBox="0 0 28 24" ${h?'aria-hidden="true"':`role="img" aria-label="${SIGN[k]}"`}>${[`<circle cx="14" cy="12" r="7"/>`,'<path d="M8 6l12 12M20 6L8 18"/>',TICK(8.2),TICK(3)+TICK(12.5),TICK(3,'e')+TICK(12.5,'e')+TICK(3)+TICK(12.5)][k]}</svg>`;
@@ -451,7 +453,7 @@ function sides(){
 }
 function card(){
   const n=R.deck.length,c=CARD[R.deck[R.i]],b=S.back,ge=b==='en',q=ge?DE(c):c.w,ql=ge?LG(c,DE(c)):'en';
-  const en=`<p class="ans" lang="en">${esc(c.w)}</p>`,two=c.h&&(c.d||c.e),de=c.h?`<p class="ans" lang="de">${esc(c.h)}</p>`:'',mn=c.d||c.e||c.syn||c.x?`<div class="mn">${c.d?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p>${hl(c.e)}</p>`}${c.syn||c.x?`<p class="mute">${[c.syn&&'Similar: '+esc(c.syn),esc(c.x)].filter(Boolean).join('<br>')}</p>`:''}</div>`:'';
+  const en=`<p class="ans" lang="en">${esc(c.w)}</p>`,two=c.h&&(c.d||c.e),de=c.h?`<p class="ans" lang="de">${esc(c.h)}</p>`:'',mn=c.d||c.e||c.syn||c.x?`<div class="mn">${c.d?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p class="ex">${exQ(c.e)}</p>`}${c.syn||c.x?`<p class="mute">${[c.syn&&'Similar: '+esc(c.syn),esc(c.x)].filter(Boolean).join('<br>')}</p>`:''}</div>`:'';
   app.innerHTML=`<div class="rnd">${top_(`<span class="bar"><b style="width:${R.i/n*100}%"></b></span><span class="cnt">${R.i+1} of ${n}</span>`)}
   <div class="cd"><div class="fp"><div class="fa fr" tabindex="-1"><h1 lang="${ql}">${esc(q)}</h1><button class="lk" data-turn>Turn over</button>${ge?'':sayB(c.w)}</div>
   <div class="fa bk" tabindex="-1" inert><p class="qs" lang="${ql}">${esc(q)}</p>${({de:de||mn,mn:c.d?mn:de+mn,en})[b]}${!two||b==='mn'&&!c.d?'':`<button class="lk" id="mo">${b==='mn'?'German':c.phr?'When you say it':c.d&&c.e?'Meaning and example':c.d?'Meaning':'Example'}</button><div id="mx" hidden>${b==='mn'?de:mn}</div>`}<div class="ft2">${sayB(c.w)}<button class="lk" data-turn>Turn back</button></div></div></div></div>

@@ -175,3 +175,4 @@ body.mb main{padding-bottom:176px}#toast button{margin-left:12px;text-decoration
 .big{border:0;border-radius:22px;padding:20px;text-align:center;background:#fff;color:#1d1f27;width:min(92vw,86vh);max-height:96vh}.big::backdrop{background:#000a}.big svg{width:min(80vw,62vh);height:auto}.big p{overflow-wrap:anywhere;font-size:20px;font-weight:700}
 @media(min-width:900px){.tcols{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:52px;align-items:start}}
 .rm{position:absolute;left:-10px;top:54px;width:40px;height:44px;display:grid;place-items:center;color:var(--mute)}.rm svg{width:20px;height:20px}textarea.ty{font-family:inherit}.em:empty{display:none}.ef{justify-content:space-between}
+.wd details p+p.ex,.mn p+p.ex{margin-top:10px}
