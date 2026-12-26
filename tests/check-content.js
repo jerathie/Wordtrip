@@ -13,4 +13,5 @@ for(const c of Object.values(CARD)){
   const k=c.w.toLowerCase();if(terms[k]&&!TWICE.includes(k))err(c,'also in '+terms[k]);terms[k]=c.id;
 }
 SETS.forEach(s=>{if(s.phr)s.ids.forEach(i=>{if(new Set(s.ids.filter(j=>CARD[j].grp!==CARD[i].grp).map(j=>CARD[j].grp)).size<2)err(CARD[i],'too few wrong answers')});console.log(s.name.padEnd(22),s.ids.length)});
+const pics=fs.readFileSync('app/places.js','utf8').match(/const SETPIC=\{(.*?)\}/)[1];SETS.forEach(s=>{if(!new RegExp('\\b'+s.id+':').test(pics)){bad++;console.log(s.id+': no picture in SETPIC')}});
 console.log(Object.keys(CARD).length+' cards, '+bad+' problems');process.exit(bad?1:0);

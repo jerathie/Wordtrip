@@ -22,8 +22,21 @@ aims:l('M-5 10V-9',w,2)+f('M-4-9.500L9-5-4-.5z',y)+f('M-11 10Q-5 4 0 7T11 10z',m
 crown:f('M-9 6L-10-5-4.500 0 0-8 4.500 0 10-5 9 6z',y)+f('M-9 7.500H9V9.500H-9z',w)+o(0,2.500,1.700,c),
 atom:'<g fill="none" stroke="#fff" stroke-width="1.500"><ellipse rx="10.500" ry="4"/><ellipse rx="10.500" ry="4" transform="rotate(60)"/><ellipse rx="10.500" ry="4" transform="rotate(120)"/></g>'+o(0,0,2.600,m),
 media:'<rect x="-6.500" y="-10.500" width="13" height="21" rx="2.500" fill="#fff"/><rect x="-4.700" y="-7.500" width="9.400" height="14" fill="#7a4fd0"/>'+f('M-1.800-4L3.200-.5-1.800 3z',w)+o(0,8.500,1,k),
-more:l('M-6-6L6 6M6-6L-6 6',c,3.600)}})();
-const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work'};
+more:l('M-6-6L6 6M6-6L-6 6',c,3.600),
+together:o(-5.500,-4,3.200,y)+o(5.500,-4,3.200,m)+f('M-11 8Q-11 1-5.500 1T0 8z',y)+f('M0 8Q0 1 5.500 1T11 8z',m)+o(0,-6,3.400,w)+f('M-6 9.500Q-6 0 0 0T6 9.500z',w),
+help:f('M-3-1.500V-9.500a1.500 1.500 0 0 1 3 0V-10.500a1.500 1.500 0 0 1 3 0v1.500a1.400 1.400 0 0 1 2.800 0V3Q5.800 7 3.500 8.500V11H-3.500V8L-8 1.500a1.700 1.700 0 0 1 2.800-1.800L-3 2z',w)+l('M0-9V-2M3-8.500V-2',k,.9)+f('M-5 9.500H5V12H-5z',y),
+picture:f('M-10-8H10V8H-10z',w)+f('M-8.500-6.500h17v13h-17z',b)+f('M-8.500 6.500L-3-1 1 4 3.500 1.500 8.500 6.500z',m)+o(4.500,-3,2,y),
+tasks:f('M-7.500-9h15V11h-15z',w)+f('M-3.500-11h7v4h-7z',c)+l('M-5-2.500l1.300 1.300L-1.500-4M-5 4l1.300 1.300L-1.500 2.500',m,1.700)+l('M1.500-2.500H5M1.500 4H5',k,1.400),
+explain:o(0,-3,7,y)+f('M-3.500 3h7v3.500h-7z',y)+f('M-3 7h6v1.700h-6zM-2 9.500h4V11h-4z',w)+l('M-2.200-2.500L0 .5 2.200-2.500M0 .5V4',k,1.200),
+friends:o(-4.500,-3.500,3.800,y)+o(5,-3.500,3.800,c)+f('M-11 9Q-11 2-4.500 2T1 9z',y)+f('M-1 9Q0 2 5 2T11 9z',c),
+phone:'<rect x="-6" y="-11" width="12" height="22" rx="2.500" fill="#fff"/><rect x="-4.400" y="-8" width="8.800" height="14.500" fill="#7fc4ff"/>'+f('M-2.500-4.500h6V0H.5L-1.500 2V0h-1z',w)+o(0,8.700,1,k),
+school:f('M0-9L12-3.500 0 2-12-3.500z',w)+f('M-6-.5V5Q0 9 6 5V-.5L0 2.500z',c)+l('M9.500-2.500V4.500',y,1.600)+o(9.500,6,1.700,y),
+family:f('M-10-.5L0-9.500 10-.5 8.500 1-0 -6.500-8.500 1z',c)+f('M-7 0L0-6 7 0V9.500H-7z',w)+f('M-2 3.500H2v6H-2z',k)+o(0,-.8,1.800,y),
+story:f('M-7 10V-1a7 7 0 0 1 14 0V10L4.700 7.700 2.300 10 0 7.700-2.300 10-4.700 7.700z',w)+o(-2.500,-1.500,1.400,k)+o(2.500,-1.500,1.400,k)+o(8,-8,2.200,y),
+polite:f('M-8-2H5V3Q5 9-1.500 9T-8 3z',w)+l('M5-.5h2a2.500 2.500 0 0 1 0 5H5',w,1.800)+f('M-10 9.800H7v1.600H-10z',y)+l('M-4.500-4.500Q-6-6.500-4.500-8M0-4.500Q-1.500-6.500 0-8',c,1.500),
+nature:f('M-8 8Q-10-8 9-9 10 9-5 7z',m)+l('M-9 11Q-5 1 4-4',w,1.700),
+list:f('M-8-10H8V10H-8z',w)+l('M-4.500-5H4.500M-4.500 0H4.500M-4.500 5H1.500',k,1.600)+o(5.500,6.500,3.600,y)}})();
+const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature'}; // every set needs a picture, class lists get 'list'
 /* A place on the map with several sets. sets() → [heading, sets][] */
 const by=f=>SETS.filter(f),PLACE={
   berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},

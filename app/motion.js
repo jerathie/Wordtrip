@@ -14,6 +14,19 @@ function opened(v){
   move(app,[{clipPath:`circle(20px at ${p[0]}px ${y}px)`},{clipPath:`circle(${innerHeight+innerWidth}px at ${p[0]}px ${y}px)`}],340,{easing:'ease-in'});
   move($('.shead .top svg'),[{transform:'scale(.5)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],380);
 }
+/* a practice mode opens out of the button that was tapped; a set in a list opens out of its row */
+let hit=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');hit=b&&{b,at:Date.now(),r:b.getBoundingClientRect()};const w=b&&b.matches('.row')&&b.querySelector('svg');if(w){const q=w.getBoundingClientRect();from=[q.left+q.width/2,q.top+q.height/2]}},true);
+function zoom(){
+  const h=hit;hit=null;if(!h||calm.matches||document.body.dataset.v==='round'||Date.now()-h.at>400)return;
+  const s=getComputedStyle(h.b),q=h.r,z=document.createElement('div');let bg=s.backgroundColor;if(/, 0\)$|transparent/.test(bg))bg='var(--plum2)';
+  /* the old screen stays as a picture until the tile has covered it */
+  const old_=document.createElement('div'),pg=app.cloneNode(true);old_.className='zoomold';old_.inert=true;old_.setAttribute('aria-hidden','true');pg.removeAttribute('id');pg.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  const inn=document.createElement('div');inn.style.marginTop=-scrollY+'px';inn.append($('#bar').cloneNode(true),pg);old_.append(inn);document.body.append(old_);setTimeout(()=>old_.remove(),235);
+  z.className='zoom';z.style.background=bg;document.body.append(z);
+  const a=`inset(${q.top}px ${innerWidth-q.right}px ${innerHeight-q.bottom}px ${q.left}px round ${s.borderRadius})`;
+  const m=move(z,[{clipPath:a,opacity:1},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1,offset:.6},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:0}],400,{easing:'ease-in-out'});m?m.onfinish=()=>z.remove():z.remove();
+}
 /* the vehicle of the year waits at the next stop and travels there after a round */
 const CAR={
   7:'<rect x="-8" y="-9" width="16" height="16" rx="4" fill="#fff"/><path d="M-5.500-5.500h11V0h-11z" fill="#472052"/><circle cx="-4" cy="3.500" r="1.600" fill="#ff9d86"/><circle cx="4" cy="3.500" r="1.600" fill="#ff9d86"/><path d="M-5 7l-2 3M5 7l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',

@@ -12,7 +12,7 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
    c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},all:true,back:'',auto:true,snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 if(S.yr===12)S.yr=11; // years 11 and 12 share one map
@@ -40,12 +40,13 @@ const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
 function setYr(y){if(S.yr)S.last[S.yr]=S.cur;S.yr=y;S.cur=S.last[y]||plan()[0];save();location.hash==='#today'?render():go('today')}
 /* My practice list: the + next to a word or a set. One list, kept until the student clears it. */
+const from_=w=>new Set(w.map(i=>CARD[i].set)).size,mineT=w=>pl(w.length,'word')+(from_(w)>1?' from '+from_(w)+' sets':'');
 const mine=()=>S.stars.filter(i=>CARD[i]),onList=ids=>ids.filter(i=>S.stars.includes(i)).length;
 function put(ids){const u=new Set(S.stars);if(onList(ids)===ids.length)ids.forEach(i=>u.delete(i));else ids.forEach(i=>u.add(i));S.stars=[...u];save();paint()}
 /* A round takes the words that need it most: new ones, then those to review, then the rest.
    The exercise gets harder with the word: recognise it, then build or type it. */
 const need=id=>!seen(id)?0:due(id)&&!known(id)?1:due(id)?2:known(id)?4:3;
-const pickIds=(ids,all)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));return mix(all?m:m.slice(0,10))};
+const pickIds=(ids,all=true)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));return mix(all?m:m.slice(0,10))};
 const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n>1||x&&x.t.length?'type':n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
 const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextIn(s){
@@ -75,10 +76,9 @@ function says(n){
 const BC={s:['#dfe4ea','#5a6470'],g:['#ffc933','#6b4a00'],d:['#a9e4f5','#14566b']},BN={s:'Silver',g:'Gold',d:'Diamond'};
 const badgeG=(b,x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/9.5})"><circle r="9.5" fill="${BC[b][0]}" stroke="var(--plum)" stroke-width="2"/><path d="M0-5.2l1.5 3.3 3.6.4-2.7 2.4.8 3.500L0 2.600l-3.2 1.8.8-3.5-2.7-2.4 3.6-.4z" fill="${BC[b][1]}"/></g>`;
 const badge=(b,c='')=>`<svg class="${c}" viewBox="-11 -11 22 22" aria-hidden="true">${badgeG(b,0,0,9.5)}</svg>`;
-function ring(ids,b,onPlum){
-  const s=stat(ids),l=lit(ids),c=2*Math.PI*16,a=onPlum?'#fff':'var(--edge)';
-  return `<svg class="r" viewBox="0 0 48 48" aria-hidden="true">${l?`<circle cx="24" cy="24" r="19" fill="#ffc933" ${onPlum?'':'stroke="var(--edge)" stroke-width="3"'}/><path d="M16 24l6 6 11-12" fill="none" stroke="#2b1033" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:
-  `<circle cx="24" cy="24" r="16" fill="none" stroke="${onPlum?'var(--dim)':'var(--line)'}" stroke-width="7"/>${s.p?`<circle cx="24" cy="24" r="16" fill="none" stroke="${a}" stroke-width="7" stroke-dasharray="${s.p/s.n*c} ${c}" transform="rotate(-90 24 24)"/>`:''}`}${b?badgeG(b,39,9,8.5):''}</svg>`}
+function ring(s,onPlum){ // picture of a set in its ring: ring = practised, yellow with a tick = 70 % known
+  const x=stat(s.ids),l=lit(s.ids),b=ss(s).b,c=2*Math.PI*22;
+  return `<svg class="r" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="var(${onPlum?'--plum2':'--plum'})"/><g transform="translate(27 27) scale(1.12)">${PIC[SETPIC[s.id]||'list']}</g><circle cx="27" cy="27" r="22" fill="none" stroke="${l?'#ffc933':onPlum?'var(--dim)':'var(--line)'}" stroke-width="4"/>${x.p&&!l?`<circle cx="27" cy="27" r="22" fill="none" stroke="${onPlum?'#fff':'var(--edge)'}" stroke-width="4" stroke-dasharray="${x.p/x.n*c} ${c}" transform="rotate(-90 27 27)"/>`:''}${l?`<circle cx="44" cy="44" r="8.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M40.200 44l2.800 2.800 5-5.400" fill="none" stroke="#2b1033" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`:''}${b?badgeG(b,44,10,8.5):''}</svg>`}
 const hearI='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 2 1.5 4 0 6"/></svg>';
 const backI='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 /* the line on the start screen. old = numbers before the last round, so that the ring moves */
@@ -196,7 +196,7 @@ function render(){
   scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
-const upN=()=>UP==='explore'?'Explore':UP==='lists'?'My lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:'Map';
+const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:'Map';
 /* colours of the year and the year menu at the top right */
 function look(){
   const b=$('#yr'),m=$('#ym');document.body.dataset.y=S.yr||7;m.hidden=true;b.setAttribute('aria-expanded',false);b.hidden=!S.yr;if(!S.yr)return;
@@ -215,9 +215,9 @@ const addT=(ids,n)=>ids.length?`<button class="pill" data-add="${esc(ids.join(' 
 function paint(){
   $$('[data-add]').forEach(b=>{const ids=b.dataset.add.split(' '),n=onList(ids),all=n===ids.length;b.setAttribute('aria-pressed',all?'true':n?'mixed':'false');if(b.dataset.l)b.textContent=(all?'✓ ':'+ ')+b.dataset.l});
   const w=mine(),on=w.length&&['explore','set','at'].includes(document.body.dataset.v);$('#mb').hidden=!on;document.body.classList.toggle('mb',!!on);
-  if(on)$('#mb').innerHTML=`<div><a href="#lists"><b>${pl(w.length,'word')}</b><small>on my practice list</small></a><button class="gh" data-run="cards">Cards</button><button class="go" data-run="free">Practise</button></div>`;
+  if(on)$('#mb').innerHTML=`<div><a href="#lists"><b>${pl(w.length,'word')}</b><small>${from_(w)>1?'from '+from_(w)+' sets, ':''}my practice list</small></a><button class="gh" data-run="cards">Cards</button><button class="go" data-run="free">Practise</button></div>`;
 }
-function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(w,S.all)})}
+function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(w)})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
   app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
@@ -235,7 +235,7 @@ function vToday(){
   app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div>${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">${bt}</button>${n.set?`<div class="duo"><button class="gh" id="cc">Cue cards</button><a class="gh" href="#set-${n.set}">See the list</a></div>`:''}</div></div></div></section>
   ${ts.length?`<div class="wrap tests"><h2>My tests</h2><div class="rows">${ts.map(planRow).join('')}</div></div>`:''}<div class="wrap low"><div class="tiles"><button class="tile t1" id="five" ${en<6?'disabled':''}><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>Five-minute round</b><span>${en<6?'Opens after your first exercises':du?pl(du,'word')+' to review':'A mix of your words'}</span></button>
   <button class="tile t3" data-exp="all"><svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><b>Express</b><span>${S.best.all?'60 seconds. Your record: '+S.best.all:'60 seconds. How many can you get?'}</span></button>
-  <a class="tile t2" href="#${mine().length?'lists':'explore'}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17 11v8M13 15h8"/></svg><b>My practice list</b><span>${mine().length?pl(mine().length,'word')+' you chose':'Tap + next to any word or set'}</span></a></div>${weekH()}</div>
+  <a class="tile t2" href="#${mine().length?'lists':'explore'}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17 11v8M13 15h8"/></svg><b>My practice list</b><span>${mine().length?pl(mine().length,'word')+' from '+pl(from_(mine()),'set'):'Collect words from any set with +'}</span></a></div>${weekH()}</div>
   ${D.api&&S.fb&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
   $('#go').onclick=()=>n.k==='plan'?goPlan(n.key):begin(n);if($('#cc'))$('#cc').onclick=()=>begin({k:'cards',set:n.set,ids:n.p?n.p.todo:undefined});$('#five').onclick=()=>begin({k:'round'});
   $$('.map g[data-to]').forEach(g=>{const f=()=>tapped(g,()=>go(g.dataset.to));g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
@@ -244,7 +244,7 @@ function vToday(){
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
   if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
-const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s.ids,ss(s).b)}<span><b>${s.name}</b><small>${x.p?`${x.p} of ${x.n} practised, ${x.k} known`:`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
+const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.p?`${x.p} of ${x.n} practised, ${x.k} known`:`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
 function wordH(id){
   const c=CARD[id],k=known(id)?'k':seen(id)?'l':'';
   return `<div class="wd"><details><summary><span class="dot ${k}" title="${k==='k'?'known':k?'learning':'new'}"></span><span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p>${hl(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
@@ -271,21 +271,18 @@ function vExplore(){
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
     $('#hits').innerHTML=r.length?KEYH+r.map(c=>wordH(c.id)).join(''):'<div class="empty"><h3>Not in Wordtrip yet</h3><p>Try a shorter word or its German translation.</p></div>';paint()};
 }
-const lenH=n=>n>10?`<div class="seg" role="group" aria-label="How many"><button data-n="0" aria-pressed="${!S.all}">10 at a time</button><button data-n="1" aria-pressed="${S.all}">All ${n}</button></div>`:'';
-const wireLen=()=>$$('[data-n]').forEach(b=>b.onclick=()=>{S.all=b.dataset.n==='1';save();$$('[data-n]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
 function vSet(s){
   const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
   const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
-  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top"><span class="rp">${ring(s.ids,b,true)}${SETPIC[s.id]&&!lit(s.ids)?`<svg class="pi" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[SETPIC[s.id]]}</svg>`:''}</span><div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
+  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s,true)}<div><h1>${s.name}</h1><p>${x.p} of ${x.n} practised, ${x.k} known</p></div></div>
   <div class="duo big"><button class="go" id="go">Practise</button><button class="gh" id="cc">Cue cards</button></div>${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
-  <div><section data-p="ex"><h2>Exercises</h2>${lenH(x.n)}<div class="chips"><button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises and starts with the ${N}s you need most.</p></section>
+  <div><section data-p="ex"><h2>Exercises</h2><div class="chips"><button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises and starts with the ${N}s you need most.</p></section>
   <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
   <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2><button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.k&&x.k<x.n?addT(s.ids.filter(i=>!known(i)),(x.n-x.k)+' not known yet'):''}${addT(s.ids.filter(i=>S.c[i]&&S.c[i].w&&!known(i)),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
   const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
   $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});if($('#sd'))$('#sd').onclick=()=>st({k:'cards',pick:true});
   $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
-  wireLen();
   $$('[data-hide]').forEach(b=>b.onclick=()=>{const c='no-'+b.dataset.hide,on=!$('#wl').classList.contains(c);$('#wl').classList.remove('no-de','no-en');if(on)$('#wl').classList.add(c);$$('#wl .see').forEach(z=>z.classList.remove('see'));$$('[data-hide]').forEach(z=>{const y=z===b&&on;z.setAttribute('aria-pressed',y);z.textContent=(y?'Show ':'Hide ')+(z.dataset.hide==='de'?'German':'English')})});
   $$('#wl summary').forEach(m=>m.addEventListener('click',e=>{if(!$('#wl').matches('.no-de,.no-en'))return;e.preventDefault();m.classList.toggle('see')}));
   $$('[data-k]').forEach(b=>b.onclick=()=>st({k:b.dataset.k}));
@@ -293,10 +290,10 @@ function vSet(s){
 }
 function vLists(){
   const w=mine(),kn=w.filter(known);
-  app.innerHTML=`<div class="wrap"><h1>My lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${pl(w.length,'word')}, ${kn.length} known</p>${lenH(w.length)}<div class="two eq" style="margin:12px 0 10px"><button class="go" data-run="free">Practise</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
-  <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the known word':'the '+kn.length+' known words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${w.map(wordH).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Everything you choose comes together here.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
-  <section class="grp"><h2>From your teacher</h2>${LISTS().length?`<div class="rows">${LISTS().map(rowH).join('')}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
-  wireLen();const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
+  app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}, ${kn.length} known. Add more from any set with +.</p><div class="two eq" style="margin:12px 0 10px"><button class="go" data-run="free">Practise</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
+  <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the known word':'the '+kn.length+' known words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
+  <section class="grp"><h2>Lists from your teacher</h2>${LISTS().length?`<div class="rows">${LISTS().map(rowH).join('')}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
   if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Known words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
 }
 function vMe(){
@@ -306,7 +303,7 @@ function vMe(){
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section></div>
-  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. You find it under My lists.</p><p><b>Practised</b> means you got a word right in an exercise. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station gets a <b>yellow ring and a tick</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p><b>Practised</b> means you got a word right in an exercise. The ring around a station shows how many.</p><p><b>Known</b> means you typed it correctly on two different days.</p><p>A station gets a <b>yellow ring and a tick</b> when you know 70% of its words.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
   $('#sy').onchange=e=>setYr(+e.target.value);
@@ -401,16 +398,16 @@ let begin=function(n){
   if(n.k==='express')return express(n);
   const s=n.set&&setOf(n.set);let items;const A=k=>i=>({id:i,k});
   if(n.k==='cards')R={...n,s,deck:[...(n.ids||s.ids)],i:0,no:[],yes:0,first:{}};
-  else if(n.k==='match')R={...n,s,items:pickIds(n.ids||s.ids,S.all).slice(0,S.all?999:8).map(A('match')),g:0,first:{}};
+  else if(n.k==='match')R={...n,s,items:pickIds(n.ids||s.ids).map(A('match')),g:0,first:{}};
   else{
     if(n.k==='silver'){const ks=s.phr?['say','build']:['gap','pick','type'];items=mix(s.ids).slice(0,10).map((i,j)=>{const k=ks[j%ks.length];return{id:i,k:k==='gap'&&!CARD[i].e?'pick':k}})}
     else if(n.k==='gold')items=mix(s.ids).slice(0,10).map(A('type'));
     else if(n.k==='mix'||n.k==='round'||n.k==='free'||n.k==='plan'){
       let ids=n.ids;
-      if(n.k==='mix')ids=pickIds(s.ids,S.all);
+      if(n.k==='mix')ids=pickIds(s.ids);
       if(n.k==='round')ids=mix(mix(Object.keys(S.c).filter(i=>CARD[i]&&seen(i))).sort((a,b)=>need(a)-need(b)).slice(0,12));
       items=ids.map((i,j)=>({id:i,k:kindFor(i,j)}))}
-    else items=(n.ids||pickIds(n.k==='gap'?s.ids.filter(i=>CARD[i].e):s.ids,S.all)).map(A(n.k));
+    else items=(n.ids||pickIds(n.k==='gap'?s.ids.filter(i=>CARD[i].e):s.ids)).map(A(n.k));
     if(!items.length)return;
     items.sort((a,b)=>(a.k==='type')-(b.k==='type')); // typing last: the keyboard opens once and stays open
     R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['silver','gold'].includes(n.k)};
@@ -463,7 +460,7 @@ function cardEnd(){
   const n=R.deck.length,no=R.no,s=R.s,ids=R.ids;day();save();
   app.innerHTML=`<div class="rnd"><div class="pass"><div class="ph"><h1>${no.length?`${n-no.length} of ${n}: got it`:'You got them all'}</h1><p>${s?s.name:'My practice list'}</p></div></div>
   ${no.length?`<h2>Not yet</h2><ul class="list">${no.map(i=>`<li>${esc(CARD[i].w)}<small lang="de">${esc(CARD[i].h)}</small></li>`).join('')}</ul><button class="go" id="ag">Go through ${no.length===1?'this one':'these '+no.length} again</button><p class="pills" style="margin-top:12px">${addT(no,'Put on my practice list')}</p>`:''}
-  ${s?`<button class="${no.length?'sec':'go'}" id="pr2">Practise this station</button>`:`<button class="${no.length?'sec':'go'}" data-run="free">Practise my list</button>`}<button class="sec" id="hm">${s?'Back to the list':'Back to my lists'}</button></div>`;
+  ${s?`<button class="${no.length?'sec':'go'}" id="pr2">Practise this station</button>`:`<button class="${no.length?'sec':'go'}" data-run="free">Practise my list</button>`}<button class="sec" id="hm">${s?'Back to the list':'Back to my practice list'}</button></div>`;
   if($('#ag'))$('#ag').onclick=()=>begin({k:'cards',set:s&&s.id,ids:mix(no)});paint();if($('#pr2'))$('#pr2').onclick=()=>begin({k:'mix',set:s.id});
   $('#hm').onclick=()=>{R=null;go(s?'set-'+s.id:'lists')};focusH();party(!no.length&&n>4);
 }
@@ -542,7 +539,7 @@ function nextQ(on=ask){
   const last=ks.filter(k=>!R.seen10||!R.seen10.has(k)),ok=last.filter(k=>R.first[k]).length,miss=last.filter(k=>!R.first[k]).map(k=>m?k:R.items[k].id),s=R.s;R.brk=n;R.seen10=new Set(ks);
   app.innerHTML=`<div class="rnd">${top_(`<span class="bar"><b style="width:${n/all*100}%"></b></span><span class="cnt">${n} of ${all}</span>`)}<div class="pass"><div class="ph"><h1>${ok===last.length?'All '+ok+' right':ok+' of '+last.length+' right'}</h1><p>${all-n} ${noun(s||{})}s to go${s?' in '+s.name:''}</p></div></div>
   ${miss.length?`<h2>Not yet</h2><ul class="list">${miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="${LG(CARD[i],DE(CARD[i]))}">${esc(DE(CARD[i]))}</small></li>`).join('')}</ul><p class="pills" style="margin:-8px 0 18px">${addT(miss,'Put on my practice list')}</p>`:''}
-  <button class="go" id="on10">Continue</button><button class="sec" id="st10">${s?'Back to the list':R.pool?'Back to '+R.name:R.from==='lists'?'Back to my lists':'Back to the map'}</button></div>`;
+  <button class="go" id="on10">Continue</button><button class="sec" id="st10">${s?'Back to the list':R.pool?'Back to '+R.name:R.from==='lists'?'Back to my practice list':'Back to the map'}</button></div>`;
   paint();$('#cl').onclick=$('#st10').onclick=quit;$('#on10').onclick=()=>on();focusH();$('#on10').focus({preventScroll:true});party(ok===last.length);
 }
 function judge(ok,note){
@@ -572,7 +569,7 @@ function finish(){
   day();S.rounds++;if(!S.fb)S.fb=8;
   if(R.k==='silver'||R.k==='gold'){const got=R.k==='silver'?(ok>=n*.8?'s':''):ok===n?'d':ok>=n*.8?'g':'',rank=x=>' sgd'.indexOf(x||' ');if(got){b=got;if(rank(got)>rank(ss(s).b))ss(s).b=got;h=BN[got]+' badge!';p=s.name}else{h='Not this time';p=`You need ${Math.ceil(n*.8)} right. Practise a bit and try again.`}}
   if(!R.sent)send('step',{stop:s?(s.line==='list'?'lists':s.id):'mix',k:R.k,n:vals.length,ok});R.sent=true;save();
-  const tried=R.k,nx=R.pool?{k:'free',ids:pickIds(placeIds(R.pool),false),pool:R.pool,name:R.name,from:R.from}:R.k!=='round'&&R.k!=='plan'&&!s?{k:'free',ids:pickIds(mine().length?mine():R.items.map(i=>i.id),S.all),from:R.from}:R.plan&&planOf(R.plan).todo.length?{k:'plan',key:R.plan}:s&&R.k!=='plan'&&nextIn(s)||nextStep(),x=s?stat(s.ids):stat(Object.keys(S.c).filter(i=>CARD[i])),miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
+  const tried=R.k,nx=R.pool?{k:'free',ids:pickIds(placeIds(R.pool),false),pool:R.pool,name:R.name,from:R.from}:R.k!=='round'&&R.k!=='plan'&&!s?{k:'free',ids:pickIds(mine().length?mine():R.items.map(i=>i.id)),from:R.from}:R.plan&&planOf(R.plan).todo.length?{k:'plan',key:R.plan}:s&&R.k!=='plan'&&nextIn(s)||nextStep(),x=s?stat(s.ids):stat(Object.keys(S.c).filter(i=>CARD[i])),miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
   const more=nx.set&&s&&nx.set===s.id,to=nx.k==='silver'?NAME.silver:more?s.name:nx.k==='plan'?NAME.plan:nx.set?setOf(nx.set).name:nx.name||NAME[nx.k];
   app.innerHTML=`<div class="rnd" style="padding-bottom:40px"><div class="pass"><div class="ph ${b?'b':''}">${b?badge(b,'bg'):''}<h1>${h}</h1><p>${s&&p===NAME[R.k]?s.name:p}</p>
   <div class="ft"><span>${more?NAME[R.k]:s?s.name:R.name||NAME[R.k]}</span><svg viewBox="0 0 76 20" aria-hidden="true"><path d="M10 10h56" stroke="#ffc933" stroke-width="6"/><circle cx="10" cy="10" r="6.5" fill="var(--plum)" stroke="#fff" stroke-width="4"/><circle cx="66" cy="10" r="7" fill="#ffc933" stroke="#fff" stroke-width="4"/></svg><span>${to}</span></div></div>
@@ -582,7 +579,7 @@ function finish(){
   $('#nx').onclick=()=>{if(nx.k==='plan')return goPlan(nx.key);if(nx.set)S.cur=nx.set;begin(nx)};$('#hm').onclick=()=>{R=null;go('today')};if($('#ls'))$('#ls').onclick=quit;focusH();party(b||ok===n&&n>4||h==='Done for today');
 }
 /* remember the numbers before a round, so that the ring on the start screen can move */
-const begin0=begin;begin=n=>{const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old)){old[s.id]=stat(s.ids).p;oldL[s.id]=lit(s.ids)}});begin0(n)};
+const begin0=begin;begin=n=>{zoom();const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old)){old[s.id]=stat(s.ids).p;oldL[s.id]=lit(s.ids)}});begin0(n)};
 
 /* ---------- anonymous totals: no names, no device IDs, no typed answers ---------- */
 function send(what,d){if(D.api)fetch('/api/'+what,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cls:S.cls||'Other',...d}),keepalive:true}).catch(()=>{})}
