@@ -23,6 +23,9 @@ function keyOk(request, env) {
   return d === 0;
 }
 
+// Every list, task and course has an owner. Today there is one teacher; profiles for colleagues can be added without moving data.
+const teacher = (request, env) => (keyOk(request, env) ? "admin" : null);
+
 async function body(request, max = 4000) {
   const t = await request.text();
   if (t.length > max) throw new Error("too large");
@@ -79,13 +82,14 @@ async function lists(request, env, url) {
     const l = id && (await env.DB.prepare("SELECT title, body AS text FROM lists WHERE id = ?1").bind(id).first());
     return l ? json(l) : json({ ok: false }, 404);
   }
-  if (!keyOk(request, env)) return json({ ok: false, error: "key" }, 401);
+  const me = teacher(request, env);
+  if (!me) return json({ ok: false, error: "key" }, 401);
   if (url.pathname === "/api/lists") {
-    const r = await env.DB.prepare("SELECT id, title, n FROM lists ORDER BY changed DESC").all();
+    const r = await env.DB.prepare("SELECT id, title, n, grp, pic FROM lists WHERE owner = ?1 ORDER BY changed DESC").bind(me).all();
     return json({ ok: true, lists: r.results || [] });
   }
   if (request.method === "DELETE") {
-    await env.DB.prepare("DELETE FROM lists WHERE id = ?1").bind(listId(url.searchParams.get("id")) || "").run();
+    await env.DB.prepare("DELETE FROM lists WHERE id = ?1 AND owner = ?2").bind(listId(url.searchParams.get("id")) || "", me).run();
     return json({ ok: true });
   }
   if (request.method !== "POST") return json({ ok: false }, 405);
@@ -93,12 +97,48 @@ async function lists(request, env, url) {
   const title = String(b.title || "").trim().slice(0, 80), text = String(b.text || "").trim(), id = listId(b.id) || newId();
   const n = text.split("\n").filter((l) => !l.startsWith("@")).length; // first line may be "@test 2027-01-11"
   if (!title || n < 4 || n > 200) return json({ ok: false }, 400);
-  await env.DB.prepare("INSERT INTO lists (id, title, body, n, changed) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET title = ?2, body = ?3, n = ?4, changed = ?5")
-    .bind(id, title, text, n, new Date().toISOString()).run();
+  const grp = typeof b.grp === "string" ? b.grp.trim().slice(0, 40) : null, pic = /^[a-z]{2,12}$/.test(String(b.pic || "")) ? b.pic : null;
+  await env.DB.prepare("INSERT INTO lists (id, title, body, n, changed, owner, grp, pic) VALUES (?1, ?2, ?3, ?4, ?5, ?6, COALESCE(?7, ''), COALESCE(?8, '')) ON CONFLICT(id) DO UPDATE SET title = ?2, body = ?3, n = ?4, changed = ?5, grp = COALESCE(?7, grp), pic = COALESCE(?8, pic) WHERE owner = ?6")
+    .bind(id, title, text, n, new Date().toISOString(), me, grp, pic).run();
   // released hand-ins are deleted, and with them the code of the student
   const used = (Array.isArray(b.handins) ? b.handins : []).map(listId).filter(Boolean).slice(0, MAX_HANDINS);
-  if (used.length) await env.DB.batch(used.map((h) => env.DB.prepare("DELETE FROM handins WHERE id = ?1").bind(h)));
+  if (used.length) await env.DB.batch(used.map((h) => env.DB.prepare("DELETE FROM handins WHERE id = ?1 AND task IN (SELECT id FROM tasks WHERE owner = ?2)").bind(h, me)));
   return json({ ok: true, id });
+}
+
+// Classes and courses: an ordered selection of public sets and class lists, opened by one link. Stored as [[set, on], …].
+const ROUTES = new Set(["q1", "q2", "q3", "q4"]);
+const ref = (v) => /^(l-[a-z0-9]{12}|[a-z]{2,12})$/.test(String(v));
+async function courses(request, env, url) {
+  const id = listId(url.searchParams.get("id"));
+  if (url.pathname === "/api/course" && request.method === "GET") {
+    const c = id && (await env.DB.prepare("SELECT name, cls, route, sets, owner FROM courses WHERE id = ?1").bind(id).first());
+    if (!c) return json({ ok: false }, 404);
+    const on = JSON.parse(c.sets).filter((x) => x[1]).map((x) => x[0]), ids = on.filter((x) => x.startsWith("l-")).map((x) => x.slice(2));
+    const lists = {};
+    if (ids.length) {
+      const r = await env.DB.prepare("SELECT id, title, body, grp, pic FROM lists WHERE owner = ?1 AND id IN (" + ids.map((_, i) => "?" + (i + 2)).join(",") + ")").bind(c.owner, ...ids).all();
+      for (const l of r.results) lists[l.id] = { title: l.title, text: l.body, grp: l.grp, pic: l.pic };
+    }
+    return json({ name: c.name, cls: c.cls, route: c.route, sets: on.filter((x) => !x.startsWith("l-") || lists[x.slice(2)]), lists });
+  }
+  const me = teacher(request, env);
+  if (!me) return json({ ok: false, error: "key" }, 401);
+  if (url.pathname === "/api/courses") {
+    const r = await env.DB.prepare("SELECT id, name, cls, route, sets FROM courses WHERE owner = ?1 ORDER BY name").bind(me).all();
+    return json({ ok: true, courses: r.results.map((c) => ({ ...c, sets: JSON.parse(c.sets) })) });
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM courses WHERE id = ?1 AND owner = ?2").bind(id || "", me).run();
+    return json({ ok: true });
+  }
+  if (request.method !== "POST") return json({ ok: false }, 405);
+  const b = await body(request, 8000), name = String(b.name || "").trim().slice(0, 40), cid = listId(b.id) || newId();
+  if (!name) return json({ ok: false }, 400);
+  const sets = (Array.isArray(b.sets) ? b.sets : []).filter((x) => Array.isArray(x) && ref(x[0])).slice(0, 80).map((x) => [x[0], x[1] ? 1 : 0]);
+  await env.DB.prepare("INSERT INTO courses (id, owner, name, cls, route, sets, changed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT(id) DO UPDATE SET name = ?3, cls = ?4, route = ?5, sets = ?6, changed = ?7 WHERE owner = ?2")
+    .bind(cid, me, name, classes(env).includes(b.cls) ? b.cls : "", ROUTES.has(b.route) ? b.route : "", JSON.stringify(sets), new Date().toISOString()).run();
+  return json({ ok: true, id: cid });
 }
 
 // Hand-ins: the teacher makes a task, students send words with its link. Stored: the words, the day and a short code. Nothing about the sender.
@@ -140,21 +180,22 @@ async function tasks(request, env, url) {
     return json({ ok: false }, 500);
   }
   // teacher
-  if (!keyOk(request, env)) return json({ ok: false, error: "key" }, 401);
+  const me = teacher(request, env);
+  if (!me) return json({ ok: false, error: "key" }, 401);
   if (path === "/api/tasks") {
     await tidyUp(env);
-    const [t, h] = await env.DB.batch([env.DB.prepare("SELECT id, title, note, cls, n, due FROM tasks ORDER BY created DESC"), env.DB.prepare("SELECT id, task, code, body, n, created FROM handins ORDER BY created, code")]);
+    const [t, h] = await env.DB.batch([env.DB.prepare("SELECT id, title, note, cls, n, due FROM tasks WHERE owner = ?1 ORDER BY created DESC").bind(me), env.DB.prepare("SELECT id, task, code, body, n, created FROM handins WHERE task IN (SELECT id FROM tasks WHERE owner = ?1) ORDER BY created, code").bind(me)]);
     return json({ ok: true, tasks: t.results.map((x) => ({ ...x, handins: h.results.filter((y) => y.task === x.id) })) });
   }
   if (path === "/api/task" && request.method === "DELETE") {
-    await env.DB.batch(["DELETE FROM handins WHERE task = ?1", "DELETE FROM tasks WHERE id = ?1"].map((s) => env.DB.prepare(s).bind(id || "")));
+    await env.DB.batch(["DELETE FROM handins WHERE task IN (SELECT id FROM tasks WHERE id = ?1 AND owner = ?2)", "DELETE FROM tasks WHERE id = ?1 AND owner = ?2"].map((s) => env.DB.prepare(s).bind(id || "", me)));
     return json({ ok: true });
   }
   if (path !== "/api/task" || request.method !== "POST") return json({ ok: false }, 405);
   const b = await body(request), title = String(b.title || "").trim().slice(0, 80), tid = listId(b.id) || newId(), n = Math.max(1, Math.min(40, parseInt(b.n, 10) || 10));
   if (!title) return json({ ok: false }, 400);
-  await env.DB.prepare("INSERT INTO tasks (id, title, note, cls, n, due, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT(id) DO UPDATE SET title = ?2, note = ?3, cls = ?4, n = ?5, due = ?6")
-    .bind(tid, title, String(b.note || "").trim().slice(0, 500), classes(env).includes(b.cls) ? b.cls : "", n, day(b.due), new Date().toISOString()).run();
+  await env.DB.prepare("INSERT INTO tasks (id, title, note, cls, n, due, created, owner) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(id) DO UPDATE SET title = ?2, note = ?3, cls = ?4, n = ?5, due = ?6 WHERE owner = ?8")
+    .bind(tid, title, String(b.note || "").trim().slice(0, 500), classes(env).includes(b.cls) ? b.cls : "", n, day(b.due), new Date().toISOString(), me).run();
   return json({ ok: true, id: tid });
 }
 
@@ -203,6 +244,7 @@ export default {
         if (url.pathname === "/api/classes" && request.method === "GET") return json({ classes: classes(env), grammarGym: env.GRAMMAR_GYM || "" });
         if (url.pathname === "/api/step" && request.method === "POST") return await postStep(request, env);
         if (url.pathname === "/api/list" || url.pathname === "/api/lists") return await lists(request, env, url);
+        if (url.pathname === "/api/course" || url.pathname === "/api/courses") return await courses(request, env, url);
         if (["/api/task", "/api/tasks", "/api/handin"].includes(url.pathname)) return await tasks(request, env, url);
         if (url.pathname === "/api/visit" && request.method === "POST") return await postVisit(request, env);
         if (url.pathname === "/api/feedback" && request.method === "POST") return await postFeedback(request, env);

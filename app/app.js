@@ -13,10 +13,11 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},back:'',auto:true,snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 for(const i in S.own)try{addOwn(i)}catch(e){}
+for(const i in S.courses)try{regCourse(i)}catch(e){}
 if(S.yr===12)S.yr=11; // years 11 and 12 share one map
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}};
 const rec=id=>S.c[id]||(S.c[id]={r:0,w:0,t:[],d:''});
@@ -52,7 +53,7 @@ const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',pi
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','auland','aulife','media','explain','help','school','friends','together','family'],
   8:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester','story','polite','nature'],
   10:['discuss','chart','novel','englishes','work','explain','tasks','media','help','auland','aulife'],
-  11:['discuss','chart','novel','englishes','work','explain','tasks','media']};
+  11:['societyone','societytwo','aims','identity','dream','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
 const YRS={7:['Year 7','British Isles'],8:['Year 8','USA road trip'],9:['Year 9','Australia and the world'],10:['Year 10','Topic islands'],11:['Years 11/12','Four semester topics']};
 const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
@@ -81,7 +82,7 @@ function nextStep(){
   for(const id of plan()){const n=nextIn(setOf(id));if(n)return n}
   return{k:'round'};
 }
-const SOON={8:'The USA stations are coming soon. Until then, get ready in Berlin.',11:'The semester topics are coming soon.'};
+const SOON={8:'The USA stations are coming soon. Until then, get ready in Berlin.',11:''};
 function says(n){
   if(n.k==='round')return['All stations visited','Keep your words fresh with a five-minute round.','Start'];
   if(n.k==='plan')return['Test '+inDays(n.p.left),`${nameOf(n.key)}: ${stat(idsOf(n.key)).y} of ${idsOf(n.key).length} ${readyW(n.p.left)}, ${pl(n.p.todo.length,'word')} left for today.`,'Practise '+pl(n.p.todo.length,'word')];
@@ -99,12 +100,12 @@ const badgeG=(b,x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/9.5})"><ci
 const badge=(b,c='')=>`<svg class="${c}" viewBox="-11 -11 22 22" aria-hidden="true">${badgeG(b,0,0,9.5)}</svg>`;
 function ring(s,onPlum){ // picture of a set in its ring: ring = practised, yellow with a tick = 70 % known
   const x=stat(s.ids),l=lit(s.ids),b=ss(s).b,c=2*Math.PI*22;
-  return `<svg class="r" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="var(${onPlum?'--plum2':'--plum'})"/><g transform="translate(27 27) scale(1.12)">${PIC[SETPIC[s.id]||'list']}</g><circle cx="27" cy="27" r="22" fill="none" stroke="${l?'#ffc933':onPlum?'var(--dim)':'var(--line)'}" stroke-width="4"/>${x.p&&!l?`<circle cx="27" cy="27" r="22" fill="none" stroke="${onPlum?'#fff':'var(--edge)'}" stroke-width="4" stroke-dasharray="${x.p/x.n*c} ${c}" transform="rotate(-90 27 27)"/>`:''}${l?`<circle cx="44" cy="44" r="8.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M40.200 44l2.800 2.800 5-5.400" fill="none" stroke="#2b1033" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`:''}${b?badgeG(b,44,10,8.5):''}</svg>`}
+  return `<svg class="r" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="var(${onPlum?'--plum2':'--plum'})"/><g transform="translate(27 27) scale(1.12)">${PIC[SETPIC[s.id]||s.pic||'list']}</g><circle cx="27" cy="27" r="22" fill="none" stroke="${l?'#ffc933':onPlum?'var(--dim)':'var(--line)'}" stroke-width="4"/>${x.p&&!l?`<circle cx="27" cy="27" r="22" fill="none" stroke="${onPlum?'#fff':'var(--edge)'}" stroke-width="4" stroke-dasharray="${x.p/x.n*c} ${c}" transform="rotate(-90 27 27)"/>`:''}${l?`<circle cx="44" cy="44" r="8.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M40.200 44l2.800 2.800 5-5.400" fill="none" stroke="#2b1033" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`:''}${b?badgeG(b,44,10,8.5):''}</svg>`}
 const hearI='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 2 1.5 4 0 6"/></svg>';
 const backI='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 /* the line on the start screen. old = numbers before the last round, so that the ring moves */
 let old={},oldL={};
-function map(){
+function map0(){
   const ln=(d,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" ${c==='#ffc933'?'pathLength="1" class="dr"':''} ${x}/>`;
   const tx=(x,y,t,s,a='middle',c='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" class="${c}">${t}</text>`;
   const cur=setOf(nextStep().set||S.cur)||{},bIds=SETS.filter(s=>s.line==='berlin').flatMap(s=>s.ids);
@@ -141,10 +142,10 @@ function map(){
   }
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
-    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r)=>['discuss','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discussion','Charts','Novels'][j],z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(70,205,15,110,15)}</svg>
- <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(286,152,17,104,19)}</svg>`;
+    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(q==='Q1'){const ids=placeIds('q1');return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-q1','Q1 Aims and Ambitions',`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
+    const mid=(x,y,z,s,r)=>['discuss','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Analyse','Charts','Novels'][j],z)).join('');
+    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15)}</svg>
+ <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(264,152,15,84,19)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -190,6 +191,9 @@ function map(){
  </svg>`;
 }
 
+/* a station for every class or course the student has opened */
+const map=()=>map0().split('</svg>').map((p,i,a)=>i<a.length-1?p+courseStations(p.includes('class="map w'))+'</svg>':p).join('');
+
 /* ---------- reading aloud: only voices that work on the device itself ---------- */
 const voice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));return v.find(v=>/GB/i.test(v.lang))||v[0]}catch(e){}};
 try{speechSynthesis.getVoices()}catch(e){}
@@ -208,17 +212,19 @@ function render(){
   if(h==='go'&&!R)return go('today');
   if(h==='go')return;
   if(h.startsWith('list-'))return getList(h.slice(5));
+  if(h.startsWith('course-'))return getCourse(h.slice(7));
+  if(h.startsWith('my-')&&!S.courses[h.slice(3)])return go('today');
   if(h.startsWith('at-')&&!PLACE[h.slice(3)])return go('today');
-  const pv=document.body.dataset.v,py=scrollY,v=!S.yr&&h!=='teacher'&&!/^(\w+-[lm]-|own-|task-)/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':h==='words'?'print':h.startsWith('at-')?'at':h.startsWith('own-')?'own':h.startsWith('task-')?'task':['today','explore','lists','me','teacher'].includes(h)?h:'today';
-  if(v==='set'&&!['set','test','print','round'].includes(pv))UP=['explore','lists'].includes(pv)?pv:pv==='at'&&AT?AT:'today';if(v==='at')AT=h;if($('#toast'))$('#toast').hidden=true;
+  const pv=document.body.dataset.v,py=scrollY,v=!S.yr&&h!=='teacher'&&!/^(\w+-[lm]-|own-|task-)/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':h==='words'?'print':h.startsWith('at-')?'at':h.startsWith('my-')?'course':h.startsWith('own-')?'own':h.startsWith('task-')?'task':['today','explore','lists','me','teacher'].includes(h)?h:'today';
+  if(v==='set'&&!['set','test','print','round'].includes(pv))UP=['explore','lists'].includes(pv)?pv:(pv==='at'||pv==='course')&&AT?AT:'today';if(v==='at'||v==='course')AT=h;if($('#toast'))$('#toast').hidden=true;
   document.body.dataset.v=v;
-  $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-[lm]-/.test(h)?'lists':UP.startsWith('at-')?'today':UP):v==='at'?'today':['own','task'].includes(v)?'lists':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-m-/.test(h)?'lists':/^(at|my)-/.test(UP)?'today':UP):v==='at'||v==='course'?'today':['own','task'].includes(v)?'lists':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(pv==='explore'&&v!=='explore')exY=py;look();
-  ({at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher,own:()=>vOwn(h.slice(4)),task:()=>vTask(h.slice(5))})[v]();
+  ({course:()=>vCourse(h.slice(3)),at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher,own:()=>vOwn(h.slice(4)),task:()=>vTask(h.slice(5))})[v]();
   scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
-const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:'Map';
+const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:UP.startsWith('my-')&&S.courses[UP.slice(3)]?esc(S.courses[UP.slice(3)].name):'Map';
 /* colours of the year and the year menu at the top right */
 function look(){
   const b=$('#yr'),m=$('#ym');document.body.dataset.y=S.yr||7;m.hidden=true;b.setAttribute('aria-expanded',false);b.hidden=!S.yr;if(!S.yr)return;
@@ -288,12 +294,12 @@ function vAt(k){
 }
 function vExplore(){
   const grp=(t,p,l)=>`<section class="grp"><h2>${t}</h2><p>${p}</p><div class="rows">${l.map(rowH).join('')}</div></section>`,z=n=>SETS.filter(s=>s.zone===n);
-  const G={be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
+  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
     uk:()=>grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))+grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))+grp('British Isles: Scotland','Stories, manners and nature',z('Scotland')),
     au:()=>grp('Australia','Animals, landscapes and people. The first stop in year 9',SETS.filter(s=>s.line==='aus')),wo:()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'))};
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><p class="mute" style="margin-top:4px">Open a set, or tap + to put several sets on your practice list.</p><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
-  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
-  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the semester topics for years 11 and 12.</p></section></div></div>`;
+  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
+  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topics Q2 to Q4 for years 11 and 12.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -320,7 +326,7 @@ function vLists(){
   const w=mine(),kn=w.filter(known);
   app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}. Add more from any set with +.</p><p class="rd">${readyT(w)}</p>${readyH(w)?`<p class="mute">${readyH(w)}</p>`:''}<div class="two eq rg" style="margin:12px 0 10px"><button class="go" data-run="free">${practT(w)}</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
   <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the gold word':'the '+kn.length+' gold words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
-  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${LISTS().length||handH()?`<div class="rows">${LISTS().map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${courseRows()||LISTS().filter(s=>S.lists[s.id.slice(2)]).length||handH()?`<div class="rows">${courseRows()}${LISTS().filter(s=>S.lists[s.id.slice(2)]).map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
   $('#ow').onclick=()=>go('own-'+newOwn(''));
   const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
   if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Gold words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
@@ -609,7 +615,7 @@ function visit(){ // each sign is sent once per week and device; the device itse
   if(any&&D.api)send('visit',d);
 }
 if(/^http/.test(location.protocol)&&!framed){
-  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists()}).catch(()=>{});
+  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists();freshCourses()}).catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 addEventListener('hashchange',render);

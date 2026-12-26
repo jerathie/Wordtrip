@@ -64,6 +64,14 @@ India {is in second place}. | Indien liegt an zweiter Stelle. | You talk about a
 {What surprises me is} the low number for Japan. | Was mich überrascht, ist die niedrige Zahl für Japan. | You did not expect one of the results. | react
 {One reason could be} that films are translated. | Ein Grund könnte sein, dass Filme übersetzt werden. | You try to explain a result, but you can't be certain. | explain
 {The chart doesn't tell us} how well they speak it. | Das Diagramm sagt uns nicht, wie gut sie es sprechen. | You point out what information is missing. | limits
+Since 1980, {the gap has widened}. | Seitdem ist die Kluft größer geworden. | The difference between two groups becomes bigger. | gap
+Wages {have stagnated} for years. | Die Löhne stagnieren seit Jahren. | A line shows no growth and no improvement. | flat
+Remote work {is on the rise}. | Remote-Arbeit nimmt zu. | Something is becoming more and more common. | up
+Home ownership {is in decline}. | Wohneigentum geht zurück. | Something is getting smaller or weaker. | down
+There was {a sharp increase} in rents. | Es gab einen starken Anstieg der Mieten. | A number rose very quickly and a lot. | up
+Women {make up} 40% of the staff. | Frauen machen 40 % der Belegschaft aus. | You give the share of one group in the whole. | share
+{A majority of} graduates find a job. | Eine Mehrheit der Absolventen findet eine Stelle. | You mean more than half, without an exact number. | most
+Women {outnumber} men at university. | An der Universität gibt es mehr Frauen als Männer. | One group is larger than the other. | compare
 `);
 SET({id:'novel',name:'Talking about a novel',line:'world',place:'Book club',level:'Plus',about:'Words for your reading diary and book talk'},`
 main character | Hauptfigur | the person that the story is mostly about | The {main character} lives alone with her grandfather. | protagonist

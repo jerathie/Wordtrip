@@ -1,5 +1,5 @@
 // Wordtrip service worker: works offline, never touches the statistics API.
-const CACHE = "wordtrip-v4";
+const CACHE = "wordtrip-v5";
 const SHELL = ["/", "/manifest.webmanifest", "/fonts/cabin.woff2", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
