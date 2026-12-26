@@ -28,6 +28,8 @@ function drive(){
     m.insertAdjacentHTML('beforeend',`<g class="car" pointer-events="none"><g transform="translate(${x} ${y}) scale(.95)" stroke="none"><circle r="12.500" fill="var(--plum)" stroke="#ffc933" stroke-width="1.600"/><g transform="scale(.78)">${CAR[S.yr]}</g></g></g>`);
     const o=stop0&&stop0.yr===S.yr&&stop0.at[i];if(!o||o[0]===h[0]&&o[1]===h[1])return;const dx=o[0]-h[0],dy=o[1]-h[1];
     move(m.lastElementChild,[{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx/2}px,${dy/2-14}px)`},{transform:'translate(0,0)'}],1000,{delay:250,fill:'backwards',easing:'ease-in-out'})});
+  /* the whole area of a station can be tapped, also the gap between picture and name */
+  $$('.map g[data-to],.map g[data-soon]').forEach(g=>{try{const b=g.getBBox();if(b.width)g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-4}" y="${b.y-3}" width="${b.width+8}" height="${b.height+6}" fill="transparent" stroke="none"/>`)}catch(e){}});
   stop0=now;
   if(shown!==S.yr){shown=S.yr;svgs.forEach(m=>{m.classList.add('intro');[...m.querySelectorAll('g[data-to],g[data-soon]')].forEach((g,i)=>g.style.setProperty('--i',i));setTimeout(()=>m.classList.remove('intro'),1300)})}
 }
