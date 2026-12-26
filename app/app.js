@@ -13,9 +13,10 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},back:'',auto:true,snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
+for(const i in S.own)try{addOwn(i)}catch(e){}
 if(S.yr===12)S.yr=11; // years 11 and 12 share one map
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}};
 const rec=id=>S.c[id]||(S.c[id]={r:0,w:0,t:[],d:''});
@@ -203,16 +204,17 @@ const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
 function render(){
   const h=location.hash.slice(1)||'today';
   if(h!=='go'&&R){leave();R=null}
+  if(leaveEd){const f=leaveEd;leaveEd=null;try{f()}catch(e){}}
   if(h==='go'&&!R)return go('today');
   if(h==='go')return;
   if(h.startsWith('list-'))return getList(h.slice(5));
   if(h.startsWith('at-')&&!PLACE[h.slice(3)])return go('today');
-  const pv=document.body.dataset.v,py=scrollY,v=!S.yr&&h!=='teacher'&&!/^\w+-l-/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':h==='words'?'print':h.startsWith('at-')?'at':['today','explore','lists','me','teacher'].includes(h)?h:'today';
+  const pv=document.body.dataset.v,py=scrollY,v=!S.yr&&h!=='teacher'&&!/^(\w+-[lm]-|own-|task-)/.test(h)?'start':h.startsWith('set-')&&setOf(h.slice(4))?'set':h.startsWith('test-')&&setOf(h.slice(5))?'test':h.startsWith('print-')&&setOf(h.slice(6))?'print':h==='words'?'print':h.startsWith('at-')?'at':h.startsWith('own-')?'own':h.startsWith('task-')?'task':['today','explore','lists','me','teacher'].includes(h)?h:'today';
   if(v==='set'&&!['set','test','print','round'].includes(pv))UP=['explore','lists'].includes(pv)?pv:pv==='at'&&AT?AT:'today';if(v==='at')AT=h;if($('#toast'))$('#toast').hidden=true;
   document.body.dataset.v=v;
-  $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-l-/.test(h)?'lists':UP.startsWith('at-')?'today':UP):v==='at'?'today':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-[lm]-/.test(h)?'lists':UP.startsWith('at-')?'today':UP):v==='at'?'today':['own','task'].includes(v)?'lists':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(pv==='explore'&&v!=='explore')exY=py;look();
-  ({at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher})[v]();
+  ({at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher,own:()=>vOwn(h.slice(4)),task:()=>vTask(h.slice(5))})[v]();
   scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
@@ -241,7 +243,7 @@ function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pi
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
   app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
-  const done=()=>{S.cur=S.cur||plan()[0];save();go('today');render()};
+  const done=()=>{S.cur=S.cur||plan()[0];save();if(/^#(set|at)-/.test(location.hash)){const c=location.hash.slice(5);if(setOf(c))S.cur=c;return render()}go('today');render()};
   $$('[data-sy]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.sy;const cs=D.classes.filter(c=>yrOf(c)===S.yr);if(S.cls||!cs.length)return done();
     app.innerHTML=`<div class="start"><h1 tabindex="-1">Which class are you in?</h1><p>Wordtrip counts exercises for the whole class. It never saves who you are.</p><ul class="ys">${[...cs,'Other'].map(c=>`<li><button data-cl="${esc(c)}"><i></i>${c==='Other'?'Another class':esc(c)}</button></li>`).join('')}</ul></div>`;$('h1').focus();
     $$('[data-cl]').forEach(z=>z.onclick=()=>{S.cls=z.dataset.cl;done()})});
@@ -303,7 +305,7 @@ function vSet(s){
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
   <div><section data-p="ex"><h2>Exercises</h2><div class="chips">${notReady(s.ids).length<x.n?`<button data-k="mix" data-all>Practise all ${x.n}</button>`:''}<button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises. New ${N}s come first, then the ones that still cause problems.</p></section>
   <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
-  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2><button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
+  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2>${s.line==='own'?`<a class="lk" href="#own-${s.id.slice(2)}">Change the words</a>`:''}<button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
   const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
   $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});if($('#sd'))$('#sd').onclick=()=>st({k:'cards',pick:true});
   $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
@@ -316,7 +318,8 @@ function vLists(){
   const w=mine(),kn=w.filter(known);
   app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}. Add more from any set with +.</p><p class="rd">${readyT(w)}</p>${readyH(w)?`<p class="mute">${readyH(w)}</p>`:''}<div class="two eq rg" style="margin:12px 0 10px"><button class="go" data-run="free">${practT(w)}</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
   <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the gold word':'the '+kn.length+' gold words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
-  <section class="grp"><h2>Lists from your teacher</h2>${LISTS().length?`<div class="rows">${LISTS().map(rowH).join('')}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${LISTS().length||handH()?`<div class="rows">${LISTS().map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  $('#ow').onclick=()=>go('own-'+newOwn(''));
   const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
   if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Gold words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
 }
@@ -326,61 +329,41 @@ function vMe(){
   ${bs.length?`<section class="grp"><h2>My badges</h2>${SETS.filter(s=>ss(s).b).map(s=>`<div class="bd">${badge(ss(s).b)}<span><b>${s.name}</b><small>${BN[ss(s).b]}</small></span></div>`).join('')}</section>`:''}
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
-  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section></div>
+  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
   <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
-  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
-  <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">For teachers</a></p>':''}</div></div>`;
+  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
+  <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
   $('#sy').onchange=e=>setYr(+e.target.value);
   if($('#sc'))$('#sc').onchange=e=>{S.cls=e.target.value;save()};
   $('#au').onchange=e=>{S.auto=e.target.checked;save()};
   if($('#sn'))$('#sn').onchange=e=>{S.snd=e.target.checked;save()};
-  let sure;$('#rs').onclick=e=>{if(!sure){sure=1;e.target.textContent='Really delete everything? Tap again.';return}S=fresh();save();go('today');render()};
+  $('#sv').onclick=()=>framed?toast('Saving works on the real website, not in this preview.'):saveCopy();let ow;$('#lc').onclick=e=>{if(Object.keys(S.c).length&&!ow){ow=1;e.target.textContent='Replaces everything here. Tap again.';return}$('#lf').click()};$('#lf').onchange=e=>e.target.files[0]&&loadCopy(e.target.files[0]);
+  let sure;$('#rs').onclick=e=>{if(!sure){sure=1;e.target.textContent='Really delete everything? Tap again.';return}S=fresh();SETS.filter(s=>['list','own'].includes(s.line)).forEach(s=>dropSet(s.id));save();go('today');render()};
 }
-function vTeacher(){
-  app.innerHTML=`<div class="wrap"><h1>For teachers</h1><p class="mute" style="margin-top:6px">Anonymous totals. Classes with fewer than five exercises are not shown separately.</p><form id="tf" class="two" style="max-width:460px;margin:16px 0;grid-template-columns:1fr auto"><input class="ty" type="password" id="tk" placeholder="Statistics password" aria-label="Statistics password"><button class="go" style="width:auto">Show</button></form><div id="tl"></div><div id="to" aria-live="polite"></div></div>`;
-  $('#tf').onsubmit=async e=>{e.preventDefault();const o=$('#to');o.textContent='Loading …';
-    try{const r=await fetch('/api/stats?days=60',{headers:{'x-stats-key':$('#tk').value}});if(r.status===401)return o.textContent='Wrong password.';const d=await r.json(),pc=(a,b)=>b?Math.round(a/b*100)+' %':'–';
-    const T=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')||`<tr><td>No data yet</td></tr>`}</tbody></table></div>`;
-    tLists($('#tk').value);o.innerHTML=`<h2 style="margin-top:34px">Devices per week</h2><p class="mute">Every device counts once per week. “Came back” = it had been used on an earlier day. “Outside lessons” = before 8:00, after 16:00 or at the weekend.</p>${T(['Week from','Class','Devices','Came back','Outside lessons'],d.weeks.map(w=>[w.week,w.cls,w.devices,w.back,w.outside]))}<h2>Exercises by class, last 60 days</h2>${T(['Class','Exercises','Answers','Right'],d.byClass.map(c=>[c.cls,c.steps,c.answers,pc(c.ok,c.answers)]))}<h2>By station</h2>${T(['Station','Class','Exercises','Right'],d.byStop.map(c=>[(setOf(c.stop)||{name:c.stop}).name,c.cls,c.steps,pc(c.ok,c.answers)]))}<h2>Does Wordtrip help you?</h2>${T(['Class','Yes','A bit','No'],d.feedback.map(f=>[f.cls,f.yes,f.abit,f.no]))}`}catch(x){o.textContent='The statistics could not be loaded. Check your connection.'}};
-}
-
-/* teacher: make, change and delete class lists */
-async function tLists(key){
-  const H={'x-stats-key':key,'content-type':'application/json'},box=$('#tl'),ls=(await (await fetch('/api/lists',{headers:H})).json()).lists||[],url=(id,c)=>location.origin+'/'+(c?'?cls='+encodeURIComponent(c):'')+'#list-'+id;
-  const FMT='word | German | meaning in English | example with the {word} | synonym | note';
-  box.innerHTML=`<h2>Class lists</h2><p class="mute">Anyone with the link can open a list. Lists contain words only, never names.</p>${ls.map(l=>`<div class="fld"><span><b>${esc(l.title)}</b><br><small class="mute">${l.n} words</small></span><span><button class="lk" data-sh="${l.id}">Link and QR code</button> <button class="lk" data-ed="${l.id}">Change</button> <button class="lk" data-dl="${l.id}">Delete</button></span></div>`).join('')}<div id="sh"></div>
-  <form id="lf" style="margin-top:18px"><h3 id="lh">New list</h3><input class="ty" id="lt" placeholder="Title, e.g. 7e Unit 3" aria-label="Title" maxlength="80" style="margin:10px 0"><label class="fld" style="margin-bottom:12px">Test on (optional: students get a number of words for each day)<input type="date" id="ld" min="${iso(1)}" class="dt"></label><textarea class="ty" id="lx" rows="8" style="font-size:16px;padding:12px" aria-label="Words" placeholder="shelter | Unterkunft&#10;shelter | Unterkunft | a safe place to stay | They found {shelter} in a church."></textarea><p class="mute" style="margin-top:8px"><b>Short:</b> word and German, or word and meaning. You can paste a list exported from Quizlet.<br><b>Full (best, adds gap sentences):</b> ${FMT}. Synonym and note can be left out.<br>You can mix both in one list.</p><p class="msg" id="lm" role="status"></p><button class="go" style="max-width:260px">Save list</button></form>`;
-  let edit='';const m=t=>$('#lm').textContent=t;
-  $('#lx').oninput=()=>{const xs=$('#lx').value.split('\n').filter(x=>x.trim()).map(readLine),f=t=>xs.filter(x=>!x.err&&t(x.p)).length,full=f(p=>p[1]&&p[2]&&p[3]),de=f(p=>p[1]&&!p[2]),en=f(p=>!p[1]&&p[2]),bad=xs.filter(x=>x.err).length;
-    m(xs.length?[pl(xs.length,'word')+':',[full&&full+' full',de&&de+' with German',en&&en+' with an English meaning',xs.length-full-de-en-bad>0&&xs.length-full-de-en-bad+' partly filled in',bad&&bad+' to check'].filter(Boolean).join(', ')].join(' '):'')};
-  $('#lf').onsubmit=async e=>{e.preventDefault();const title=$('#lt').value.trim(),lines=$('#lx').value.split('\n').map(x=>x.trim()).filter(Boolean),u=new Set;
-    if(!title)return m('The list needs a title.');if(lines.length<4)return m('The list needs at least four words.');
-    for(const [i,l] of lines.entries()){const x=readLine(l),n=`Line ${i+1} (“${x.p[0]}”)`;if(x.err)return m(n+x.err);const k=slug(x.p[0]);if(!k)return m(n+' has no English word.');if(u.has(k))return m(`“${x.p[0]}” is in the list twice.`);u.add(k);lines[i]=x.p.join(' | ').replace(/( \|\s*)+$/,'')}
-    const r=await fetch('/api/list',{method:'POST',headers:H,body:JSON.stringify({id:edit,title,text:($('#ld').value?'@test '+$('#ld').value+'\n':'')+lines.join('\n')})});if(!r.ok)return m('The list could not be saved. Try again.');const d=await r.json();await tLists(key);share(d.id)};
-  const share=async(id,fc='')=>{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/qr.js';s.onload=ok;s.onerror=no;document.head.append(s)});const q=qrcode(0,'M');q.addData(url(id,fc));q.make();
-    $('#sh').innerHTML=`<div class="empty qr"><h3>${esc(ls.find(l=>l.id===id)?.title||$('[data-sh="'+id+'"]').closest('.fld').querySelector('b').textContent)}</h3>${q.createSvgTag({cellSize:6,margin:12,scalable:true})}<label class="fld">For class<select id="fc"><option value="">Any class</option>${D.classes.map(c=>`<option ${c===fc?'selected':''}>${esc(c)}</option>`).join('')}</select></label><p style="overflow-wrap:anywhere">${url(id,fc)}</p><button class="sec" id="cp">Copy link</button></div>`;$('#fc').onchange=e=>share(id,e.target.value);$('#cp').onclick=()=>navigator.clipboard.writeText(url(id,fc)).then(()=>$('#cp').textContent='Copied',()=>{});$('#sh').scrollIntoView({block:'nearest'})};
-  $$('[data-sh]').forEach(b=>b.onclick=()=>share(b.dataset.sh));
-  $$('[data-ed]').forEach(b=>b.onclick=async()=>{const d=await (await fetch('/api/list?id='+b.dataset.ed)).json();edit=b.dataset.ed;$('#lh').textContent='Change list';$('#lt').value=d.title;const tm=d.text.match(/^@test (\S+)\n/);$('#ld').value=tm?tm[1]:'';$('#lx').value=tm?d.text.slice(tm[0].length):d.text;$('#lx').oninput();$('#lt').focus()});
-  $$('[data-dl]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Really delete?';return}await fetch('/api/list?id='+b.dataset.dl,{method:'DELETE',headers:H});tLists(key)});
-}
+/*STUDIO*/
 /* One line of a class list → [word, German, meaning, example, synonym, note]. With two parts, the second one may be German or English. */
 const looksEn=t=>!/[äöüß]/i.test(t)&&!/\b(der|die|das|ein|eine|einen|sich|und|oder|jdn|jdm|jemand\w*|etw|etwas|von|mit|für|nicht|sein|werden)\b/i.test(t)&&/^to \w|\b(a|an [aeiou]\w*|the|of|or|and|that|which|who|someone|somebody|something|when|you|your|with|very|without|between|from|for|like|people|person|place|used|opposite)\b/i.test(t);
 function readLine(l){
-  const tab=l.includes('\t')&&!l.includes('|'),p=l.split(tab?'\t':'|').map(x=>x.trim().replace(/\|/g,'/'));let err='';
+  const tab=l.includes('\t')&&!l.includes('|'),p=l.split(tab?'\t':'|').map(x=>x.trim().replace(/\|/g,'/'));
   while(p.length>1&&!p[p.length-1])p.pop();
   if(p.length===2&&looksEn(p[1]))p.splice(1,0,'');
+  return tidy(p);
+}
+/* checks one word [word, German, meaning, example, …] and puts the { } into the example */
+function tidy(p){
+  let err='';while(p.length>1&&!p[p.length-1])p.pop();
   if(!p[0]||!p[1]&&!p[2])err=' needs a German word or a meaning: word | German';
   if(p[3]&&!/\{[^{}]+\}/.test(p[3])){const w=p[0].replace(/\(.*?\)/g,'').replace(/^\s*to /,'').trim(),f=w&&p[3].match(new RegExp('(^|[^a-z])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:s|es|d|ed|ing)?)(?![a-z])','i'));if(f){const i=f.index+f[1].length;p[3]=p[3].slice(0,i)+'{'+f[2]+'}'+p[3].slice(i+f[2].length)}}
   if(!err&&p[3]&&(p[3].match(/\{[^{}]+\}/g)||[]).length!==1)err=': put { } around the word in the example, once.';
   return{p,err};
 }
 /* ---------- class lists: opened by link (#list-…), kept on the device ---------- */
-function addList(id,l){
+function addList(id,l,look){ // look = only shown to the teacher, nothing is kept
   const sid='l-'+id,i=SETS.findIndex(s=>s.id===sid);
   if(i>=0){SETS[i].ids.forEach(c=>delete CARD[c]);SETS.splice(i,1)}
   const m=l.text.match(/^@test (\d{4}-\d\d-\d\d)\n/),d=m?m[1]:'';
   SET({id:sid,name:esc(l.title),line:'list',about:'List from your teacher'},m?l.text.slice(m[0].length):l.text);
-  if(d!==(S.given[sid]||'')){S.given[sid]=d;if(d>iso())S.tests[sid]={d}} // the student may change or remove it
+  if(!look&&d!==(S.given[sid]||'')){S.given[sid]=d;if(d>iso())S.tests[sid]={d}} // the student may change or remove it
 }
 async function getList(id){
   document.body.dataset.v='lists';app.innerHTML='<div class="wrap"><h1>Opening your list …</h1></div>';
@@ -408,15 +391,15 @@ function vTest(s){
       if(q.t!=='ex')el.classList.add(ok?'r':'w');
       o.innerHTML=ok?'Right':q.t==='ex'?`For example: ${sol}<label><select data-pt="${i}"><option value="0">0 points</option><option value="1">1 point: partly</option><option value="2">2 points: clear and correct</option></select></label>`:`Answer: <b>${sol}</b>${v?`<label><input type="checkbox" data-pt="${i}"> My answer means the same</label>`:''}`;q.p=ok?1:0});
     /* The answers count for the signs. Points can still be changed, so start again from the state before the test each time.
-       Explanations only count once the student has rated them; "partly" changes nothing. */
+       A missing synonym does not count against a word. Explanations only count once the student has rated them; "partly" changes nothing. */
     const was={};Q.forEach(q=>was[q.c.id]=JSON.stringify(S.c[q.c.id]||null));const wasK=Q.filter(q=>known(q.c.id)).map(q=>q.c.id);
-    const count=()=>{for(const i in was){const c=JSON.parse(was[i]);if(c)S.c[i]=c;else delete S.c[i]}if($$('[data-q]').some(e=>e.value.trim()))Q.forEach(q=>{if(q.t!=='ex')mark(q.c.id,q.t==='en'?'type':q.t,!!q.p);else if(q.rated&&q.p!==1)mark(q.c.id,'ex',q.p===2)});save()};
+    const count=()=>{for(const i in was){const c=JSON.parse(was[i]);if(c)S.c[i]=c;else delete S.c[i]}if($$('[data-q]').some(e=>e.value.trim()))Q.forEach(q=>{if(q.t==='syn'&&!q.p)return;if(q.t!=='ex')mark(q.c.id,q.t==='en'?'type':q.t,!!q.p);else if(q.rated&&q.p!==1)mark(q.c.id,'ex',q.p===2)});save()};
     const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
-    $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{stop:s.line==='list'?'lists':s.id,k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
+    $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{w:Q.filter(q=>['en','de'].includes(q.t)).map(q=>[q.c.id,+!!q.p]),stop:stopOf(s),k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
 const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
-  const all=!s,ss_=all?SETS.filter(x=>x.line!=='list'):[s];
+  const all=!s,ss_=all?SETS.filter(x=>!['list','own'].includes(x.line)):[s];
   app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
   if($('#pp'))$('#pp').onclick=()=>print();
 }
@@ -448,7 +431,10 @@ let begin=function(n){
 };
 /* also counts a round that is stopped early: five answers are a day of practice */
 const five=()=>{const n=R.k==='cards'?R.i:Object.keys(R.first).length;if(n>=5&&!R.day){R.day=true;day();save()}};
-const leave=()=>{if(!R||R.k==='cards'||R.sent)return;const v=Object.values(R.first);if(v.length<5)return;R.sent=true;S.rounds++;save();send('step',{stop:R.s?(R.s.line==='list'?'lists':R.s.id):'mix',k:R.k,n:v.length,ok:v.filter(Boolean).length})};
+/* own lists count as mixed rounds, and their words are never sent */
+const stopOf=s=>!s||s.line==='own'?'mix':s.line==='list'?'lists':s.id;
+const firsts=()=>R.k==='express'?[]:Object.entries(R.first).map(([k,ok])=>[R.k==='match'?k:R.items[k].id,+ok]);
+const leave=()=>{if(!R||R.k==='cards'||R.sent)return;const v=Object.values(R.first);if(v.length<5)return;R.sent=true;S.rounds++;save();send('step',{w:firsts(),stop:stopOf(R.s),k:R.k,n:v.length,ok:v.filter(Boolean).length})};
 addEventListener('pagehide',leave);
 const quit=()=>{leave();const s=R&&R.s,f=R&&R.from;R=null;go(s?'set-'+s.id:f||'today')};
 const top_=p=>`<div class="rt"><button class="x" id="cl" aria-label="Stop and go back"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pr" id="pr" aria-hidden="true">${p}</div></div>`;
@@ -598,7 +584,7 @@ function finish(){
   let h=ok===n?'All right first time':ok>=n*.6?'Well done':'Good that you kept going',p=R.name||NAME[R.k],b='';if(R.plan&&!planOf(R.plan).todo.length){const l=planOf(R.plan).left;h='Done for today';p=nameOf(R.plan)+(l>0?', test '+inDays(l):'')}
   day();S.rounds++;if(!S.fb)S.fb=8;
   if(R.k==='silver'||R.k==='gold'){const got=R.k==='silver'?(ok>=n*.8?'s':''):ok===n?'d':ok>=n*.8?'g':'',rank=x=>' sgd'.indexOf(x||' ');if(got){b=got;if(rank(got)>rank(ss(s).b))ss(s).b=got;h=BN[got]+' badge!';p=s.name}else{h='Not this time';p=`You need ${Math.ceil(n*.8)} right. Practise a bit and try again.`}}
-  if(!R.sent)send('step',{stop:s?(s.line==='list'?'lists':s.id):'mix',k:R.k,n:vals.length,ok});R.sent=true;save();
+  if(!R.sent)send('step',{w:firsts(),stop:stopOf(s),k:R.k,n:vals.length,ok});R.sent=true;save();
   const nr=s&&!R.exam&&!R.plan?notReady(s.ids):[],go2=s&&nextIn(s),alt=nr.length&&go2&&go2.k==='silver'?go2:null;
   const nx=R.pool?{k:'free',ids:pickIds(placeIds(R.pool),false),pool:R.pool,name:R.name,from:R.from}:R.k!=='round'&&R.k!=='plan'&&!s?{k:'free',ids:pickIds(todo(mine().length?mine():R.items.map(i=>i.id))),from:R.from}:R.plan&&planOf(R.plan).todo.length?{k:'plan',key:R.plan}:nr.length?{k:'mix',set:s.id}:s&&R.k!=='plan'&&go2||nextStep(),own=R.plan?idsOf(R.plan):s?s.ids:[...new Set(R.items.map(i=>i.id))],x=stat(own),dl=R.plan&&S.tests[R.plan]?dayN(S.tests[R.plan].d):s&&S.tests[s.id]?dayN(S.tests[s.id].d):9,miss=[...new Set(R.items.filter((it,i)=>R.first[R.k==='match'?it.id:i]===false).map(it=>it.id))];
   const more=nx.set&&s&&nx.set===s.id,to=nx.k==='silver'&&more?NAME.silver:more?s.name:nx.k==='plan'?NAME.plan:nx.set?setOf(nx.set).name:nx.name||NAME[nx.k];
@@ -613,7 +599,7 @@ function finish(){
 const begin0=begin;begin=n=>{zoom();const f=location.hash.slice(1);n={...n,from:n.from||(f==='go'?R&&R.from:f)||'today'};SETS.forEach(s=>{if(!(s.id in old)){old[s.id]=stat(s.ids).p;oldL[s.id]=lit(s.ids)}});begin0(n)};
 
 /* ---------- anonymous totals: no names, no device IDs, no typed answers ---------- */
-function send(what,d){if(D.api)fetch('/api/'+what,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cls:S.cls||'Other',...d}),keepalive:true}).catch(()=>{})}
+function send(what,d){if(d.w)d.w=d.w.filter(([i])=>!i.startsWith('m-')).slice(0,60);if(D.api)fetch('/api/'+what,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cls:S.cls||'Other',...d}),keepalive:true}).catch(()=>{})}
 function visit(){ // each sign is sent once per week and device; the device itself remembers what it has sent
   const t=new Date(),wd=(t.getDay()+6)%7,mon=iso(-wd),h=t.getHours(),W=S.wk&&S.wk.m===mon?S.wk:S.wk={m:mon};
   const now={week:true,back:S.days.some(d=>d<iso()),out:wd>4||h<8||h>=16},d={};let any=false;

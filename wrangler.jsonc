@@ -15,6 +15,7 @@
       "migrations_dir": "migrations"
     }
   ],
+  "triggers": { "crons": ["17 2 * * *"] },
   // Classes students can choose – keep this list the same as in Grammar Gym.
   "vars": { "CLASSES": "7E,9E,GK Q1,GK Q3", "GRAMMAR_GYM": "https://grammar-gym.jerathie.workers.dev" }
 }

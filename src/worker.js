@@ -1,6 +1,7 @@
 // Wordtrip – anonymous usage statistics and feedback.
 // Stores only totals per class: exercises per day, devices per week, answers to "Does Wordtrip help you?".
-// No names, no device IDs, no words typed by students, no free text.
+// No names, no device IDs. Words typed by students are stored only when they hand in a list, for 30 days at most and without a sender:
+// the student gets a short code and tells it to the teacher in class.
 
 const MIN_STEPS = 5; // a class is shown separately on the teacher page only after this many steps
 const OTHER = "Other";
@@ -29,7 +30,7 @@ async function body(request, max = 4000) {
 }
 
 async function postStep(request, env) {
-  const b = await body(request);
+  const b = await body(request, 9000);
   const kind = KINDS.has(b.k) ? b.k : null;
   const stop = /^[a-z]{2,12}$/.test(String(b.stop || "")) ? b.stop : "mix"; // mixed rounds and class lists
   const n = Math.max(0, Math.min(200, parseInt(b.n, 10) || 0));
@@ -39,6 +40,12 @@ async function postStep(request, env) {
     "INSERT INTO step_stats (day, cls, stop, kind, steps, answers, ok) VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6) " +
     "ON CONFLICT(day, cls, stop, kind) DO UPDATE SET steps = steps + 1, answers = answers + ?5, ok = ok + ?6"
   ).bind(today(), cleanClass(env, b.cls), stop, kind, n, ok).run();
+  // which cards were wrong: totals per class and week, only ids of cards from stations and class lists
+  const w = (Array.isArray(b.w) ? b.w : []).filter((x) => Array.isArray(x) && /^(l-[a-z0-9]{12}|[a-z]{2,12}):[a-z0-9-]{1,80}$/.test(String(x[0]))).slice(0, 60);
+  if (w.length) {
+    const st = env.DB.prepare("INSERT INTO word_stats (week, cls, word, n, wrong) VALUES (?1, ?2, ?3, 1, ?4) ON CONFLICT(week, cls, word) DO UPDATE SET n = n + 1, wrong = wrong + ?4");
+    await env.DB.batch(w.map((x) => st.bind(monday(), cleanClass(env, b.cls), x[0], x[1] ? 0 : 1)));
+  }
   return json({ ok: true });
 }
 
@@ -88,7 +95,67 @@ async function lists(request, env, url) {
   if (!title || n < 4 || n > 200) return json({ ok: false }, 400);
   await env.DB.prepare("INSERT INTO lists (id, title, body, n, changed) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET title = ?2, body = ?3, n = ?4, changed = ?5")
     .bind(id, title, text, n, new Date().toISOString()).run();
+  // released hand-ins are deleted, and with them the code of the student
+  const used = (Array.isArray(b.handins) ? b.handins : []).map(listId).filter(Boolean).slice(0, MAX_HANDINS);
+  if (used.length) await env.DB.batch(used.map((h) => env.DB.prepare("DELETE FROM handins WHERE id = ?1").bind(h)));
   return json({ ok: true, id });
+}
+
+// Hand-ins: the teacher makes a task, students send words with its link. Stored: the words, the day and a short code. Nothing about the sender.
+const MAX_HANDINS = 60, KEEP_DAYS = 30;
+const berlin = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(3))].map((b) => "BCDFGHJKMNPQRTVWXY346789"[b % 24]).join(""); // no vowels, no 0/O or 1/I
+const day = (v) => (/^\d{4}-\d\d-\d\d$/.test(String(v || "")) ? v : "");
+const tidyUp = (env) => env.DB.prepare("DELETE FROM handins WHERE created < ?1").bind(new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10)).run();
+async function tasks(request, env, url) {
+  const id = listId(url.searchParams.get("id")), path = url.pathname, isOpen = (t) => !t.due || t.due >= berlin();
+  const task = (x) => env.DB.prepare("SELECT id, title, note, cls, n, due FROM tasks WHERE id = ?1").bind(x).first();
+  // students: read the task, hand in, change or take back (needs the long random id that only their device has)
+  if (path === "/api/task" && request.method === "GET") {
+    const t = id && (await task(id));
+    return t ? json({ title: t.title, note: t.note, cls: t.cls, n: t.n, due: t.due, open: isOpen(t) }) : json({ ok: false }, 404);
+  }
+  if (path === "/api/handin" && request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM handins WHERE id = ?1").bind(id || "").run();
+    return json({ ok: true });
+  }
+  if (path === "/api/handin" && request.method === "POST") {
+    const b = await body(request, 30000), t = listId(b.task) && (await task(b.task));
+    if (!t) return json({ ok: false }, 404);
+    if (!isOpen(t)) return json({ ok: false }, 409);
+    const lines = String(b.text || "").split("\n").map((l) => l.trim().slice(0, 700)).filter((l) => l && !l.startsWith("@")), n = lines.length;
+    if (!n || n > 80) return json({ ok: false }, 400);
+    const text = lines.join("\n"), old = listId(b.id) && (await env.DB.prepare("SELECT id, code FROM handins WHERE id = ?1 AND task = ?2").bind(b.id, t.id).first());
+    if (old) {
+      await env.DB.prepare("UPDATE handins SET body = ?2, n = ?3, created = ?4 WHERE id = ?1").bind(old.id, text, n, berlin()).run();
+      return json({ ok: true, id: old.id, code: old.code });
+    }
+    const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM handins WHERE task = ?1").bind(t.id).first();
+    if (c.c >= MAX_HANDINS) return json({ ok: false }, 409);
+    for (let i = 0; i < 8; i++) {
+      const h = newId(), code = newCode();
+      const r = await env.DB.prepare("INSERT OR IGNORE INTO handins (id, task, code, body, n, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(h, t.id, code, text, n, berlin()).run();
+      if (r.meta.changes) return json({ ok: true, id: h, code });
+    }
+    return json({ ok: false }, 500);
+  }
+  // teacher
+  if (!keyOk(request, env)) return json({ ok: false, error: "key" }, 401);
+  if (path === "/api/tasks") {
+    await tidyUp(env);
+    const [t, h] = await env.DB.batch([env.DB.prepare("SELECT id, title, note, cls, n, due FROM tasks ORDER BY created DESC"), env.DB.prepare("SELECT id, task, code, body, n, created FROM handins ORDER BY created, code")]);
+    return json({ ok: true, tasks: t.results.map((x) => ({ ...x, handins: h.results.filter((y) => y.task === x.id) })) });
+  }
+  if (path === "/api/task" && request.method === "DELETE") {
+    await env.DB.batch(["DELETE FROM handins WHERE task = ?1", "DELETE FROM tasks WHERE id = ?1"].map((s) => env.DB.prepare(s).bind(id || "")));
+    return json({ ok: true });
+  }
+  if (path !== "/api/task" || request.method !== "POST") return json({ ok: false }, 405);
+  const b = await body(request), title = String(b.title || "").trim().slice(0, 80), tid = listId(b.id) || newId(), n = Math.max(1, Math.min(40, parseInt(b.n, 10) || 10));
+  if (!title) return json({ ok: false }, 400);
+  await env.DB.prepare("INSERT INTO tasks (id, title, note, cls, n, due, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT(id) DO UPDATE SET title = ?2, note = ?3, cls = ?4, n = ?5, due = ?6")
+    .bind(tid, title, String(b.note || "").trim().slice(0, 500), classes(env).includes(b.cls) ? b.cls : "", n, day(b.due), new Date().toISOString()).run();
+  return json({ ok: true, id: tid });
 }
 
 async function getStats(request, env, url) {
@@ -96,11 +163,12 @@ async function getStats(request, env, url) {
   const days = Math.max(1, Math.min(3650, parseInt(url.searchParams.get("days") || "3650", 10) || 3650));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   const q = (sql) => env.DB.prepare(sql).bind(since).all().then((r) => r.results || []);
-  const [byClass, byStop, fb, weeks] = await Promise.all([
+  const [byClass, byStop, fb, weeks, words] = await Promise.all([
     q("SELECT cls, SUM(steps) AS steps, SUM(answers) AS answers, SUM(ok) AS ok FROM step_stats WHERE day >= ?1 GROUP BY cls"),
     q("SELECT cls, stop, SUM(steps) AS steps, SUM(answers) AS answers, SUM(ok) AS ok FROM step_stats WHERE day >= ?1 GROUP BY cls, stop ORDER BY steps DESC"),
     q("SELECT cls, SUM(helpful = 'yes') AS yes, SUM(helpful = 'abit') AS abit, SUM(helpful = 'no') AS no FROM feedback WHERE day >= ?1 GROUP BY cls"),
-    q("SELECT week, cls, devices, back, outside FROM visits WHERE week >= ?1 ORDER BY week DESC, cls")
+    q("SELECT week, cls, devices, back, outside FROM visits WHERE week >= ?1 ORDER BY week DESC, cls"),
+    q("SELECT cls, word, SUM(n) AS n, SUM(wrong) AS wrong FROM word_stats WHERE week >= ?1 GROUP BY cls, word HAVING SUM(n) >= 5 AND SUM(wrong) > 0 ORDER BY 1.0 * SUM(wrong) / SUM(n) DESC, SUM(n) DESC LIMIT 400")
   ]);
   const shown = new Set(byClass.filter((c) => c.steps >= MIN_STEPS).map((c) => c.cls));
   const small = "(classes under " + MIN_STEPS + " exercises)";
@@ -120,11 +188,14 @@ async function getStats(request, env, url) {
     byClass: fold(byClass, hide, small, ["cls"], n3),
     byStop: fold(byStop, hide, small, ["cls", "stop"], n3),
     feedback: fold(fb, (r) => r.yes + r.abit + r.no < MIN_STEPS, "(fewer than " + MIN_STEPS + " answers)", ["cls"], ["yes", "abit", "no"]),
+    words: words.filter((w) => shown.has(w.cls) && words.filter((x) => x.cls === w.cls).indexOf(w) < 15),
     weeks: fold(weeks, (r) => r.devices < MIN_STEPS, few, ["week", "cls"], ["devices", "back", "outside"])
   });
 }
 
 export default {
+  // every night: delete hand-ins that are older than 30 days
+  async scheduled(event, env) { await tidyUp(env); },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
@@ -132,6 +203,7 @@ export default {
         if (url.pathname === "/api/classes" && request.method === "GET") return json({ classes: classes(env), grammarGym: env.GRAMMAR_GYM || "" });
         if (url.pathname === "/api/step" && request.method === "POST") return await postStep(request, env);
         if (url.pathname === "/api/list" || url.pathname === "/api/lists") return await lists(request, env, url);
+        if (["/api/task", "/api/tasks", "/api/handin"].includes(url.pathname)) return await tasks(request, env, url);
         if (url.pathname === "/api/visit" && request.method === "POST") return await postVisit(request, env);
         if (url.pathname === "/api/feedback" && request.method === "POST") return await postFeedback(request, env);
         if (url.pathname === "/api/stats" && request.method === "GET") return await getStats(request, env, url);
