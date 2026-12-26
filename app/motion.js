@@ -45,7 +45,9 @@ function flyPlus(b){
   const t=!$('#mb').hidden?$('#mb a'):$('nav a[href="#lists"]');if(!t||calm.matches)return;const p=b.getBoundingClientRect(),q=t.getBoundingClientRect(),d=document.createElement('i');d.className='fly';
   d.style.left=p.left+p.width/2-9+'px';d.style.top=p.top+p.height/2-9+'px';document.body.append(d);
   const x=q.left+q.width/2-p.left-p.width/2,y=q.top+q.height/2-p.top-p.height/2;
-  move(d,[{transform:'none'},{transform:`translate(${x*.35}px,${Math.min(y*.3,0)-40}px) scale(1.25)`,offset:.35},{transform:`translate(${x}px,${y}px) scale(.5)`}],380,{easing:'ease-in-out'}).onfinish=()=>{d.remove();move(t.querySelector('b,svg'),[{transform:'scale(1.3)'},{transform:'none'}],200)};
+  /* one round arc (a parabola in small steps): up a little, over, and down into the list */
+  const cx=x*.45,cy=Math.min(0,y)-Math.min(90,50+Math.abs(x)*.12),K=[...Array(25).keys()].map(i=>{const k=i/24,u=1-k;return{transform:`translate(${2*u*k*cx+k*k*x}px,${2*u*k*cy+k*k*y}px) scale(${1+.35*Math.sin(Math.PI*k)-.45*k*k})`}});
+  move(d,K,520,{easing:'cubic-bezier(.45,.1,.75,.85)'}).onfinish=()=>{d.remove();move(t.querySelector('b,svg'),[{transform:'scale(1.3)'},{transform:'none'}],200)};
 }
 /* end of a round: numbers count up; for a badge, a record or everything right, small tickets fly */
 function party(big){

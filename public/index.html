@@ -882,7 +882,9 @@ function flyPlus(b){
   const t=!$('#mb').hidden?$('#mb a'):$('nav a[href="#lists"]');if(!t||calm.matches)return;const p=b.getBoundingClientRect(),q=t.getBoundingClientRect(),d=document.createElement('i');d.className='fly';
   d.style.left=p.left+p.width/2-9+'px';d.style.top=p.top+p.height/2-9+'px';document.body.append(d);
   const x=q.left+q.width/2-p.left-p.width/2,y=q.top+q.height/2-p.top-p.height/2;
-  move(d,[{transform:'none'},{transform:`translate(${x*.35}px,${Math.min(y*.3,0)-40}px) scale(1.25)`,offset:.35},{transform:`translate(${x}px,${y}px) scale(.5)`}],380,{easing:'ease-in-out'}).onfinish=()=>{d.remove();move(t.querySelector('b,svg'),[{transform:'scale(1.3)'},{transform:'none'}],200)};
+  /* one round arc (a parabola in small steps): up a little, over, and down into the list */
+  const cx=x*.45,cy=Math.min(0,y)-Math.min(90,50+Math.abs(x)*.12),K=[...Array(25).keys()].map(i=>{const k=i/24,u=1-k;return{transform:`translate(${2*u*k*cx+k*k*x}px,${2*u*k*cy+k*k*y}px) scale(${1+.35*Math.sin(Math.PI*k)-.45*k*k})`}});
+  move(d,K,520,{easing:'cubic-bezier(.45,.1,.75,.85)'}).onfinish=()=>{d.remove();move(t.querySelector('b,svg'),[{transform:'scale(1.3)'},{transform:'none'}],200)};
 }
 /* end of a round: numbers count up; for a badge, a record or everything right, small tickets fly */
 function party(big){
@@ -1350,7 +1352,7 @@ function match(){
     $('#cl').onclick=quit;wireDe();
     $$('[data-l],[data-r]').forEach(b=>b.onclick=()=>{const me=b.dataset.l?'l'+b.dataset.l:'r'+b.dataset.r;if(!sel||sel[0]===me[0])return draw(me);
       const w=(me[0]==='l'?me:sel).slice(1),ok=sel.slice(1)===me.slice(1);if(!(w in R.first)){R.first[w]=ok;mark(w,'match',ok);five()}else if(ok)again(w);save();
-      if(!ok)return draw(null,w,{no:[me,sel]});L.done.push(w);draw(null,null,{ok:w});if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&match()},250):finish()});
+      if(!ok)return draw(null,w,{no:[me,sel]});L.done.push(w);draw(null,null,{ok:w});if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&nextQ(match)},250):finish()});
   };draw();$('.rnd h1').tabIndex=-1;$('.rnd h1').focus({preventScroll:true});scrollTo(0,0);
 }
 const cls=c=>/^to /.test(c.d)?'v':/^(a|an|the|what|something|somebody|people|brothers|small jobs|having|when)\b/.test(c.d)?'n':'a';
@@ -1408,6 +1410,17 @@ function check(v,c){
   if(a===g||a===norm(ALT[g]||g)||(c.phr&&a===w))return'ok';if(!c.phr&&(a===w||same(v,c.w)))return'base';
   return dist(a,g)<=(g.length>9?2:g.length>4?1:0)?'near':'no';
 }
+/* a short stop after every 10 words of a long round: how it went, then go on or go back */
+function nextQ(on=ask){
+  const m=R.k==='match',ks=Object.keys(R.first),n=ks.length,all=R.items.length,b=R.brk||0;
+  if(!m&&!R.q.length)return finish();
+  if(R.exam||R.k==='round'||n-b<10||all-n<4)return on();
+  const last=ks.filter(k=>!R.seen10||!R.seen10.has(k)),ok=last.filter(k=>R.first[k]).length,miss=last.filter(k=>!R.first[k]).map(k=>m?k:R.items[k].id),s=R.s;R.brk=n;R.seen10=new Set(ks);
+  app.innerHTML=`<div class="rnd">${top_(`<span class="bar"><b style="width:${n/all*100}%"></b></span><span class="cnt">${n} of ${all}</span>`)}<div class="pass"><div class="ph"><h1>${ok===last.length?'All '+ok+' right':ok+' of '+last.length+' right'}</h1><p>${all-n} ${noun(s||{})}s to go${s?' in '+s.name:''}</p></div></div>
+  ${miss.length?`<h2>Not yet</h2><ul class="list">${miss.map(i=>`<li>${esc(CARD[i].w)}<small lang="${LG(CARD[i],DE(CARD[i]))}">${esc(DE(CARD[i]))}</small></li>`).join('')}</ul><p class="pills" style="margin:-8px 0 18px">${addT(miss,'Put on my practice list')}</p>`:''}
+  <button class="go" id="on10">Continue</button><button class="sec" id="st10">${s?'Back to the list':R.pool?'Back to '+R.name:R.from==='lists'?'Back to my lists':'Back to the map'}</button></div>`;
+  paint();$('#cl').onclick=$('#st10').onclick=quit;$('#on10').onclick=()=>on();focusH();$('#on10').focus({preventScroll:true});party(ok===last.length);
+}
 function judge(ok,note){
   const k=R.q.shift(),it=R.items[k],c=CARD[it.id],first=!(k in R.first);
   if(first){R.first[k]=ok;mark(c.id,it.k,ok,!it.hint);five()}else if(ok)again(c.id);
@@ -1420,10 +1433,10 @@ function judge(ok,note){
   if(ok&&!note&&S.auto){ // right: the word goes into the gap and the next task comes by itself; a tap or Enter is faster
     if($('.bl'))$('.bl').outerHTML=`<b class="fl">${esc(c.gap)}</b>`;
     $('#dk').innerHTML='<p class="sr">Right</p>';if($('#ms'))$('#ms').textContent='Right';
-    const r=R;r.at=Date.now();r.go=()=>{clearTimeout(r.tm);r.go=null;if(R===r)r.q.length?ask():finish()};r.tm=setTimeout(()=>r.go&&r.go(),it.k==='type'||it.k==='gap'?1000:700);return}
+    const r=R;r.at=Date.now();r.go=()=>{clearTimeout(r.tm);r.go=null;if(R===r)nextQ()};r.tm=setTimeout(()=>r.go&&r.go(),it.k==='type'||it.k==='gap'?1000:700);return}
   const show=!ok||it.k==='type'||it.k==='gap';
   $('#dk').innerHTML=`<div class="dock ${ok?'r':'w'}"><div><h2>${ok?'Right':'The right answer:'}${sayB(sol)}</h2><p>${show?`<b>${c.phr||!c.e||it.k==='pick'||it.k==='listen'?esc(sol):hl(c.e)}</b>`:c.phr?`<span lang="de">${esc(c.h)}</span>`:esc(c.e.replace(/[{}]/g,'')||DE(c))}${note?'<br>'+note:''}${!ok&&!R.exam?'<br>It comes back at the end.':''}</p><button class="go" id="nx">${R.q.length?'Next':'Finish'}</button></div></div>`;
-  $('#nx').onclick=()=>R.q.length?ask():finish();$('#nx').focus({preventScroll:true});
+  $('#nx').onclick=()=>nextQ();$('#nx').focus({preventScroll:true});
 }
 const skip=e=>{if(!R||!R.go||e.target.closest&&e.target.closest('#cl'))return;e.preventDefault();e.stopPropagation();if(Date.now()-R.at>150)R.go()};
 document.addEventListener('click',skip,true);
