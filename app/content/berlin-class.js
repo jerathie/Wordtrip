@@ -79,7 +79,7 @@ explain | erklären | to make something clear, for example by giving reasons | {
 summarise | zusammenfassen | to give only the most important points in a few words | {Summarise} the text in five sentences. | sum up | AmE: summarize
 give reasons | Gründe nennen, begründen | to say why you think something | {Give reasons} for your answer. | say why
 discuss | diskutieren, besprechen | to talk about different opinions | {Discuss} the question in your group. | talk about | no “about” after discuss
-find evidence | Belege finden | to look for places in the text that prove your answer | {Find evidence} for your answer in the text. | prove
+find evidence | Belege finden | to look for places in the text that prove your answer | {Find evidence} for your answer in the text.
 correct | verbessern, berichtigen | to change something that is wrong | {Correct} the mistakes in your partner's text.
 put in the right order | in die richtige Reihenfolge bringen | to decide what comes first, second and third | Read the sentences and {put them in the right order}.
 make up | sich ausdenken, erfinden | to use your fantasy to create something | {Make up} a new ending for the story. | invent
@@ -95,7 +95,7 @@ It's {a thing that} keeps you dry. | Das ist ein Ding, das einen trocken hält. 
 {You use it to} open a bottle. | Man benutzt es, um eine Flasche zu öffnen. | You want to say what a tool is for. | use
 {You need it when} it rains. | Man braucht es, wenn es regnet. | You want to say in which situation an object is useful. | when
 {It's the opposite of} noisy. | Es ist das Gegenteil von laut. | You know the word with the contrary meaning. | opposite
-{It means the same as} huge. | Es bedeutet dasselbe wie riesig. | You know a synonym. | same
+{It means the same as} huge. | Es bedeutet dasselbe wie „huge“. | You know a synonym. | same
 {It looks like} a small horse. | Es sieht aus wie ein kleines Pferd. | You compare the shape of something with an animal we know. | look
 {It's made of} glass. | Es ist aus Glas gemacht. | You want to talk about the material. | material
 {It's something you do} before a test. | Das ist etwas, das man vor einem Test macht. | You want to explain an activity. | action

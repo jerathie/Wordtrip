@@ -194,6 +194,12 @@ dialog.big{border:0;border-radius:22px;padding:20px;text-align:center;background
 .sw{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005}.sw[aria-checked=true]{background:#17804b}.sw[aria-checked=true]::after{left:25px}
 .lr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:62px}.lr>span{flex:1}.lr small{display:block;color:var(--mute);font-size:14px}.lr.off>span{opacity:.5}.mv{width:36px;height:40px;text-align:center;border-radius:10px;background:var(--lil);font-weight:700;flex:none}.mv:disabled{opacity:.3}.cst{max-width:680px}.cst select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;margin-top:10px}
 
+/* install, class in the year menu */
+.inst{padding-top:14px;padding-bottom:0}.inst>div{display:flex;align-items:center;gap:12px;background:var(--lil);border-radius:18px;padding:10px 4px 10px 12px}.inst img{border-radius:11px;flex:none}.inst span{flex:1;line-height:1.25}.inst b,.inst small{display:block}.inst small{font-size:14px;color:var(--mute);margin-top:2px}.inst .pill{flex:none;background:var(--sig);color:var(--on);border:0;font-weight:700}.inst .x{flex:none;min-width:44px;min-height:44px}
+dialog.ask{border:0;border-radius:22px;padding:22px 20px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:92vh}dialog.ask::backdrop{background:#000a}dialog.ask ol{padding-left:22px;margin:12px 0}dialog.ask li{margin:12px 0}dialog.ask li .go{margin-top:8px}dialog.ask svg.i{width:22px;height:22px;vertical-align:-4px}dialog.ask textarea{width:100%;margin-top:10px}
+.ctd{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:2px 0 8px}
+.ymc{display:flex;align-items:center;gap:12px;padding:10px 12px 6px;margin-top:4px;border-top:1px solid var(--line);font-weight:600;color:light-dark(#241a28,#f3eef5)}.ymc select{flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}
+
 </style>
 </head>
 <body>
@@ -227,19 +233,19 @@ function SET(o,text){
    Words:   term | German | definition | example with {the form used} | synonym (optional) | note (optional)
    Phrases: phrase with {key part} | German | situation | group  – phrases of the same group are never offered as wrong answers for each other */
 SET({id:'place',name:'Describing a place',line:'uk',zone:'City Guides',level:'Core',about:'Words for buildings, history and views'},`
-landmark | Wahrzeichen | a building or place that everyone knows and that stands for a city | The most famous {landmark} in Paris is the Eiffel Tower.
+landmark | Wahrzeichen | a famous building or place that people recognise easily | The most famous {landmark} in Paris is the Eiffel Tower.
 sight | Sehenswürdigkeit | an interesting place that tourists want to see | We saw five {sights} in one morning. | tourist attraction
 be located in | sich befinden in, liegen in | to be in a certain place | The museum {is located in} the old part of town. | be in
 in the north of | im Norden von | in the upper part of a country on the map | Newcastle is {in the north of} England. | | in the north of = inside it; north of = outside it
 on the coast | an der Küste | next to the sea | Brighton is a city {on the coast}. | by the sea
 city centre | Innenstadt, Stadtzentrum | the middle of a town, with the main shops and offices | There are no cars in the {city centre}. | | AmE: downtown
 harbour | Hafen | a safe place for ships and boats next to the land | Fishing boats come into the {harbour} every morning. | port
-castle | Burg, Schloss | a strong old building with thick walls where kings and queens lived | The {castle} stands on a hill above the town.
-cathedral | Kathedrale, Dom | a very big and important church | The {cathedral} has beautiful old windows.
+castle | Burg, Schloss | a strong old building with thick walls where kings and queens lived | The {castle} stands on a hill above the town. | | a Schloss without thick walls and towers is a palace
+cathedral | Kathedrale, Dom | the most important church of an area, with the seat of a bishop | The {cathedral} has beautiful old windows.
 tower | Turm | a tall, narrow building or part of a building | You can climb the {tower} and look over the whole city.
 bridge | Brücke | something that lets people cross a river or a road | We walked over the {bridge} to the other side of the river.
 square | Platz | an open area in a town with buildings around it | On Saturdays there is a market in the main {square}.
-ancient | uralt, sehr alt | from a time thousands of years ago | Stonehenge is an {ancient} circle of huge stones. | very old
+ancient | uralt, sehr alt | from a very long time ago, often thousands of years | Stonehenge is an {ancient} circle of huge stones. | very old
 century | Jahrhundert | a time of one hundred years | The church is from the 15th {century}.
 be built | gebaut werden | to be made by workers, for example a house or a bridge | The bridge {was built} in 1894.
 king | König | a man who rules a country because of his family | The {king} lived here with his family. | | a woman: queen
@@ -360,7 +366,7 @@ explain | erklären | to make something clear, for example by giving reasons | {
 summarise | zusammenfassen | to give only the most important points in a few words | {Summarise} the text in five sentences. | sum up | AmE: summarize
 give reasons | Gründe nennen, begründen | to say why you think something | {Give reasons} for your answer. | say why
 discuss | diskutieren, besprechen | to talk about different opinions | {Discuss} the question in your group. | talk about | no “about” after discuss
-find evidence | Belege finden | to look for places in the text that prove your answer | {Find evidence} for your answer in the text. | prove
+find evidence | Belege finden | to look for places in the text that prove your answer | {Find evidence} for your answer in the text.
 correct | verbessern, berichtigen | to change something that is wrong | {Correct} the mistakes in your partner's text.
 put in the right order | in die richtige Reihenfolge bringen | to decide what comes first, second and third | Read the sentences and {put them in the right order}.
 make up | sich ausdenken, erfinden | to use your fantasy to create something | {Make up} a new ending for the story. | invent
@@ -376,7 +382,7 @@ It's {a thing that} keeps you dry. | Das ist ein Ding, das einen trocken hält. 
 {You use it to} open a bottle. | Man benutzt es, um eine Flasche zu öffnen. | You want to say what a tool is for. | use
 {You need it when} it rains. | Man braucht es, wenn es regnet. | You want to say in which situation an object is useful. | when
 {It's the opposite of} noisy. | Es ist das Gegenteil von laut. | You know the word with the contrary meaning. | opposite
-{It means the same as} huge. | Es bedeutet dasselbe wie riesig. | You know a synonym. | same
+{It means the same as} huge. | Es bedeutet dasselbe wie „huge“. | You know a synonym. | same
 {It looks like} a small horse. | Es sieht aus wie ein kleines Pferd. | You compare the shape of something with an animal we know. | look
 {It's made of} glass. | Es ist aus Glas gemacht. | You want to talk about the material. | material
 {It's something you do} before a test. | Das ist etwas, das man vor einem Test macht. | You want to explain an activity. | action
@@ -394,13 +400,13 @@ rude | unhöflich, frech | behaving badly towards other people | It's {rude} to 
 honest | ehrlich | always telling the truth | Be {honest}: did you like my song? | truthful
 kind | nett, freundlich | friendly and happy to help others | It was {kind} of you to carry my bag. | nice
 reliable | zuverlässig | doing what you promise, so that others can count on you | Ben is {reliable}: he is never late and never forgets anything.
-lonely | einsam | sad because you have nobody to talk to | He felt {lonely} in his new school.
-jealous | eifersüchtig, neidisch | unhappy because another person has what you want | My sister was {jealous} of my new bike. | envious | jealous of someone
+lonely | einsam | sad because you feel alone | He felt {lonely} in his new school.
+jealous | eifersüchtig, neidisch | unhappy because another person has what you want | My sister was {jealous} of my new bike. | envious | jealous of someone; envious = you want what they have
 annoying | nervig | making you a little angry again and again | My brother has an {annoying} habit: he sings at breakfast.
 get on with | sich verstehen mit | to have a good relationship with someone | I {get on with} my neighbours really well.
 hang out | abhängen, Zeit verbringen | to spend time somewhere without a special plan | We often {hang out} in the park after school. | spend time | informal
 make friends | Freundschaften schließen | to find new people that you like | It's easy to {make friends} at a sports club.
-trust | vertrauen | to believe that someone is honest and won't hurt you | You can {trust} her: she never tells secrets.
+trust | vertrauen | to believe that someone is honest and keeps their promises | You can {trust} her: she never tells secrets.
 keep a secret | ein Geheimnis bewahren | not to tell anybody what a friend has told you | Can you {keep a secret}?
 invite | einladen | to ask someone to come to your party or your home | They {invited} us to a barbecue on the beach.
 argue | streiten | to talk angrily because you have different opinions | My brother and I always {argue} about the music in the car. | | argue about something
@@ -421,14 +427,14 @@ comment | Kommentar | something you write under a photo or video | She wrote a n
 notification | Benachrichtigung | a sign on your phone that something new has happened | I turn off every {notification} at night.
 delete | löschen | to remove something from a phone or computer | Can you {delete} that photo, please? | remove
 search for | suchen nach | to try to find something, for example on the internet | We need to {search for} pictures of the harbour. | look for
-password | Passwort | a secret word that protects your account | Never tell anyone your {password}.
+password | Passwort | a secret word or code that protects your account | Never tell anyone your {password}.
 account | Konto, Benutzerkonto | your personal space on a website, with your own name and settings | You need an {account} to write comments there.
 log in | sich einloggen, anmelden | to type your name and secret word to start | I can't {log in} because I've forgotten my password. | sign in | opposite: log out
 privacy settings | Datenschutzeinstellungen | the place where you choose who can see your posts | Check your {privacy settings} so that strangers can't see your photos.
 stranger | Fremde/r | a person you don't know | Never send your address to a {stranger}.
 fake | gefälscht, unecht | not real, but made to look real | That photo is {fake}: the shadow is on the wrong side. | | opposite: real
 source | Quelle | the place where information comes from | Always write down the {source} of your pictures.
-cyberbullying | Cybermobbing | being cruel to someone again and again online | If you see {cyberbullying}, tell an adult you trust.
+cyberbullying | Cybermobbing | using phones or the internet to hurt someone, often again and again | If you see {cyberbullying}, tell an adult you trust.
 block | blockieren | to stop someone from contacting you | You can {block} people who send you nasty messages.
 screen time | Bildschirmzeit | how long you use your phone or computer in a day | My parents say two hours of {screen time} are enough.
 `);
@@ -440,15 +446,15 @@ canteen | Mensa, Schulkantine | a room where students can buy and eat lunch | Th
 uniform | Schuluniform | the same clothes that all students of a school wear | In most British schools, students wear a {uniform}.
 break | Pause | a short time between lessons | We play table tennis during {break}. | | AmE: recess
 mark | Note | a number or letter that shows how good your work is | I got a good {mark} in my English test. | | AmE: grade
-revise | wiederholen, lernen (für einen Test) | to study things again before a test | I need to {revise} for the vocabulary test. | study | AmE: review
+revise | wiederholen, lernen (für einen Test) | to study things again before a test | I need to {revise} for the vocabulary test. | study | AmE: study for a test
 pass | bestehen | to be successful in a test | Did you {pass} your swimming test? | | opposite: fail
 fail | durchfallen, nicht bestehen | to be unsuccessful in a test | If you {fail}, you can try again next week. | | opposite: pass
 improve | (sich) verbessern | to get better, or to make something better | My English {improved} a lot during the exchange. | get better
-practise | üben | to do something again and again to get better at it | {Practise} your speech in front of a friend. | train | the noun is practice
+practise | üben | to do something again and again to get better at it | {Practise} your speech in front of a friend. | | the noun is practice
 pay attention | aufpassen, zuhören | to watch and listen carefully | Please {pay attention}, this is important.
-take notes | sich Notizen machen | to write down the most important words | {Take notes} while you listen to the text. | write down
+take notes | sich Notizen machen | to write down the most important words | {Take notes} while you listen to the text. | make notes
 presentation | Präsentation, Vortrag | a talk in which you show and explain something | We have to give a {presentation} about Manchester. | talk | give a presentation
-research | Recherche, Nachforschungen | the work of finding information about a topic | We did some {research} about the castle. | | do research; no plural
+research | Recherche, Nachforschungen | the work of finding information about a topic | We did some {research} on the history of the castle. | | do research on something; no plural
 title | Titel, Überschrift | the name of a book, text or poster | Write the {title} of your poster in big letters. | heading
 paragraph | Absatz | a part of a text that starts on a new line | Your text needs a new {paragraph} for every idea.
 strict | streng | wanting people to follow all the rules | Our maths teacher is {strict} but fair.
@@ -460,7 +466,7 @@ SET({id:'family',name:'Family & home',line:'berlin',zone:'Everyday life',level:'
 relatives | Verwandte | all the people in your family, like aunts and cousins | We visit our {relatives} in Turkey every summer. | relations | not: parents (= Eltern)
 siblings | Geschwister | brothers and sisters | Do you have any {siblings}?
 only child | Einzelkind | someone without brothers or sisters | I'm an {only child}, so I have my own room.
-twin | Zwilling | one of two children born on the same day to the same mother | My {twin} sister and I look the same.
+twin | Zwilling | one of two children born at the same time to the same mother | My {twin} sister and I look the same.
 stepfather | Stiefvater | the man who is married to your mum but isn't your dad | My {stepfather} makes the best pancakes. | | also: stepmother, stepbrother …
 grow up | aufwachsen | to change from a child into an adult | My grandmother {grew up} in a small village.
 look after | sich kümmern um, aufpassen auf | to make sure that a child or an animal is OK | Can you {look after} the dog while we're out? | take care of
@@ -497,7 +503,7 @@ performance | Aufführung, Auftritt | what actors or musicians do on a stage | T
 scene | Szene | a short part of a film or play | The last {scene} was so sad that I cried.
 exciting | spannend, aufregend | making you feel full of energy, not bored | The end of the film was really {exciting}. | thrilling | opposite: boring
 disappointing | enttäuschend | not as good as you hoped | The show was {disappointing} because the singers were tired.
-recommend | empfehlen | to tell someone that something is good | I can really {recommend} the musical. | suggest | recommend something to someone
+recommend | empfehlen | to tell someone that something is good | I can really {recommend} the musical. | | recommend something to someone; suggest = vorschlagen
 `);
 SET({id:'manchester',name:'Manchester',line:'uk',level:'Core',revise:true,about:'Sport and making plans'},`
 match | Spiel | a sports event between two teams or players | We watched the football {match} at my uncle's house. | game | AmE: game
@@ -505,7 +511,7 @@ score a goal | ein Tor schießen | to get the ball into the net | She {scored a 
 beat | schlagen, besiegen | to win against someone | Our team {beat} the other school 3–1. | | beat, beat, beaten
 draw | Unentschieden | a result in which both teams have the same number of points | The game ended in a {draw}: 2–2. | tie
 opponent | Gegner/in | the person or team you play against | Our next {opponent} is a team from Leeds. | rival
-coach | Trainer/in | the person who trains a team | Our {coach} makes us run ten laps. | trainer
+coach | Trainer/in | the person who trains a team | Our {coach} makes us run ten laps.
 training | Training | the time when a team practises | We have {training} every Tuesday. | practice
 stadium | Stadion | a big place with thousands of seats around a field | The {stadium} was full of fans.
 referee | Schiedsrichter/in | the person who makes sure that players follow the rules | The {referee} showed him a red card.
@@ -533,11 +539,11 @@ meanwhile | inzwischen, währenddessen | at the same time, but in another place 
 hide | (sich) verstecken | to go to a place where nobody can find you | We {hid} behind a big rock. | | hide, hid, hidden
 escape | fliehen, entkommen | to get away from a dangerous place or person | The prisoner {escaped} through the window. | get away
 chase | jagen, verfolgen | to run after someone to catch them | The dogs {chased} him across the field. | run after
-scream | schreien | to make a loud, high noise because you are afraid | I heard somebody {scream}. | shout
+scream | schreien | to make a loud, high noise because you are afraid | I heard somebody {scream}. | | shout = laut rufen
 disappear | verschwinden | to go away so that nobody can see you any more | The old man {disappeared} in the fog. | vanish
 frightened | verängstigt | feeling fear | The children were {frightened} by the noise. | scared, afraid
 brave | mutig, tapfer | not showing fear in a dangerous situation | The {brave} girl went into the cave alone. | courageous
-mysterious | geheimnisvoll | strange and difficult to explain | A {mysterious} light moved over the water. | strange
+mysterious | geheimnisvoll | strange and difficult to explain | A {mysterious} light moved over the water.
 cave | Höhle | a big hole in a hill or under the ground | They slept in a {cave} by the sea.
 curse | Fluch | magic words that bring bad luck | The witch put a {curse} on the family.
 `);
@@ -563,14 +569,14 @@ Can I {help you with} the dishes? | Kann ich dir beim Abwasch helfen? | The meal
 {I had a great time}. | Ich hatte eine tolle Zeit. | You are leaving and tell your hosts how the visit was. | bye
 `);
 SET({id:'nature',name:'The environment',line:'uk',zone:'Scotland',level:'Core',about:'Landscape, animals and how to protect them'},`
-environment | Umwelt | the air, water and land around us | Plastic is bad for the {environment}. | nature
+environment | Umwelt | the air, water and land around us | Plastic is bad for the {environment}.
 landscape | Landschaft | everything you see when you look across the country | The {landscape} is wild and green. | scenery
 wildlife | Tierwelt (wild lebende Tiere) | animals that live free, not in zoos or on farms | You can see lots of {wildlife} on the islands, for example seals. | | no plural
 habitat | Lebensraum | the natural home of an animal or a plant | The forest is the {habitat} of the red squirrel.
 species | Tierart, Pflanzenart | a group of animals or plants of the same kind | Many {species} of birds live on the cliffs. | | plural: species
 endangered | vom Aussterben bedroht | in danger of dying out | The wildcat is an {endangered} animal. | at risk
 protect | schützen | to keep someone or something safe | We must {protect} the forests. | save
-climate change | Klimawandel | the way the earth's weather gets warmer over many years | Because of {climate change}, there is less snow in the mountains.
+climate change | Klimawandel | when the earth's weather gets warmer and more extreme over many years | Because of {climate change}, there is less snow in the mountains.
 pollution | Umweltverschmutzung | dirt and poison in the air, water or ground | {Pollution} in the river kills the fish.
 litter | Müll (auf der Straße) | paper and other things that people drop on the ground | Please don't leave any {litter} on the beach. | rubbish
 recycle | recyceln, wiederverwerten | to use old material to make new things | We {recycle} paper and glass at school.
@@ -591,7 +597,7 @@ bush | Busch, Buschland | wild land with trees and plants, far from the cities |
 desert | Wüste | a large, dry area where very few plants grow | It almost never rains in the {desert}. | | dessert = der Nachtisch
 rainforest | Regenwald | a thick, green area full of tall trees where it is very wet | Many rare birds live in the {rainforest}.
 palm tree | Palme | a tall plant without branches, with big leaves at the top | We sat in the shade of a {palm tree} on the beach.
-coral reef | Korallenriff | a colourful place under the sea that is home to thousands of fish | You can see turtles and sharks at the {coral reef}.
+coral reef | Korallenriff | a colourful structure in warm seas, built by tiny animals, where many fish live | You can see turtles and sharks at the {coral reef}.
 bushfire | Buschfeuer | when dry land with trees and grass burns out of control | The {bushfire} came so close that they had to leave the farm.
 kangaroo | Känguru | a big animal that jumps and carries its baby in a pouch | A {kangaroo} jumped across the road in front of our car.
 mammal | Säugetier | an animal that drinks its mother’s milk when it is young | A whale is a {mammal}, not a fish.
@@ -602,15 +608,15 @@ poisonous | giftig | able to make you very ill or kill you if you eat or touch i
 remote | abgelegen | far away from towns and other people | They live on a {remote} farm, three hours from the next shop. | isolated
 coastal | an der Küste gelegen, Küsten- | near the sea | Most Australians live in {coastal} cities such as Sydney or Perth. | | noun: coast
 rocky | steinig, felsig | full of stones | The path was {rocky}, so we needed good shoes. | stony
-humid | feucht | when the air is warm and a bit wet | The air was so {humid} that our clothes never got dry. | damp
-tropical | tropisch | from or in the hottest and wettest parts of the world | In the {tropical} north, there is a wet season and a dry season.
-stunning | atemberaubend, umwerfend | extremely beautiful | You look {stunning} in that dress! | breathtaking
+humid | feucht | when the air is warm and a bit wet | The air was so {humid} that our clothes never got dry.
+tropical | tropisch | from or in the hot parts of the world near the equator | In the {tropical} north, there is a wet season and a dry season.
+stunning | atemberaubend, umwerfend | extremely beautiful | The view of the coast was {stunning}. | breathtaking
 snorkel | schnorcheln | to swim with your face in the water and breathe through a tube | At the reef, you can {snorkel} with colourful fish.
 sunscreen | Sonnencreme | sth. you put on your skin so that you don’t burn | Put on some {sunscreen} before you go to the beach. | sun cream
 southern hemisphere | Südhalbkugel | the half of the earth below the equator | In the {southern hemisphere}, it’s summer in January.
 `);
 SET({id:'aulife',name:'Life in Australia',line:'aus',place:'Sydney',level:'Plus',past:true,about:'People, Aussie words and an exchange'},`
-Aboriginal people | Ureinwohner Australiens | those whose families have lived in Australia for more than 50,000 years | {Aboriginal people} have lived in Australia for thousands of generations. | | adjective with a capital A: Aboriginal art
+Aboriginal people | indigene Bevölkerung Australiens | the first peoples of Australia, with many different communities, languages and cultures | {Aboriginal people} have lived in Australia for thousands of generations. | | adjective with a capital A: Aboriginal art; do not say Aborigines
 settler | Siedler/in | sb. who moves to a new land to live and farm there | The first British {settler} families had a hard life.
 convict | Sträfling | sb. who has to go to prison because of a crime | The {convict} was sent from England to Australia for stealing bread. | prisoner
 ancestor | Vorfahre, Ahne | sb. in your family who lived a long time ago | One {ancestor} of mine came to Australia on a ship in 1850. | | opposite: descendant
@@ -624,7 +630,6 @@ mozzie | Mücke, Stechmücke | an Australian word for a small insect that bites 
 roo | Känguru | a short Australian word for a big animal that jumps | Watch out for a {roo} on the road at night! | kangaroo
 she’ll be right | das wird schon, alles wird gut | what Australians say when they think there is no need to worry | Don’t worry about the car, mate, {she’ll be right}. | everything will be alright
 chook | Huhn | an Australian word for a farm bird that lays eggs | Our {chook} lays one egg a day. | chicken
-walkabout | lange Wanderung durch das Outback | a long journey on foot through the Outback | He went on a {walkabout} and came home months later.
 sheep station | Schaffarm | a very large farm in the Outback with thousands of animals | He grew up on a {sheep station}, 200 kilometres from the next school.
 host family | Gastfamilie | the people you live with when you stay in another country | My {host family} picked me up at Sydney airport.
 abroad | im Ausland, ins Ausland | in or to another country | After school, she wants to work {abroad} for a year.
@@ -662,19 +667,19 @@ Sorry, {may I finish} my sentence? | Entschuldigung, darf ich ausreden? | Someon
 SET({id:'englishes',name:'World Englishes',line:'world',place:'Singapore',level:'Plus',about:'How English travels and changes'},`
 mother tongue | Muttersprache | the language you learned first, as a small child | Her {mother tongue} is Tamil, but she speaks English at school. | first language | also: native language
 native speaker | Muttersprachler/in | someone who has spoken a language since early childhood | You don't need to sound like a {native speaker} to be understood.
-bilingual | zweisprachig | able to speak two languages equally well | Many families in Wales are {bilingual}.
+bilingual | zweisprachig | able to use two languages in everyday life | Many families in Wales are {bilingual}.
 fluent | fließend | able to speak easily, without long breaks | After a year in Dublin, he was {fluent} in English. | | adverb: fluently
 official language | Amtssprache | the one that a government uses for laws and documents | English is an {official language} in India.
 lingua franca | Verkehrssprache | a common tongue that people use when they don't share the same first one | Pilots use English as a {lingua franca}. | common language
 accent | Akzent | the way people from one place pronounce words | I could hear from her {accent} that she was from Scotland. | | how you sound
-dialect | Dialekt, Mundart | a form used in one region, with its own words and grammar | In my grandfather's {dialect}, there are three words for “potato”. | | words and grammar, not only the sound
+dialect | Dialekt, Mundart | a form used in one region, with its own words, grammar and pronunciation | In my grandfather's {dialect}, there are three words for “potato”. | | words and grammar, not only the sound
 variety | Varietät, Variante | one of several forms of the same thing | Singlish is a {variety} of English. | form, type
-slang | Slang, Umgangssprache | very informal words that a group of friends might use | I didn't understand his {slang} at first. | | no plural
+slang | Slang, Umgangssprache | very informal words, often used by one group, for example teenagers | I didn't understand his {slang} at first. | | no plural
 loanword | Lehnwort | an expression that came from another language | “Kindergarten” is a German {loanword} in English.
 be borrowed from | entlehnt sein aus | to be taken over out of another language | This word {is borrowed from} French.
 spread | sich verbreiten, ausbreiten | to reach more and more places or people | English {spread} around the world with trade and ships. | expand | spread, spread, spread
 colony | Kolonie | a country that is ruled by another, more powerful one | Jamaica was a British {colony} until 1962.
-influence | Einfluss | the power to change how somebody or something develops | American films have a big {influence} on our language. | effect | an influence on
+influence | Einfluss | the power to change how somebody or something develops | American films have a big {influence} on our language. | impact | an influence on
 widespread | weit verbreitet | found or used in many places | The use of English online is {widespread}. | common
 communicate | sich verständigen, kommunizieren | to share information or ideas with others | We {communicated} with our hands and a few words.
 misunderstanding | Missverständnis | what happens when someone gets the wrong meaning | The joke led to a {misunderstanding}.
@@ -700,7 +705,7 @@ India {is in second place}. | Indien liegt an zweiter Stelle. | You talk about a
 {What surprises me is} the low number for Japan. | Was mich überrascht, ist die niedrige Zahl für Japan. | You did not expect one of the results. | react
 {One reason could be} that films are translated. | Ein Grund könnte sein, dass Filme übersetzt werden. | You try to explain a result, but you can't be certain. | explain
 {The chart doesn't tell us} how well they speak it. | Das Diagramm sagt uns nicht, wie gut sie es sprechen. | You point out what information is missing. | limits
-Since 1980, {the gap has widened}. | Seitdem ist die Kluft größer geworden. | The difference between two groups becomes bigger. | gap
+Since 1980, {the gap has widened}. | Seit 1980 ist die Kluft größer geworden. | The difference between two groups becomes bigger. | gap
 Wages {have stagnated} for years. | Die Löhne stagnieren seit Jahren. | A line shows no growth and no improvement. | flat
 Remote work {is on the rise}. | Remote-Arbeit nimmt zu. | Something is becoming more and more common. | up
 Home ownership {is in decline}. | Wohneigentum geht zurück. | Something is getting smaller or weaker. | down
@@ -722,7 +727,7 @@ suspense | Spannung | the feeling when you can't wait to know what comes next | 
 flashback | Rückblende | a scene that goes back to an earlier time | In a {flashback}, we see him as a child.
 theme | Thema, Grundgedanke | a big idea that a story deals with, for example friendship | An important {theme} is trust.
 relationship | Beziehung | the way two people feel and behave towards each other | Her {relationship} with her sister gets better.
-develop | sich entwickeln | to change and grow over time | The boy {develops} from a shy child into a leader. | change
+develop | sich entwickeln | to change and grow over time | Over the course of the novel, the shy boy {develops} into a confident leader.
 determined | entschlossen | sure that you will do something, even if it's hard | She is {determined} to find her brother. | strong-willed
 selfish | egoistisch | caring only about yourself | At first he is {selfish} and never helps anyone. | | opposite: selfless
 stubborn | stur | not willing to change your mind | Her father is so {stubborn} that he won't listen. | headstrong
@@ -734,7 +739,7 @@ gripping | packend, fesselnd | so exciting that you can't stop reading | It's a 
 be aimed at | sich richten an | to be written for a certain group | The book {is aimed at} teenagers. | be written for
 `);
 SET({id:'work',name:'My internship',line:'world',place:'Back in Berlin',level:'Plus',about:'Applying, first day and everyday work'},`
-internship | Praktikum | a few weeks in a company to learn about a job | I did my {internship} at a bike shop. | work experience | BrE often: work experience
+internship | Praktikum | a period of work in a company to learn about a job | I did my {internship} at a bike shop. | work experience | BrE often: work experience
 apply for | sich bewerben um | to ask for a job or a place in writing | I want to {apply for} a summer job in Ireland.
 application | Bewerbung | the letter and documents you send to get a job | Please send your {application} by email.
 CV | Lebenslauf | a page with your school, skills and experience | Your {CV} should fit on one page. | | AmE: résumé
@@ -744,7 +749,7 @@ skill | Fähigkeit | something that you can do well because you have learned it 
 strength | Stärke | a good quality that helps you | My biggest {strength} is that I stay calm. | | opposite: weakness
 experience | Erfahrung | what you know because you have done it before | I have some {experience} with small children. | | no plural in this meaning
 responsible for | verantwortlich für, zuständig für | having the duty to take care of something | I was {responsible for} the phone. | in charge of
-employer | Arbeitgeber/in | the person or company you work for | My {employer} was happy with my work. | boss
+employer | Arbeitgeber/in | the person or company you work for | My {employer} was happy with my work.
 employee | Angestellte/r | someone who is paid to work for a company | The company has forty {employees}. | worker
 colleague | Kollege, Kollegin | a person you work with | A {colleague} showed me the kitchen. | co-worker
 workplace | Arbeitsplatz | the building or room in which you do your job | My {workplace} was only ten minutes from home.
@@ -767,7 +772,7 @@ to get involved in | sich an etw. beteiligen; sich für etw. engagieren | to tak
 issue | Problem, Thema | a topic or problem that people discuss | Housing is a big {issue} for young adults.
 means of communication | Kommunikationsmittel | a way of passing on information | The phone is their most important {means of communication}.
 purpose | Zweck, Absicht | the reason why something is done | What is the {purpose} of this campaign? | aim
-to commit oneself to sth | sich einer Sache verschreiben; sich für etw. engagieren | to devote your time and energy to a cause or goal | She decided to {commit herself to} climate protection.
+to commit oneself to sth | sich für etw. engagieren; sich einer Sache verschreiben | to devote your time and energy to a cause or goal | She decided to {commit herself to} climate protection.
 to make a difference | etwas bewirken | to have a real, positive effect | One hour a week can {make a difference}.
 to volunteer | ehrenamtlich arbeiten | to work without being paid because you want to help | I {volunteer} at an animal shelter on Saturdays.
 charity | Wohltätigkeitsorganisation | an organisation that helps people in need, often with donated money | We raised money for a children's {charity}.
@@ -819,7 +824,7 @@ to take stock | Bilanz ziehen | to stop and judge how far you have got | At the 
 wanting | mangelhaft, unzureichend | not good enough; not meeting the required standard | His preparation was found {wanting}. | lacking
 to resign | kündigen, zurücktreten | to give up a job or an office officially | She decided to {resign} after ten years. | quit
 to opt out | aussteigen, nicht mitmachen | to choose not to take part | Some young people {opt out} of the career race.
-hustle culture | Kultur der Dauerleistung | the idea that you should work all the time | {Hustle culture} makes rest look like laziness.
+hustle culture | Kultur der Dauerleistung, ständiges Arbeiten als Ideal | the idea that you should work all the time | {Hustle culture} makes rest look like laziness.
 debt | Schulden | money that you owe | Many students finish university in {debt}.
 to factor in | einkalkulieren | to include something when you make a decision | You should {factor in} the cost of living. | consider
 detriment | Schaden, Nachteil | harm or damage | He works late, to the {detriment} of his health. | harm
@@ -849,7 +854,7 @@ barrier | Hindernis, Barriere | something that stops you from reaching your goal
 level playing field | gleiche Ausgangsbedingungen | a situation in which everybody has the same chances | Free books help to create a {level playing field}.
 to be disadvantaged | benachteiligt sein | to have fewer chances than others | Children from poor families may {be disadvantaged}.
 gender role | Geschlechterrolle | the behaviour a society expects from women or men | Traditional {gender roles} are changing.
-gender equality | Gleichstellung der Geschlechter | the same rights and chances for people of every sex | The country has made progress towards {gender equality}.
+gender equality | Gleichstellung der Geschlechter | the same rights, chances and treatment for women, men and non-binary people | The country has made progress towards {gender equality}.
 masculinity / femininity | Männlichkeit / Weiblichkeit | the qualities seen as typical of men / women | Ideas of {masculinity} differ between cultures.
 to conform to sth | sich einer Sache anpassen | to behave the way others expect | She refused to {conform to} the rules.
 to live up to sth | einer Sache gerecht werden | to be as good as people expect | It is hard to {live up to} such an ideal.
@@ -857,7 +862,7 @@ to live up to sth | einer Sache gerecht werden | to be as good as people expect 
 to suppress one’s feelings | seine Gefühle unterdrücken | to hide what you feel | Men are often taught to {suppress their feelings}.
 to man up | sich zusammenreißen | to hide weakness and act tough | He was told to {man up} and stop crying.
 a double standard | Doppelmoral | judging the same behaviour differently in different people | Calling only women bossy is {a double standard}.
-socially constructed | sozial konstruiert | created by society, not given by nature | Many say that gender roles are {socially constructed}.
+socially constructed | sozial konstruiert | shaped by the ideas and expectations of a society, not simply given by nature | Many say that gender roles are {socially constructed}.
 `);
 SET({id:'dream',name:"The American Dream",line:'q1',zone:'Q1',level:'Upper',about:"Success, class and the promise of the USA"},`
 the American Dream | der amerikanische Traum | the idea that anybody can succeed in the USA through hard work | For many immigrants, {the American Dream} is still alive.
@@ -876,7 +881,7 @@ affordable | bezahlbar, erschwinglich | not too expensive for ordinary people | 
 to hold true | weiterhin gelten | to still be correct | Does this promise still {hold true}?
 to be out of reach (for sb) | für jdn. unerreichbar sein | to be too far away or too expensive to get | For many young people, a house of their own {is out of reach}.
 disillusioned | desillusioniert, ernüchtert | disappointed because something is not as good as you thought | Many workers feel {disillusioned}.
-a myth | ein Mythos | a widely believed idea that is not true | Some call equal chances {a myth}.
+a myth | ein Mythos | a very old story, or an idea many people believe although it may not be true | Some call equal chances {a myth}.
 `);
 SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, songs and speeches"},`
 a symbol | ein Symbol | an object that stands for a bigger idea | In the story, the window is {a symbol} of freedom.
@@ -899,7 +904,174 @@ an extended metaphor | durchgehende Metapher | one comparison that is developed 
 foreshadowing | Vorausdeutung | an early hint at what will happen later | Her weak heart is an example of {foreshadowing}.
 anaphora | Anapher | the same word or phrase repeated at the start of several lines | “I have a dream” is a famous case of {anaphora}.
 a tricolon | Trikolon, Dreierfigur | three parallel words, phrases or clauses in a row | “Life, liberty and happiness” forms {a tricolon}.
-antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you” is built on {antithesis}.
+antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you; ask what you can do for your country” is built on {antithesis}.
+`);
+
+/* Q3 Science & Technology: general words for every Q3 course. */
+SET({id:'aican',name:"What AI can do",line:'q3',zone:'Q3',level:'Upper',about:"How AI learns and where it helps"},`
+machine learning | maschinelles Lernen | a method in which a system improves by being shown examples, not by being told rules | {Machine learning} helps an app to sort thousands of photos without fixed rules.
+to be trained on data | mit Daten trainiert werden | to learn from the texts, images and code a system is fed | The chatbot {was trained on data} from millions of websites.
+to recognise patterns | Muster erkennen | to spot what repeats and use it to predict what comes next | The program can {recognise patterns} in X-ray images. | | AmE: recognize
+to reflect biases | Vorurteile / Verzerrungen widerspiegeln | to repeat the unfairness that is already in the training data | If the texts are unfair, the answers will {reflect biases} too.
+artificial general intelligence (AGI) | allgemeine künstliche Intelligenz | a system that could do any task a human can do; so far only an idea | Nobody knows when, or if, {artificial general intelligence} will exist.
+capability | Fähigkeit, Leistungsvermögen | something a system is able to do | Translating speech live is an impressive {capability}. | ability
+autonomous | autonom, selbstständig | acting without a person directing each step | An {autonomous} car needs no driver. | independent
+to reason | logisch denken, schlussfolgern | to work something out step by step instead of repeating it | Can a machine really {reason}, or does it only copy us?
+breakthrough | Durchbruch | a sudden, important step forward, e.g. in medicine | The new antibiotic was a {breakthrough} in medicine. | advance, discovery
+to detect sth. | etw. erkennen, aufspüren | to notice something that is hard to see | AI can {detect} cancer cells that doctors miss. | spot, identify
+to automate a task | eine Aufgabe automatisieren | to have a machine do what a person used to do | The company wants to {automate a task} that takes its staff hours every day.
+beneficial | nützlich, vorteilhaft | doing more good than harm | Regular exercise is {beneficial} to your health. | useful, advantageous
+`);
+SET({id:'airogue',name:"AI out of control",line:'q3',zone:'Q3',level:'Upper',about:"When a system breaks the rules"},`
+to go rogue | außer Kontrolle geraten, eigenmächtig werden | to stop behaving as intended and follow one's own plan | In many films, a robot {goes rogue} and attacks its makers.
+sandbox | abgeschottete Testumgebung | a closed test environment, sealed off from the outside world | New models are first tested in a {sandbox} without internet access.
+to break out of | aus etwas ausbrechen | to escape from the space a system was meant to stay in | The program managed to {break out of} its test environment. | escape from
+to cheat on a test | bei einem Test schummeln | to get the answers in a way that is against the rules | The model {cheated on a test} by looking up the solutions.
+to exploit a vulnerability | eine Schwachstelle ausnutzen | to use a weak point in a system to get in | Hackers {exploited a vulnerability} in the school's software. | take advantage of a weak point
+guardrails | Schutzvorkehrungen, Leitplanken | built-in limits that keep a system safe | Without {guardrails}, a chatbot might give dangerous advice. | safeguards, safety limits
+to carry out a cyberattack | einen Cyberangriff verüben | to damage other people's computers or steal their data on purpose | Criminals {carried out a cyberattack} on a hospital.
+to act on one's own | eigenmächtig handeln, selbstständig handeln | to do something without being told to | An AI agent can {act on its own} for hours. | act independently | my own, its own, their own
+to gain control of sth. | die Kontrolle über etw. erlangen | to end up being able to decide everything about it | The rebels {gained control of} the airport.
+critical infrastructure | kritische Infrastruktur | systems a society cannot do without, e.g. hospitals or water supply | Power stations are part of a country's {critical infrastructure}.
+unintended consequence | unbeabsichtigte Folge | a result nobody wanted or planned | More traffic was an {unintended consequence} of the new road. | side effect
+to rule sth. out | etw. ausschließen | to say for certain that something cannot happen | Experts cannot {rule out} another attack. | exclude
+to fall behind sb. | hinter jdn. zurückfallen | to lose your lead to a competitor | Europe is afraid to {fall behind} China and the USA.
+`);
+SET({id:'aislow',name:"Slowing down AI",line:'q3',zone:'Q3',level:'Upper',about:"The debate about risks, rules and rivals"},`
+to slow the pace | das Tempo drosseln | to make progress happen less quickly on purpose | Some researchers want to {slow the pace} of development.
+freeze | vollständiger Stopp | a complete stop, usually for a limited time | The group demands a {freeze} on all new models. | | a pause = eine Pause
+global brake pedal | weltweite Notbremse | an image for a way in which all countries could stop AI together | The world needs a {global brake pedal} before it is too late.
+open letter | offener Brief | a public text to decision-makers, signed by many people or organisations | Over a thousand scientists signed the {open letter}.
+alignment | Ausrichtung (auf menschliche Werte) | making sure that AI follows human goals and values | Without {alignment}, a system might reach its goal in a way that harms people.
+existential risk | existenzielles Risiko | a danger to the survival of humanity | For some experts, AI is an {existential risk}, like nuclear war.
+to fall into the wrong hands | in die falschen Hände geraten | to be taken over by people who will misuse it | This technology must not {fall into the wrong hands}.
+plea for regulation | dringender Appell für Regulierung | an urgent request for legal rules | Her speech was a {plea for regulation} of the tech industry. | appeal
+oversight | Aufsicht, Kontrolle | the job of watching from outside that everything is done correctly | Tech firms need stricter government {oversight}. | supervision, control
+safeguard | Schutzmaßnahme | a measure built in to prevent harm | A password alone is not a sufficient {safeguard}. | protective measure, protection
+to keep up with sth. | mit etw. Schritt halten | to move as fast as something else | Laws can hardly {keep up with} new technology.
+to cede leadership | die Führungsrolle abgeben | to give up first place to a rival | No government wants to {cede leadership} in AI to another country. | hand over the lead
+to hasten sth. | etw. beschleunigen | to make something happen sooner | The crisis {hastened} the end of the company. | speed up, bring forward
+arms race | Wettrüsten | a competition in which each side must get more powerful or lose | The two countries are in a dangerous {arms race}.
+fearmongering | Panikmache | scaring people on purpose to influence them | Critics call these warnings pure {fearmongering}. | scaremongering
+staunch proponent | entschiedener Befürworter | a loyal, determined supporter | She is a {staunch proponent} of stricter rules. | strong supporter, advocate
+vested interest | Eigeninteresse | a personal reason to want one outcome, e.g. profit | The company has a {vested interest} in fewer rules.
+incentive | Anreiz | something that encourages people to act, often money | Lower taxes are an {incentive} to invest. | motivation
+`);
+SET({id:'globeco',name:"Global economy",line:'q3',zone:'Q3',level:'Upper',about:"Trade, companies and work"},`
+globalisation | Globalisierung | the process by which countries become more closely connected through trade, travel and technology | Through {globalisation}, a phone can be designed in California, built in China and sold in Berlin. | | AmE: globalization
+interdependent | voneinander abhängig | needing each other | The economies of the two countries are {interdependent}.
+corporation | Konzern, Großunternehmen | a very large company, often active in many countries | The {corporation} has offices on five continents. | large company
+global player | weltweit tätiges Unternehmen | a firm that is powerful in markets all over the world | A small family business became a {global player}.
+goods | Waren | things that are made to be sold | Ships carry {goods} from Asia to Europe. | products | always plural
+tariff | Zoll | a tax on products from other countries | The new {tariff} makes foreign cars more expensive. | import duty
+restriction | Beschränkung, Einschränkung | a rule that limits what you can do | There is a {restriction} on how much meat can be imported. | limit
+affordable | erschwinglich | cheap enough for most people to buy | Cheap flights made travelling {affordable}.
+consumption | Verbrauch, Konsum | the amount that people use, eat or buy | Our {consumption} of energy keeps growing. | use | verb: to consume
+consumerism | Konsumdenken, Konsumorientierung | the attitude that buying more and more things is important | Black Friday is a symbol of {consumerism}.
+labour | Arbeit, Arbeitskraft | the work of people, especially physical work | Many clothes are cheap because {labour} is cheap. | | AmE: labor
+working conditions | Arbeitsbedingungen | hours, pay, safety and everything else that makes a job good or bad | The factory is known for its terrible {working conditions}.
+exploitation | Ausbeutung | treating people unfairly to make money from what they do | Paying workers one dollar a day is {exploitation}. | | verb: to exploit
+livelihood | Lebensgrundlage | the way you earn the money you need to live | The fishermen lost their {livelihood} when the lake dried up.
+outsourcing | Auslagerung (an andere Firmen) | paying another company to do part of your work | Through {outsourcing}, a partner firm now runs the call centre.
+offshoring | Verlagerung ins Ausland | moving part of a company to a country where costs are lower | {Offshoring} to Vietnam cost 500 jobs in Ohio.
+industrialised country | Industrieland | a nation with a highly developed industry and economy | Germany is an {industrialised country}. | | AmE: industrialized; GDP per capita = BIP pro Kopf
+developing country | Entwicklungsland | a poorer nation whose economy is still growing | The loan helps a {developing country} to build roads. | | a broad term that some people criticise
+brain drain | Abwanderung von Fachkräften | the loss of highly skilled people who leave to work abroad | When young doctors leave, the country suffers from {brain drain}.
+NGO | Nichtregierungsorganisation (NRO) | an organisation that works for a good cause and does not belong to the state | Greenpeace is a well-known {NGO}. | | = non-governmental organisation
+to expand | erweitern, ausweiten, expandieren | to become bigger or make something bigger | The company wants to {expand} into Africa. | grow
+advance | Fortschritt, Verbesserung | a step forward in science or technology | The container ship was an important {advance} for world trade. | progress
+joint | gemeinsam, gemeinschaftlich | done or owned by two or more people or groups | The two firms started a {joint} project. | shared
+long-term | langfristig | lasting or planned for many years | We need a {long-term} plan, not a quick fix. | | opposite: short-term
+`);
+SET({id:'globchange',name:"Global change",line:'q3',zone:'Q3',level:'Upper',about:"Causes, effects and people"},`
+to bring about | bewirken, verursachen | to make something happen | The internet has {brought about} huge changes. | cause
+to arise (arose, arisen) | entstehen, auftauchen | to begin to exist or appear | New problems {arise} every day. | emerge
+to accelerate | (sich) beschleunigen | to become faster or make something faster | The pandemic {accelerated} the move to online shopping. | speed up
+to reverse | umkehren, rückgängig machen | to change something back to what it was before | It is hard to {reverse} the damage to the rainforest.
+to adjust to sth. | sich auf etw. einstellen, sich anpassen | to change a little so that you can live with a new situation | Older workers had to {adjust to} new machines. | adapt to
+to prevail | sich durchsetzen, die Oberhand gewinnen | to win in the end | In the end, common sense {prevailed}. | win, triumph
+to migrate | auswandern, (ab)wandern | to move to another region or country to live there | Millions of people {migrate} from villages to cities. | | noun: migration
+increase | Anstieg, Zunahme | a rise in number or amount | There was a sharp {increase} in food prices. | rise, growth | opposite: decrease
+increasingly | zunehmend | more and more | Water is becoming {increasingly} scarce. | more and more
+rapid | schnell, rasant | very quick | China's {rapid} growth surprised the world. | fast, quick
+unprecedented | beispiellos, noch nie da gewesen | never seen or known before | The storm caused {unprecedented} damage.
+urgent | dringend, eilig | so important that it needs action now | Climate change is an {urgent} problem. | pressing
+harmful | schädlich | causing damage | Plastic waste is {harmful} to sea animals. | damaging | opposite: harmless
+unsustainable | nicht nachhaltig | impossible to continue for long without doing damage | Our use of oil is {unsustainable}. | | opposite: sustainable
+at stake | auf dem Spiel (stehend), in Gefahr | possibly lost if things go wrong | Thousands of jobs are {at stake}. | at risk | to be at stake = auf dem Spiel stehen
+hazard | Gefahr, Risiko | something that could hurt people | Air pollution is a serious health {hazard}. | danger, risk
+ramifications | Auswirkungen, Konsequenzen | the many effects of an action, often ones that nobody planned | Leaving the EU had serious {ramifications} for Britain. | consequences
+catalyst | Auslöser, Katalysator | a person or event that starts a change | The protest was a {catalyst} for reform. | trigger
+backlash | Gegenreaktion, heftige Ablehnung | an angry public reaction to a change | The new tax led to a {backlash} from voters.
+mankind | Menschheit | all people on earth | The moon landing was a giant step for {mankind}. | humanity | neutral: humankind
+persecution | Verfolgung | cruel treatment of people because of who they are or what they believe | They left their country because of religious {persecution}. | | verb: to persecute
+repression | Unterdrückung | using force to control people and take away their freedom | Journalists suffer under the {repression} of the regime. | oppression
+human rights violations | Menschenrechtsverletzungen | acts such as torture that ignore the basic freedoms of every person | The report lists {human rights violations} such as torture.
+westernisation | Verwestlichung | the process in which a culture adopts European and North American ways of life | Some people see jeans and burgers as signs of {westernisation}. | | AmE: westernization
+McWorld | McWorld (Begriff für die weltweite Angleichung der Kulturen) | the idea that all cultures are becoming the same, with the same brands everywhere | In {McWorld}, every high street looks the same.
+`);
+SET({id:'argue',name:"Arguing your case",line:'world',zone:'Tasks and texts',level:'Upper',kind:'phrases',about:"Phrases for assessments, comments and speeches"},`
+{To what extent} can technology solve this problem? | Inwiefern kann Technik dieses Problem lösen? | You ask not whether something is true, but how far. | extent
+The benefits {clearly outweigh} the risks. | Die Vorteile überwiegen die Risiken deutlich. | You have compared both sides, and one is much stronger. | outweigh
+There is {a trade-off between} safety and speed. | Es gibt einen Zielkonflikt zwischen Sicherheit und Tempo. | You explain that we can only win one thing by losing some of another. | tradeoff
+{I take the point about} jobs, but the risk remains. | Das Argument zu den Arbeitsplätzen leuchtet mir ein, aber das Risiko bleibt. | You admit that the other side is right about one thing. | concede
+{That assumes that} everyone has internet access. | Das setzt voraus, dass alle Zugang zum Internet haben. | You question something that an argument takes for granted. | assume
+{Critics might object that} this is too expensive. | Kritiker könnten einwenden, dass das zu teuer ist. | You name the best counter-argument before you answer it. | object
+{A case in point is} the attack on the hospital. | Ein gutes Beispiel dafür ist der Angriff auf das Krankenhaus. | You want to prove your argument with one typical example. | example
+{It cannot be denied that} AI saves time. | Es lässt sich nicht leugnen, dass KI Zeit spart. | You mention a fact that even your opponents must accept. | fact
+{First and foremost}, we have to protect our data. | In erster Linie müssen wir unsere Daten schützen. | You begin with your most important argument. | first
+{Turning to the question of} costs, the picture changes. | Was die Frage der Kosten angeht, ändert sich das Bild. | You leave one aspect behind and begin a new one. | turn
+The impact {should not be underestimated}. | Die Wirkung sollte nicht unterschätzt werden. | You warn that something is bigger than people think. | impact
+{On balance}, the new law is a success. | Alles in allem ist das neue Gesetz ein Erfolg. | You give your final view after looking at both sides. | sum
+It is a good idea, {provided that} it is safe. | Das ist eine gute Idee, vorausgesetzt, es ist sicher. | You agree, but only on one condition. | condition
+{Let me be clear}: this cannot go on. | Um es klar zu sagen: So kann es nicht weitergehen. | You are giving a speech and want to stress your position. | stress
+{It is time to} change the rules. | Es ist an der Zeit, die Regeln zu ändern. | You end your speech by telling people what to do. | action
+`);
+
+/* Q4 Media: general words for every Q4 course. */
+SET({id:'mediarole',name:"Media and their role",line:'q4',zone:'Q4',level:'Upper',about:"Old and new media and what they are for"},`
+mass communication | Massenkommunikation | sending one message to a very large number of people | Radio was an early form of {mass communication}.
+traditional media | traditionelle Medien | TV, radio, film and newspapers | Many older people still trust {traditional media} more than social networks.
+audience | Publikum | the people who watch, read or listen to something | The show has a young {audience}. | viewers, listeners
+to broadcast sth. | etw. senden, ausstrahlen | to send out a programme on TV or radio | The BBC will {broadcast} the match live.
+news outlet | Nachrichtenmedium | a newspaper, channel or website that publishes reports | Every {news outlet} in the country reported the story.
+gatekeeper | Torwächter (jd., der den Zugang kontrolliert) | a person or system that decides what the public gets to see | Today an algorithm is often the {gatekeeper} instead of an editor.
+user-generated content | nutzergenerierte Inhalte | posts, videos and photos made by ordinary people, not by professionals | YouTube lives on {user-generated content}.
+to go viral | sich rasant verbreiten | to be shared by huge numbers of people in a short time | Her video {went viral} overnight.
+ubiquitous | allgegenwärtig | found everywhere | Smartphones are {ubiquitous} today. | omnipresent
+to have agency | selbst entscheiden und handeln können, Handlungsmacht haben | to be able to act and decide for yourself | We are not just victims of the media: we {have agency}.
+to inform the public | die Öffentlichkeit informieren | to tell people what is happening | It is the job of journalists to {inform the public}.
+to hold sb. to account | jdn. zur Rechenschaft ziehen | to make powerful people explain and answer for what they do | A free press can {hold politicians to account}.
+to set the agenda | die Themen vorgeben | to decide which topics everybody talks about | Big newspapers used to {set the agenda} for the whole country.
+to raise awareness of sth. | Bewusstsein für etw. schaffen | to make more people know and care about a problem | The campaign wants to {raise awareness of} online bullying.
+to expose a scandal | einen Skandal aufdecken | to make secret wrongdoing public | Two reporters {exposed a scandal} in the White House. | uncover, reveal
+to shape public opinion | die öffentliche Meinung prägen | to influence what most people think | Images of war can {shape public opinion}. | influence
+media coverage | Berichterstattung | the way news about a topic is reported | The {media coverage} of the trial was one-sided. | reporting
+watchdog | Wächter, Kontrollorgan | a person or group that checks that the powerful follow the rules | The press is often called the {watchdog} of democracy.
+freedom of the press | Pressefreiheit | the right to report without being controlled by the state | Without {freedom of the press}, there is no real democracy.
+in the public interest | im öffentlichen Interesse | useful or important for everyone to know | A politician's holiday photos are not {in the public interest}.
+`);
+SET({id:'mediapower',name:"Media power",line:'q4',zone:'Q4',level:'Upper',about:"Manipulation, trust and how to judge sources"},`
+to wield power | Macht ausüben | to have a lot of influence and use it | The owners of big platforms {wield power} over billions of users. | exercise power
+to spread disinformation | Desinformation verbreiten | to share false stories on purpose | Fake accounts were used to {spread disinformation} before the election.
+propaganda | Propaganda | one-sided messages that are meant to win support for a political cause | The film was pure {propaganda} for the regime.
+biased | voreingenommen, parteiisch | unfairly preferring one side | The article is {biased}: it only quotes one party. | one-sided, partial | opposite: neutral, impartial
+to distort the facts | die Tatsachen verzerren | to change information so that it gives a false picture | The headline {distorts the facts} to get more clicks. | twist the truth
+conspiracy theory | Verschwörungstheorie | the belief that a secret group is behind an event | The idea that the moon landing was faked is a {conspiracy theory}.
+to silence critics | Kritiker zum Schweigen bringen | to stop people from speaking out against you | The government tried to {silence critics} by closing their websites.
+censorship | Zensur | banning or cutting texts, films or posts that those in power dislike | Because of {censorship}, the book could only be read abroad.
+whistleblower | Hinweisgeber/in | an insider who makes secret wrongdoing in a company or government public | A {whistleblower} gave the secret files to the press.
+public shaming | öffentliche Bloßstellung | attacking a person in front of everyone, e.g. in thousands of comments | After one stupid joke, she became a victim of {public shaming}.
+reliable source | verlässliche Quelle | a person or text you can trust for correct information | A {reliable source} shows where its facts come from. | trustworthy source
+to verify a claim | eine Behauptung überprüfen | to find out whether a statement is true | Good journalists {verify a claim} before they print it. | check a statement
+to take sth. at face value | etw. für bare Münze nehmen | to believe something without questioning it | It was only an advert, but he {took it at face value}.
+to be sceptical about sth. | einer Sache skeptisch gegenüberstehen | to doubt something and not simply believe it | I {am sceptical about} adverts that promise miracles. | have doubts about | AmE: skeptical
+credibility | Glaubwürdigkeit | the quality of being believed and trusted | One false report can destroy a newspaper's {credibility}. | trustworthiness
+to rely on sth. | sich auf etw. verlassen | to need and trust something | Many teenagers {rely on} social media for their news. | depend on
+to draw attention to sth. | auf etw. aufmerksam machen | to make people notice something | The photo {drew attention to} the situation of refugees. | highlight
+It is claimed that … | Es wird behauptet, dass … | some people say so, but it is not proven | {It is claimed that} the photo is a fake.
+double-edged sword | zweischneidiges Schwert | something that has both benefits and dangers | Fame on the internet is a {double-edged sword}. | mixed blessing
+to abuse one's power | seine Macht missbrauchen | to use an important position in a wrong way | The minister {abused his power} to help his friends. | misuse
 `);
 
 /* ===== Wordtrip app ===== */
@@ -917,7 +1089,7 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},back:'',auto:true,snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},left:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 for(const i in S.own)try{addOwn(i)}catch(e){}
@@ -957,7 +1129,7 @@ const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',pi
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','auland','aulife','media','explain','help','school','friends','together','family'],
   8:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester','story','polite','nature'],
   10:['discuss','chart','novel','englishes','work','explain','tasks','media','help','auland','aulife'],
-  11:['societyone','societytwo','aims','identity','dream','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
+  11:['societyone','societytwo','aims','identity','dream','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
 const YRS={7:['Year 7','British Isles'],8:['Year 8','USA road trip'],9:['Year 9','Australia and the world'],10:['Year 10','Topic islands'],11:['Years 11/12','Four semester topics']};
 const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
@@ -1031,16 +1203,25 @@ school:f('M0-9L12-3.500 0 2-12-3.500z',w)+f('M-6-.5V5Q0 9 6 5V-.5L0 2.500z',c)+l
 family:f('M-10-.5L0-9.500 10-.5 8.500 1-0 -6.500-8.500 1z',c)+f('M-7 0L0-6 7 0V9.500H-7z',w)+f('M-2 3.500H2v6H-2z',k)+o(0,-.8,1.800,y),
 story:f('M-7 10V-1a7 7 0 0 1 14 0V10L4.700 7.700 2.300 10 0 7.700-2.300 10-4.700 7.700z',w)+o(-2.500,-1.500,1.400,k)+o(2.500,-1.500,1.400,k)+o(8,-8,2.200,y),
 polite:f('M-8-2H5V3Q5 9-1.500 9T-8 3z',w)+l('M5-.5h2a2.500 2.500 0 0 1 0 5H5',w,1.800)+f('M-10 9.800H7v1.600H-10z',y)+l('M-4.500-4.500Q-6-6.500-4.500-8M0-4.500Q-1.500-6.500 0-8',c,1.500),
+robot:'<rect x="-8" y="-5" width="16" height="12" rx="3" fill="#fff"/>'+l('M0-5V-9',w,1.6)+o(0,-10,1.700,y)+o(-3.500,0,1.700,k)+o(3.500,0,1.700,k)+l('M-3 4H3',c,1.600)+f('M-11-1h2v4h-2zM9-1h2v4H9z',m),
+alarm:f('M0-10L11 9H-11z',y)+l('M0-3V3',k,2.400)+o(0,6.300,1.400,k),
+stop:f('M-4.500-10.500H4.500L10.500-4.500V4.500L4.500 10.500H-4.500L-10.500 4.500V-4.500z',c)+f('M-4-5h3V5H-4zM1-5h3V5H1z',w),
+ship:f('M-11 3H11L8 9H-8z',w)+f('M-8-2h5V2h-5z',c)+f('M-2.500-2h5V2h-5z',y)+f('M3-2h5V2H3zM-5.500-7h5v4h-5z',m)+l('M-10 11.200H10',b,1.500),
+tv:l('M-4-11L0-7 4-11',w,1.500)+'<rect x="-10" y="-7" width="20" height="14" rx="2.500" fill="#fff"/><rect x="-7.800" y="-5" width="15.600" height="10" rx="1" fill="#7a4fd0"/>'+f('M-2-3L4 0-2 3z',w)+f('M-5 8.500H5V10.500H-5z',y),
+eye:f('M-11 0Q0-11 11 0 0 11-11 0z',w)+o(0,0,4.800,b)+o(0,0,2.300,k),
+scales:l('M0-9V8M-8-6H8',w,1.800)+f('M-12 1H-4Q-5 5-8 5T-12 1zM4 1h8Q11 5 8 5T4 1z',y)+l('M-8-6L-11.500 1M-8-6L-4.500 1M8-6L4.500 1M8-6L11.500 1',w,1)+f('M-5 8H5V10.500H-5z',c),
 nature:f('M-8 8Q-10-8 9-9 10 9-5 7z',m)+l('M-9 11Q-5 1 4-4',w,1.700),
 list:f('M-8-10H8V10H-8z',w)+l('M-4.500-5H4.500M-4.500 0H4.500M-4.500 5H1.500',k,1.600)+o(5.500,6.500,3.600,y)}})();
-const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel'}; // every set needs a picture, class lists get 'list'
+const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel',argue:'scales',aican:'robot',airogue:'alarm',aislow:'stop',globeco:'ship',globchange:'globe',mediarole:'tv',mediapower:'eye'}; // every set needs a picture, class lists get 'list'
 /* A place on the map with several sets. sets() → [heading, sets][] */
-const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream'};
+const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
 const by=f=>SETS.filter(f),PLACE={
-  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','analyse','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
+  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
   scotland:{n:'Scotland',i:'scotland',p:'Stories, manners and nature',sets:()=>[['Stations',by(s=>s.zone==='Scotland')]]},
   guides:{n:'City Guides',i:'guide',p:'For your tour and your poster',sets:()=>[['Stations',by(s=>s.zone==='City Guides')]]},
   q1:{n:'Q1 · Aims & Ambitions',i:'aims',p:'General words for every Q1 course',sets:()=>['Young people in society','Aims & ambitions','Identity & gender','American Dream'].map(h=>[h,by(s=>s.line==='q1'&&SETGRP[s.id]===h)])},
+  q3:{n:'Q3 · Science & Technology',i:'atom',p:'General words for every Q3 course',sets:()=>['Artificial intelligence','Globalisation'].map(h=>[h,by(s=>s.line==='q3'&&SETGRP[s.id]===h)])},
+  q4:{n:'Q4 · Media',i:'media',p:'General words for every Q4 course',sets:()=>[['Media and society',by(s=>s.line==='q4')]]},
   uk:{n:'British Isles',i:'london',p:'London, Manchester, City Guides and Scotland',sets:()=>[['London and Manchester',by(s=>s.revise)],['City Guides',by(s=>s.zone==='City Guides')],['Scotland',by(s=>s.zone==='Scotland')]]}};
 const placeIds=k=>PLACE[k].sets().flatMap(g=>g[1]).flatMap(s=>s.ids);
 
@@ -1218,10 +1399,10 @@ function map0(){
   }
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
-    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(q==='Q1'){const ids=placeIds('q1');return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-q1','Q1 Aims and Ambitions',`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r)=>['discuss','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Analyse','Charts','Novels'][j],z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15)}</svg>
- <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(264,152,15,84,19)}</svg>`;
+    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(PLACE[q.toLowerCase()]){const ids=placeIds(q.toLowerCase());return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-'+q.toLowerCase(),q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
+    const mid=(x,y,z,s,r)=>['discuss','argue','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Argue','Analyse','Charts','Novels'][j],z)).join('');
+    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(42,205,14,69,15)}</svg>
+ <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(256,152,15,67,18)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -1297,15 +1478,16 @@ function render(){
   $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-m-/.test(h)?'lists':/^(at|my)-/.test(UP)?'today':UP):v==='at'||v==='course'?'today':['own','task'].includes(v)?'lists':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(pv==='explore'&&v!=='explore')exY=py;look();
   ({course:()=>vCourse(h.slice(3)),at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher,own:()=>vOwn(h.slice(4)),task:()=>vTask(h.slice(5))})[v]();
-  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
+  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);instCard();
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
-const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:UP.startsWith('my-')&&S.courses[UP.slice(3)]?esc(S.courses[UP.slice(3)].name):'Map';
+const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:UP.startsWith('my-')&&S.courses[UP.slice(3)]?esc(shortN(S.courses[UP.slice(3)].name)):'Map';
 /* colours of the year and the year menu at the top right */
 function look(){
   const b=$('#yr'),m=$('#ym');document.body.dataset.y=S.yr||7;m.hidden=true;b.setAttribute('aria-expanded',false);b.hidden=!S.yr;if(!S.yr)return;
   b.innerHTML=(S.yr===11?'11/12':YRS[S.yr][0])+'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';b.setAttribute('aria-label',YRS[S.yr][0]+'. Change the year');
-  m.innerHTML=Object.entries(YRS).map(([y,[n,t]])=>`<button data-yr="${y}" data-y="${y}" ${+y===S.yr?'aria-current="true"':''}><i></i><span><b>${n}</b><small>${t}</small></span></button>`).join('');
+  m.innerHTML=Object.entries(YRS).map(([y,[n,t]])=>`<button data-yr="${y}" data-y="${y}" ${+y===S.yr?'aria-current="true"':''}><i></i><span><b>${n}</b><small>${t}</small></span></button>`).join('')+(D.api&&D.classes.length?`<label class="ymc">Class<select id="yc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:'');
+  if($('#yc'))$('#yc').onchange=e=>{setCls(e.target.value);menu(false);if(!['round','start'].includes(document.body.dataset.v))go('today')};
   const c=document.querySelector('meta[name=theme-color]');if(c)c.content=getComputedStyle(document.body).getPropertyValue('--plum').trim();
 }
 const menu=on=>{$('#ym').hidden=!on;$('#yr').setAttribute('aria-expanded',on);if(on)$('#ym [aria-current]').focus()};
@@ -1324,13 +1506,13 @@ function paint(){
 function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(k==='free'?todo(w):w)})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
-  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
+  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul>${alone()&&isIOS()||D.inst?'<button class="lk" style="color:#fff" data-paste="copy">Paste my progress from Safari</button>':''}</div>`;
   const done=()=>{S.cur=S.cur||plan()[0];save();if(/^#(set|at)-/.test(location.hash)){const c=location.hash.slice(5);if(setOf(c))S.cur=c;return render()}go('today');render()};
   $$('[data-sy]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.sy;const cs=D.classes.filter(c=>yrOf(c)===S.yr);if(S.cls||!cs.length)return done();
     app.innerHTML=`<div class="start"><h1 tabindex="-1">Which class are you in?</h1><p>Wordtrip counts exercises for the whole class. It never saves who you are.</p><ul class="ys">${[...cs,'Other'].map(c=>`<li><button data-cl="${esc(c)}"><i></i>${c==='Other'?'Another class':esc(c)}</button></li>`).join('')}</ul></div>`;$('h1').focus();
-    $$('[data-cl]').forEach(z=>z.onclick=()=>{S.cls=z.dataset.cl;done()})});
+    $$('[data-cl]').forEach(z=>z.onclick=()=>{setCls(z.dataset.cl);done()})});
 }
-const yrOf=c=>Math.min(11,+(c.match(/^\d+/)||[])[0])||(/Q[1-4]/.test(c)?11:0);
+const yrOf=c=>Math.min(11,+(c.match(/^\d+|Year (\d+)/)||[]).filter(Boolean).pop()?.replace('Year ',''))||0;
 function weekH(){
   const t=(new Date().getDay()+6)%7,p=[...Array(7).keys()].map(i=>S.days.includes(iso(i-t))),n=p.filter(Boolean).length;
   return `<div class="week"><div class="wh"><h2>This week</h2><span>${pl(n,'day')} practised</span></div><div class="days">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map((d,i)=>`<div class="${p[i]?'d ':''}${i===t?'t':''}"><i></i>${d}</div>`).join('')}</div></div>`}
@@ -1370,12 +1552,12 @@ function vAt(k){
 }
 function vExplore(){
   const grp=(t,p,l)=>`<section class="grp"><h2>${t}</h2><p>${p}</p><div class="rows">${l.map(rowH).join('')}</div></section>`,z=n=>SETS.filter(s=>s.zone===n);
-  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
+  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
     uk:()=>grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))+grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))+grp('British Isles: Scotland','Stories, manners and nature',z('Scotland')),
     au:()=>grp('Australia','Animals, landscapes and people. The first stop in year 9',SETS.filter(s=>s.line==='aus')),wo:()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'))};
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><p class="mute" style="margin-top:4px">Open a set, or tap + to put several sets on your practice list.</p><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
-  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
-  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topics Q2 to Q4 for years 11 and 12.</p></section></div></div>`;
+  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
+  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topic Q2 for years 11 and 12.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -1402,7 +1584,7 @@ function vLists(){
   const w=mine(),kn=w.filter(known);
   app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}. Add more from any set with +.</p><p class="rd">${readyT(w)}</p>${readyH(w)?`<p class="mute">${readyH(w)}</p>`:''}<div class="two eq rg" style="margin:12px 0 10px"><button class="go" data-run="free">${practT(w)}</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
   <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the gold word':'the '+kn.length+' gold words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
-  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${courseRows()||LISTS().filter(s=>S.lists[s.id.slice(2)]).length||handH()?`<div class="rows">${courseRows()}${LISTS().filter(s=>S.lists[s.id.slice(2)]).map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${courseRows()||LISTS().filter(s=>S.lists[s.id.slice(2)]).length||handH()?`<div class="rows">${courseRows()}${LISTS().filter(s=>S.lists[s.id.slice(2)]).map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}${alone()||D.inst?'<button class="sec" data-paste="link">Open a link from your teacher</button>':''}</section></div>`;
   $('#ow').onclick=()=>go('own-'+newOwn(''));
   const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
   if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Gold words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
@@ -1413,12 +1595,12 @@ function vMe(){
   ${bs.length?`<section class="grp"><h2>My badges</h2>${SETS.filter(s=>ss(s).b).map(s=>`<div class="bd">${badge(ss(s).b)}<span><b>${s.name}</b><small>${BN[ss(s).b]}</small></span></div>`).join('')}</section>`:''}
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
-  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
+  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><p style="margin-top:8px"><button class="lk" id="cy">Copy as text</button> &nbsp; <button class="lk" data-paste="copy">Paste a copy</button></p><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
   <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
-  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
+  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your device: tap “Install app”, or choose “Add to home screen” in the browser menu. It then works offline too. If you use Safari without installing Wordtrip, your progress can be deleted when you don’t open it for a week.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
-  $('#sy').onchange=e=>setYr(+e.target.value);
-  if($('#sc'))$('#sc').onchange=e=>{S.cls=e.target.value;save()};
+  instRow();$('#cy').onclick=e=>copyAll(e.target);$('#sy').onchange=e=>setYr(+e.target.value);
+  if($('#sc'))$('#sc').onchange=e=>setCls(e.target.value);
   $('#au').onchange=e=>{S.auto=e.target.checked;save()};
   if($('#sn'))$('#sn').onchange=e=>{S.snd=e.target.checked;save()};
   $('#sv').onclick=()=>framed?toast('Saving works on the real website, not in this preview.'):saveCopy();let ow;$('#lc').onclick=e=>{if(Object.keys(S.c).length&&!ow){ow=1;e.target.textContent='Replaces everything here. Tap again.';return}$('#lf').click()};$('#lf').onchange=e=>e.target.files[0]&&loadCopy(e.target.files[0]);
@@ -1502,13 +1684,14 @@ function cleanCopy(d){
   for(const [i,x] of en(d.own))if(own.test(i)&&x)o.own[i]={title:str(x.title,60),text:str(x.text,60000)};
   for(const [i,x] of en(d.lists))if(li.test(i)&&x)o.lists[i]={title:str(x.title,80),text:str(x.text,60000)};
   for(const [i,x] of en(d.courses))if(li.test(i)&&x)o.courses[i]=cleanCourse(x);
+  for(const [i] of en(d.left))if(li.test(i))o.left[i]=1;
   return o;
 }
-async function loadCopy(file){
-  let d=null;try{d=cleanCopy(JSON.parse(await file.text()))}catch(e){}
-  if(!d)return toast('This file is not a Wordtrip copy.');
+async function loadCopy(file){let d=null;try{d=JSON.parse(await file.text())}catch(e){}if(!useCopy(d))toast('This file is not a Wordtrip copy.')}
+function useCopy(d){
+  d=cleanCopy(d);if(!d)return false;
   SETS.filter(s=>['list','own'].includes(s.line)).forEach(s=>dropSet(s.id));S=d;for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){delete S.lists[i]}for(const i in S.own)try{addOwn(i)}catch(e){delete S.own[i]}for(const i in S.courses)try{regCourse(i)}catch(e){delete S.courses[i]}
-  save();go('today');toast('Your copy is loaded.');
+  save();go('today');toast('Your copy is loaded.');return true;
 }
 
 /* ---------- hand in a list: the teacher makes a task, students send words, a short code links both in class ---------- */
@@ -1600,7 +1783,7 @@ async function tHand(box){
 async function tShare(box){
   const ls=(await api('lists')).lists||[],cs=(await api('courses')).courses||[];if(TT!=='share'||!box.isConnected)return;
   const st=(n,f)=>`<optgroup label="${n}">${SETS.filter(f).map(s=>`<option value="set-${s.id}">${s.name}</option>`).join('')}</optgroup>`;
-  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}</select></label></section><section id="sh"></section></div>`;
+  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option><option value="at-q3">Q3, all general sets</option><option value="at-q4">Q4, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}${st('Q3',s=>s.line==='q3')}${st('Q4',s=>s.line==='q4')}</select></label></section><section id="sh"></section></div>`;
   const f=()=>shareBox($('#sh'),$('#ss').selectedOptions[0].textContent,$('#ss').value);$('#ss').onchange=f;await f();
 }
 async function tStats(box){
@@ -1615,28 +1798,44 @@ async function tStats(box){
 }
 
 /* ---------- classes and courses: one link from the teacher, a line with the sets that are switched on ----------
-   S.courses[id] = {name, cls, route, sets:[set id or l-<list id>], lists:{list id: {title, text, grp, pic}}} */
+   S.courses[id] = {name, cls, route, sets:[set id or l-<list id>], tests:{public set id: day of the test}, lists:{list id: {title, text, grp, pic}}}
+   Who chooses the class gets its page without a link (classCourses). S.left = pages the student has removed. */
+const shortN=n=>n.replace(/\s*\d{4}\/\d\d$/,''),schoolY=n=>(n.match(/\d{4}\/\d\d$/)||[''])[0]; // "9E 2026/27": the year is only shown on the page itself
+const OLDC={'GK Q1':'GK E3 Year 11','GK Q3':'GK E3 Year 12'}; // names until December 2026
 const PICS={list:'Sheet',friends:'People',aims:'Flag',discuss:'Speech bubbles',family:'House',media:'Phone',story:'Ghost',novel:'Book',crown:'Crown',work:'Briefcase',globe:'Globe',chart:'Chart',school:'Graduation cap',nature:'Leaf',atom:'Atom'};
 const Q={q1:'#ff9d86',q2:'#7fc4ff',q3:'#8ce0bd',q4:'#d3b2ff'};
 const courseYear=c=>c.route?11:yrOf(c.cls);
 function cleanCourse(x){
   const str=(v,n)=>String(v??'').slice(0,n),lists={};
   for(const [i,l] of Object.entries(x.lists||{}))if(/^[a-z0-9]{12}$/.test(i)&&l)lists[i]={title:str(l.title,80),text:str(l.text,60000),grp:str(l.grp,40),pic:PICS[l.pic]?l.pic:''};
-  return{name:str(x.name,40),cls:str(x.cls,12),route:Q[x.route]?x.route:'',sets:(Array.isArray(x.sets)?x.sets:[]).map(v=>str(v,20)).filter(v=>/^(l-[a-z0-9]{12}|[a-z]{2,12})$/.test(v)).slice(0,80),lists};
+  return{name:str(x.name,40),cls:str(x.cls,30),route:Q[x.route]?x.route:'',sets:(Array.isArray(x.sets)?x.sets:[]).map(v=>str(v,20)).filter(v=>/^(l-[a-z0-9]{12}|[a-z]{2,12})$/.test(v)).slice(0,80),lists,tests:Object.fromEntries(Object.entries(x.tests||{}).filter(([k,d])=>/^[a-z]{2,12}$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(d)))};
 }
 function regCourse(id){
   const c=S.courses[id];
   for(const k in c.lists){const l=c.lists[k];try{addList(k,l);const s=SETS.find(z=>z.id==='l-'+k);s.pic=l.pic;s.grp=l.grp}catch(e){}}
+  /* test dates for public sets; a list from the teacher has its own date. The student may change or remove it */
+  c.sets.filter(k=>!k.startsWith('l-')).forEach(k=>{const d=(c.tests||{})[k]||'',g=S.given[k]||'';if(d===g)return;if(S.tests[k]&&S.tests[k].d===g)delete S.tests[k];S.given[k]=d;if(d>iso())S.tests[k]={d}});
 }
 /* lists that are in no course and were not opened by their own link disappear; the progress on their words stays */
 function sweep(){const keep=new Set(Object.keys(S.lists));Object.values(S.courses).forEach(c=>Object.keys(c.lists).forEach(k=>keep.add(k)));SETS.filter(s=>s.line==='list'&&!keep.has(s.id.slice(2))).forEach(s=>dropSet(s.id))}
 function putCourse(id,d){S.courses[id]=cleanCourse(d);regCourse(id);sweep();save()}
 async function getCourse(id){
   document.body.dataset.v='lists';app.innerHTML='<div class="wrap"><h1>Opening your course …</h1></div>';
-  const show=()=>{const c=S.courses[id];S.yr=courseYear(c)||S.yr;if(!S.cls&&c.cls)S.cls=c.cls;save();history.replaceState(null,'','#my-'+id);render()};
+  const first=!S.courses[id],show=()=>{const c=S.courses[id];delete S.left[id];if(first&&c.sets[0]&&setOf(c.sets[0]))S.cur=c.sets[0];S.yr=courseYear(c)||S.yr;if(!S.cls&&c.cls)S.cls=c.cls;save();history.replaceState(null,'','#my-'+id);render()};
   try{const r=await fetch('/api/course?id='+encodeURIComponent(id));if(!r.ok)throw r.status;const d=await r.json();if(location.hash!=='#course-'+id)return;putCourse(id,d);show()}
   catch(e){if(S.courses[id])return show();
     app.innerHTML=`<div class="wrap"><h1>${e===404?'This page doesn’t exist any more':'The page could not be loaded'}</h1><p style="margin:10px 0 20px">${e===404?'Ask your teacher for the new link.':'Check your connection and open the link again.'}</p><a class="lk" href="#today">Go to the start screen</a></div>`}
+}
+/* another class: its page comes, the page of the old class goes. The progress on the words stays */
+function setCls(v){
+  if(v!==S.cls){for(const id in S.courses)if(S.cls&&S.courses[id].cls===S.cls)delete S.courses[id];S.cls=v;S.left={};sweep();save()}
+  const y=yrOf(v);if(S.yr&&y&&y!==S.yr)setYr(y);classCourses();
+}
+async function classCourses(){
+  if(!D.byClass||!S.cls)return;const now=S.cls,ids=D.byClass[now]||[];let ch=false;
+  for(const id in S.courses)if(S.courses[id].cls===now&&!ids.includes(id)){delete S.courses[id];ch=true}
+  for(const id of ids)if(!S.courses[id]&&!S.left[id])try{const r=await fetch('/api/course?id='+id);if(!r.ok)continue;const d=await r.json();if(S.cls!==now)return;putCourse(id,d);ch=true}catch(e){}
+  if(ch){sweep();save();if(!R&&['today','lists'].includes(document.body.dataset.v)&&$('#ym').hidden)render()}
 }
 async function freshCourses(){
   for(const id in S.courses)try{const r=await fetch('/api/course?id='+id);if(!r.ok)continue;const d=cleanCourse(await r.json());if(JSON.stringify(d)!==JSON.stringify(S.courses[id])){putCourse(id,d);if(!R&&['course','today','lists'].includes(document.body.dataset.v))render()}}catch(e){}
@@ -1644,8 +1843,8 @@ async function freshCourses(){
 const courseSets=c=>c.sets.map(setOf).filter(Boolean);
 const grpOf=s=>s.grp||SETGRP[s.id]||'';
 function courseStations(wide){
-  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,100],[180,132]]}[S.yr||7],[x0,y0]=P[wide?1:0];
-  let L=Object.entries(S.courses).filter(([,c])=>courseYear(c)===(S.yr||7)).slice(0,3).map(([id,c])=>[`my-${id}`,c.name,`your ${c.route?'course':'class'}`]);
+  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,100],[505,60]]}[S.yr||7],[x0,y0]=P[wide?1:0];
+  let L=Object.entries(S.courses).filter(([,c])=>courseYear(c)===(S.yr||7)).slice(0,3).map(([id,c])=>[`my-${id}`,shortN(c.name),`your ${c.route?'course':'class'}`]);
   if(S.yr===11&&L.length>1)L=[['lists','My courses','all your courses']];/* year 11 has room for one station */
   return L.map(([to,name,what],i)=>{const x=x0-i*(wide?70:60),y=y0;
     return `<g role="link" tabindex="0" data-to="${to}" aria-label="${esc(name)}, ${what}"><circle cx="${x}" cy="${y}" r="${wide?19:16}" fill="var(--plum)" stroke="#ffc933" stroke-width="4"/><g transform="translate(${x} ${y}) scale(${wide?1.1:.95})">${PIC.school}</g><text x="${x}" y="${y+(wide?40:34)}" font-size="${wide?16:14}" text-anchor="middle">${esc(name)}</text></g>`}).join('');
@@ -1667,13 +1866,13 @@ function courseLine(sets,col,next){
 function vCourse(id){
   const c=S.courses[id],sets=courseSets(c),ids=sets.flatMap(s=>s.ids),p=plans().find(p=>sets.some(s=>s.id===p.k)),next=p?setOf(p.k):sets.find(s=>notReady(s.ids).length)||sets[0];
   const h=!next?'No sets yet':p?`Test ${inDays(p.left)}: ${next.name}`:'Next stop: '+next.name,t=!next?'Your teacher has not switched on any sets.':p?`${dateT(S.tests[p.k].d)} · ${stat(next.ids).y} of ${next.ids.length} ${readyW(p.left)} · ${p.todo.length?pl(p.todo.length,'word')+' for today':'done for today'}`:readyT(next.ids);
-  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#today">${backI}Map</a><div class="top"><svg class="r" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[c.route?'aims':'school']}</svg><div><h1>${esc(c.name)}</h1><p>${c.route?'Your course':'Your class'}</p>${ids.length?`<p class="rd">${readyT(ids)}</p>`:''}</div></div><h2>${h}</h2><p>${t}</p>${next?`<div style="margin-top:14px;max-width:420px"><button class="go" id="go">${p&&p.todo.length?'Practise '+pl(p.todo.length,'word'):practT(next.ids,noun(next))}</button></div>`:''}</div></section>
+  app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#today">${backI}Map</a><div class="top"><svg class="r" viewBox="-14 -14 28 28" aria-hidden="true">${PIC[{q1:'aims',q2:'crown',q3:'atom',q4:'media'}[c.route]||'school']}</svg><div><h1>${esc(shortN(c.name))}</h1><p>${c.route?'Your course':'Your class'}${schoolY(c.name)?' · '+schoolY(c.name):''}</p>${ids.length?`<p class="rd">${readyT(ids)}</p>`:''}</div></div><h2>${h}</h2><p>${t}</p>${next?`<div style="margin-top:14px;max-width:420px"><button class="go" id="go">${p&&p.todo.length?'Practise '+pl(p.todo.length,'word'):practT(next.ids,noun(next))}</button></div>`:''}</div></section>
   <div class="wrap">${sets.length?courseLine(sets,Q[c.route]||'#ffc933',next):''}<p style="margin-top:20px"><button class="lk" id="lv">Remove this page from my device</button></p></div>`;
   if(next)$('#go').onclick=()=>{S.cur=next.id;p&&p.todo.length?goPlan(p.k):begin({k:'mix',set:next.id})};
   $$('.line g[data-to]').forEach(g=>{const f=()=>tapped(g,()=>go(g.dataset.to));g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
-  let sure;$('#lv').onclick=e=>{if(!sure){sure=1;e.target.textContent='Your progress stays. Tap again to remove.';return}delete S.courses[id];sweep();save();go('today')};
+  let sure;$('#lv').onclick=e=>{if(!sure){sure=1;e.target.textContent='Your progress stays. Tap again to remove.';return}delete S.courses[id];S.left[id]=1;sweep();save();go('today')};
 }
-const courseRows=()=>Object.entries(S.courses).map(([id,c])=>`<div class="rw"><a class="row" href="#my-${id}"><span><b>${esc(c.name)}</b><small>${pl(courseSets(c).length,'set')}</small></span></a></div>`).join('');
+const courseRows=()=>Object.entries(S.courses).map(([id,c])=>`<div class="rw"><a class="row" href="#my-${id}"><span><b>${esc(shortN(c.name))}</b><small>${pl(courseSets(c).length,'set')}</small></span></a></div>`).join('');
 
 /* ---------- studio: classes and courses ---------- */
 async function tCourses(box){
@@ -1681,14 +1880,15 @@ async function tCourses(box){
   const cs=cr.courses||[],ls=lr.lists||[],pub=SETS.filter(s=>!['list','own'].includes(s.line));
   const info=r=>{if(r.startsWith('l-')){const l=ls.find(z=>'l-'+z.id===r);return l&&{n:l.title,s:pl(l.n,'word')+', your list'}}const s=setOf(r);return s&&{n:s.name,s:pl(s.ids.length,noun(s))+', public'}};
   const opt=(v,t,cur)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`,sel=(c)=>`<label class="fld">Class<select data-f="cls">${['',...D.classes].map(x=>opt(x,x||'None',c.cls)).join('')}</select></label><label class="fld">Year 11/12 topic<select data-f="route">${[['','No, years 7–10'],['q1','Q1'],['q2','Q2'],['q3','Q3'],['q4','Q4']].map(([v,t])=>opt(v,t,c.route)).join('')}</select></label>`;
-  box.innerHTML=`<div class="cst"><p class="mute" style="margin:12px 0">One link per class or course. Students open it once; what you switch on appears by itself. Make your word lists under Lists.</p>${cs.map((c,k)=>`<section class="grp" data-c="${k}"><div class="lh"><h2>${esc(c.name)}</h2><button class="lk" data-a="share">Link and QR code</button><button class="lk" data-a="view">Student view</button><button class="lk" data-a="del">Delete</button></div><div data-sh></div>${sel(c)}${c.sets.map(([r,on],i)=>{const x=info(r)||{n:'Deleted list',s:''};return `<div class="lr ${on?'':'off'}"><span><b>${esc(x.n.replace(/&amp;/g,'&'))}</b><small>${x.s}</small></span><button class="mv" data-a="up" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="mv" data-a="down" data-i="${i}" ${i<c.sets.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="mv" data-a="rm" data-i="${i}" aria-label="Take out">×</button><button class="sw" role="switch" aria-checked="${!!on}" aria-label="Show to students" data-a="on" data-i="${i}"></button></div>`}).join('')}
+  box.innerHTML=`<div class="cst"><p class="mute" style="margin:12px 0">Students who choose the class see its page on their map. The link and QR code are a shortcut. Only what you switch on is visible, but anyone can choose a class: no names in titles. Make your word lists under Lists.</p>${cs.map((c,k)=>`<section class="grp" data-c="${k}"><div class="lh"><h2>${esc(c.name)}</h2><button class="lk" data-a="share">Link and QR code</button><button class="lk" data-a="view">Student view</button><button class="lk" data-a="del">Delete</button></div><div data-sh></div>${sel(c)}${c.sets.map(([r,on,td],i)=>{const x=info(r)||{n:'Deleted list',s:''};return `<div class="lr ${on?'':'off'}"><span><b>${esc(x.n.replace(/&amp;/g,'&'))}</b><small>${x.s}</small>${on&&!r.startsWith('l-')?`<label class="ctd">Test on <input type="date" class="dt" data-td="${i}" value="${esc(td||'')}"></label>`:''}</span><button class="mv" data-a="up" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="mv" data-a="down" data-i="${i}" ${i<c.sets.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="mv" data-a="rm" data-i="${i}" aria-label="Take out">×</button><button class="sw" role="switch" aria-checked="${!!on}" aria-label="Show to students" data-a="on" data-i="${i}"></button></div>`}).join('')}
   <select data-add aria-label="Add a set"><option value="">+ Add a set …</option><optgroup label="Your lists">${ls.filter(l=>!c.sets.some(s=>s[0]==='l-'+l.id)).map(l=>opt('l-'+l.id,l.title)).join('')}</optgroup><optgroup label="Public sets">${pub.filter(s=>!c.sets.some(z=>z[0]===s.id)).map(s=>opt(s.id,s.name.replace(/&amp;/g,'&'))).join('')}</optgroup></select></section>`).join('')}
-  <section class="grp"><h2>New class or course</h2><form id="nc"><input class="ty" id="nn" maxlength="40" placeholder="Name, e.g. 9E or GK THY e3" aria-label="Name" style="margin-top:10px"><button class="sec">Create</button><p class="msg" id="om" role="status"></p></form></section></div>`;
+  <section class="grp"><h2>New class or course</h2><form id="nc"><input class="ty" id="nn" maxlength="40" placeholder="Name, e.g. 9E 2026/27" aria-label="Name" style="margin-top:10px"><button class="sec">Create</button><p class="msg" id="om" role="status"></p></form></section></div>`;
   const put=async c=>{try{const r=await api('course','POST',c);await tCourses(box);return r}catch(e){toast('That did not work. Try again.')}};
   $('#nc').onsubmit=e=>{e.preventDefault();const n=$('#nn').value.trim();if(!n)return $('#om').textContent='Give it a name.';put({name:n,sets:[]})};
   $$('[data-c]').forEach(el=>{const c=cs[el.dataset.c],q=s=>el.querySelector(s),y=()=>scrollY;
     const keep=async()=>{const at=y();await put(c);scrollTo(0,at)};
     el.querySelectorAll('[data-f]').forEach(x=>x.onchange=()=>{c[x.dataset.f]=x.value;keep()});
+    el.querySelectorAll('[data-td]').forEach(x=>x.onchange=()=>{const z=c.sets[x.dataset.td];z[2]=x.value;keep()});
     q('[data-add]').onchange=e=>{if(e.target.value){c.sets.push([e.target.value,1]);keep()}};
     el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,i=+b.dataset.i,s=c.sets;
       if(a==='share')return shareBox(q('[data-sh]'),c.name,'course-'+c.id,c.cls);
@@ -1697,6 +1897,50 @@ async function tCourses(box){
       if(a==='on')s[i][1]=s[i][1]?0:1;if(a==='up')[s[i-1],s[i]]=[s[i],s[i-1]];if(a==='down')[s[i+1],s[i]]=[s[i],s[i+1]];if(a==='rm')s.splice(i,1);keep()});
   });
 }
+/* ---------- install as an app ----------
+   Android, Chrome, Edge: the browser's own dialog. iPhone, iPad: a short help, because only the student can do it there.
+   On an iPhone the installed app has its own empty storage: the help copies the progress, the app takes it on its start screen.
+   Why it matters: Safari may delete the progress of a website that was not opened for seven days of use. Installed apps are safe. */
+let instE=null;
+const alone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const instMode=()=>D.inst||(framed||alone()?'':instE?'ask':isIOS()?'ios':'');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instE=e;instCard();if(document.body.dataset.v==='me')instRow()});
+addEventListener('appinstalled',()=>{instE=null;$$('.inst,#inr').forEach(x=>x.remove());toast('Wordtrip is on your device now.')});
+const hasData=()=>Object.keys(S.c).length+Object.keys(S.lists).length+Object.keys(S.courses).length+Object.keys(S.own).length+S.stars.length>0;
+/* card under the header of the map, a class page or a list from the teacher; × hides it for 14 days */
+function instCard(){
+  const v=document.body.dataset.v,s=v==='set'&&setOf(location.hash.slice(5)),h=$('#app .hero,#app .shead');
+  if($('.inst')||!instMode()||!h||!(['today','course'].includes(v)||s&&s.line==='list')||S.noinst&&S.noinst>iso())return;
+  h.insertAdjacentHTML('afterend',`<div class="wrap inst"><div><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>Install Wordtrip</b><small>${instMode()==='ios'?'Safari can delete your progress. The app keeps it.':'One tap to open it, also without internet.'}</small></span><button class="pill" id="inb">Install</button><button class="x" id="inx" aria-label="Not now"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>`);
+  $('#inb').onclick=instNow;$('#inx').onclick=()=>{S.noinst=iso(14);save();$('.inst').remove();toast('You can still install it under Me.')};
+}
+function instRow(){const r=$('#rs');if(!r||$('#inr')||!instMode())return;r.insertAdjacentHTML('beforebegin','<div class="fld" id="inr">Keep Wordtrip on this device<button class="pill">Install app</button></div>');$('#inr button').onclick=instNow}
+async function instNow(){
+  if(instMode()==='ios')return instHelp();
+  const e=instE;if(!e)return;instE=null;try{e.prompt();await e.userChoice}catch(x){}$$('.inst,#inr').forEach(x=>x.remove());
+}
+const dlg=h=>{const d=document.createElement('dialog');d.className='ask';d.innerHTML=h+'<button class="sec" data-x>Close</button>';document.body.append(d);d.querySelector('[data-x]').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();return d};
+function instHelp(){
+  const has=hasData(),sh='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+  const d=dlg(`<h2>Install on iPhone or iPad</h2><ol>${has?'<li>Copy what you have so far.<button class="go" id="icp">Copy my progress</button></li>':''}<li>Tap <b>Share</b> ${sh} in your browser. In some versions it is behind the three dots.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open Wordtrip from your home screen${has?' and tap <b>Paste my progress</b>':''}.</li></ol>`);
+  if(has)d.querySelector('#icp').onclick=e=>copyAll(e.target);
+}
+const allText=()=>JSON.stringify({wordtrip:2,...S,hand:{}});
+async function copyAll(b){try{await navigator.clipboard.writeText(allText());b.textContent='Copied'}catch(e){toast('Copying did not work. Use “Save a copy” under Me.')}}
+/* takes a link from the teacher or copied progress */
+function takeText(t){
+  t=String(t||'').trim();const l=t.match(/#((?:list|course|task|set|at)-[\w-]+)/);
+  if(/^https?:\/\//.test(t)&&l){const c=(t.match(/[?&]cls=([^&#]+)/)||[])[1];try{const k=c&&decodeURIComponent(c.replace(/\+/g,' '));if(k&&!S.cls&&D.classes.includes(k)){S.cls=k;if(!S.yr)S.yr=yrOf(k);save()}}catch(e){}go(l[1]);return true}
+  let d=null;try{d=JSON.parse(t)}catch(e){}return !!d&&useCopy(d);
+}
+/* a field works everywhere; reading the clipboard directly does not */
+function pasteBox(what){
+  const link=what==='link',d=dlg(`<h2>${link?'Open a link from your teacher':'Paste my progress'}</h2><p>${link?'Copy the link, then paste it here.':'Hold your finger on the field and choose Paste.'}</p><textarea class="ty" id="pt" rows="3" aria-label="Paste here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="msg" id="pm" role="status"></p><button class="go" id="pg">${link?'Open':'Load'}</button>`);
+  if(!link&&hasData())d.querySelector('#pm').textContent='This replaces the progress on this device.';
+  d.querySelector('#pg').onclick=()=>{if(takeText(d.querySelector('#pt').value))d.close();else d.querySelector('#pm').textContent=link?'This is not a Wordtrip link.':'This is not a complete copy. Copy your progress again.'};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-paste]');if(b)pasteBox(b.dataset.paste)});
 
 /* One line of a class list → [word, German, meaning, example, synonym, note]. With two parts, the second one may be German or English. */
 const looksEn=t=>!/[äöüß]/i.test(t)&&!/\b(der|die|das|ein|eine|einen|sich|und|oder|jdn|jdm|jemand\w*|etw|etwas|von|mit|für|nicht|sein|werden)\b/i.test(t)&&/^to \w|\b(a|an [aeiou]\w*|the|of|or|and|that|which|who|someone|somebody|something|when|you|your|with|very|without|between|from|for|like|people|person|place|used|opposite)\b/i.test(t);
@@ -1754,7 +1998,7 @@ function vTest(s){
     const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
     $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{w:Q.filter(q=>['en','de'].includes(q.t)).map(q=>[q.c.id,+!!q.p]),stop:stopOf(s),k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
-const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
+const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
   const all=!s,ss_=all?SETS.filter(x=>!['list','own'].includes(x.line)):[s];
   app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
@@ -1848,12 +2092,18 @@ function match(){
       if(!ok)return draw(null,w,{no:[me,sel]});L.done.push(w);draw(null,null,{ok:w});if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&nextQ(match)},250):finish()});
   };draw();$('.rnd h1').tabIndex=-1;$('.rnd h1').focus({preventScroll:true});scrollTo(0,0);
 }
-const cls=c=>/^to /.test(c.d)?'v':/^(a|an|the|what|something|somebody|people|brothers|small jobs|having|when)\b/.test(c.d)?'n':'a';
+/* kind of word: v verb, n noun, s longer expression, a the rest. German nouns have a capital letter; without German the English meaning decides. */
+const cls=c=>/^(to|be) /.test(c.w)||/^to /.test(c.d)&&!/^[A-ZÄÖÜ]/.test(c.h)?'v':/^\d|…/.test(c.w)||c.w.replace(/\(.*?\)/g,'').trim().split(/\s+/).length>4?'s':(c.h?/^[A-ZÄÖÜ]/.test(c.h.replace(/^\(.*?\)\s*|^(der|die|das|ein|eine) /,''))||/^(?!unter |über |ohne )[a-zäöü]+e[rsn]?(\/r)? [A-ZÄÖÜ]/.test(c.h):/^(a|an|the|what|something|somebody|someone|sb\.?|sth\.?|people|when)(?![\w])/.test(c.d))?'n':'a';
+/* form of the word in the gap: past, -ing, plural, basic. Options with the same form do not give the answer away. */
+const form=x=>{const w=String(x||'').toLowerCase().split(' ')[0];return /^(is|are|was|were)$/.test(w)?'be':/ed$/.test(w)?'ed':/ing$/.test(w)?'ing':/[^s]s$/.test(w)?'s':''};
 const low=s=>/^I\b/.test(s)?s:s[0].toLowerCase()+s.slice(1);
 const syno=(c,o)=>(c.syn||'').split(',').some(x=>bare(x)===bare(o.w))||(c.syn||'').includes(o.w);
-function others(c,n,f){ // wrong answers: same set, same kind of word first, never a synonym
-  const all=mix(setOf(c.set).ids.map(i=>CARD[i]).filter(o=>o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!syno(c,o)&&!syno(o,c)));
-  return [...all.filter(o=>cls(o)===cls(c)),...all.filter(o=>cls(o)!==cls(c))].slice(0,n);
+function others(c,n,f){ // wrong answers: same kind of word, same form if possible, never a synonym. Same set first; a set with too few borrows from its line
+  const s=setOf(c.set),pool=l=>mix(l.map(i=>CARD[i]).filter(o=>!o.phr&&f(o)&&o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!syno(c,o)&&!syno(o,c)));
+  const k=cls(c),m=form(f(c)),far=o=>(form(f(o))===m?0:1),own=pool(s.ids),good=own.filter(o=>cls(o)===k).sort((a,b)=>far(a)-far(b)),out=good.slice(0,n);
+  const add=l=>{for(const o of l)if(out.length<n&&!out.some(x=>x.id===o.id||norm(f(x))===norm(f(o))))out.push(o)};
+  if(out.length<n&&s.line!=='own')add(pool(SETS.filter(x=>x!==s&&!x.phr&&x.line===s.line).flatMap(x=>x.ids)).filter(o=>cls(o)===k).sort((a,b)=>far(a)-far(b)));
+  add(own);return out;
 }
 function phrOthers(c){const o=[],u=new Set([c.grp]);for(const x of mix(setOf(c.set).ids.map(i=>CARD[i])))if(!u.has(x.grp)){u.add(x.grp);o.push(x);if(o.length===2)break}return o}
 function ask(){
@@ -1934,7 +2184,7 @@ function judge(ok,note){
 const skip=e=>{if(!R||!R.go||e.target.closest&&e.target.closest('#cl'))return;e.preventDefault();e.stopPropagation();if(Date.now()-R.at>150)R.go()};
 document.addEventListener('click',skip,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat)return skip(e);if(R&&!R.go&&/^[1-4]$/.test(e.key)&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){const o=$$('.opts .o')[e.key-1];if(o&&!o.disabled)o.click()}},true);
-function day(){visit();if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
+function day(){visit();if(!S.kept){S.kept=1;try{navigator.storage.persist().catch(()=>{})}catch(e){}}if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
 const goldT=n=>n?`<p class="gt">${signI(4,1)}${pl(n,'word')} turned gold</p>`:'';
 function finish(){
   const n=R.items.length,vals=Object.values(R.first),ok=vals.filter(Boolean).length,s=R.s,before=R.b0;
@@ -1964,7 +2214,7 @@ function visit(){ // each sign is sent once per week and device; the device itse
   if(any&&D.api)send('visit',d);
 }
 if(/^http/.test(location.protocol)&&!framed){
-  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists();freshCourses()}).catch(()=>{});
+  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';D.byClass=d.courses||null;if(OLDC[S.cls]){S.cls=OLDC[S.cls];save()}const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists();classCourses().then(freshCourses)}).catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 addEventListener('hashchange',render);

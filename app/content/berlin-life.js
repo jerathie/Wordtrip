@@ -8,13 +8,13 @@ rude | unhöflich, frech | behaving badly towards other people | It's {rude} to 
 honest | ehrlich | always telling the truth | Be {honest}: did you like my song? | truthful
 kind | nett, freundlich | friendly and happy to help others | It was {kind} of you to carry my bag. | nice
 reliable | zuverlässig | doing what you promise, so that others can count on you | Ben is {reliable}: he is never late and never forgets anything.
-lonely | einsam | sad because you have nobody to talk to | He felt {lonely} in his new school.
-jealous | eifersüchtig, neidisch | unhappy because another person has what you want | My sister was {jealous} of my new bike. | envious | jealous of someone
+lonely | einsam | sad because you feel alone | He felt {lonely} in his new school.
+jealous | eifersüchtig, neidisch | unhappy because another person has what you want | My sister was {jealous} of my new bike. | envious | jealous of someone; envious = you want what they have
 annoying | nervig | making you a little angry again and again | My brother has an {annoying} habit: he sings at breakfast.
 get on with | sich verstehen mit | to have a good relationship with someone | I {get on with} my neighbours really well.
 hang out | abhängen, Zeit verbringen | to spend time somewhere without a special plan | We often {hang out} in the park after school. | spend time | informal
 make friends | Freundschaften schließen | to find new people that you like | It's easy to {make friends} at a sports club.
-trust | vertrauen | to believe that someone is honest and won't hurt you | You can {trust} her: she never tells secrets.
+trust | vertrauen | to believe that someone is honest and keeps their promises | You can {trust} her: she never tells secrets.
 keep a secret | ein Geheimnis bewahren | not to tell anybody what a friend has told you | Can you {keep a secret}?
 invite | einladen | to ask someone to come to your party or your home | They {invited} us to a barbecue on the beach.
 argue | streiten | to talk angrily because you have different opinions | My brother and I always {argue} about the music in the car. | | argue about something
@@ -35,14 +35,14 @@ comment | Kommentar | something you write under a photo or video | She wrote a n
 notification | Benachrichtigung | a sign on your phone that something new has happened | I turn off every {notification} at night.
 delete | löschen | to remove something from a phone or computer | Can you {delete} that photo, please? | remove
 search for | suchen nach | to try to find something, for example on the internet | We need to {search for} pictures of the harbour. | look for
-password | Passwort | a secret word that protects your account | Never tell anyone your {password}.
+password | Passwort | a secret word or code that protects your account | Never tell anyone your {password}.
 account | Konto, Benutzerkonto | your personal space on a website, with your own name and settings | You need an {account} to write comments there.
 log in | sich einloggen, anmelden | to type your name and secret word to start | I can't {log in} because I've forgotten my password. | sign in | opposite: log out
 privacy settings | Datenschutzeinstellungen | the place where you choose who can see your posts | Check your {privacy settings} so that strangers can't see your photos.
 stranger | Fremde/r | a person you don't know | Never send your address to a {stranger}.
 fake | gefälscht, unecht | not real, but made to look real | That photo is {fake}: the shadow is on the wrong side. | | opposite: real
 source | Quelle | the place where information comes from | Always write down the {source} of your pictures.
-cyberbullying | Cybermobbing | being cruel to someone again and again online | If you see {cyberbullying}, tell an adult you trust.
+cyberbullying | Cybermobbing | using phones or the internet to hurt someone, often again and again | If you see {cyberbullying}, tell an adult you trust.
 block | blockieren | to stop someone from contacting you | You can {block} people who send you nasty messages.
 screen time | Bildschirmzeit | how long you use your phone or computer in a day | My parents say two hours of {screen time} are enough.
 `);
@@ -54,15 +54,15 @@ canteen | Mensa, Schulkantine | a room where students can buy and eat lunch | Th
 uniform | Schuluniform | the same clothes that all students of a school wear | In most British schools, students wear a {uniform}.
 break | Pause | a short time between lessons | We play table tennis during {break}. | | AmE: recess
 mark | Note | a number or letter that shows how good your work is | I got a good {mark} in my English test. | | AmE: grade
-revise | wiederholen, lernen (für einen Test) | to study things again before a test | I need to {revise} for the vocabulary test. | study | AmE: review
+revise | wiederholen, lernen (für einen Test) | to study things again before a test | I need to {revise} for the vocabulary test. | study | AmE: study for a test
 pass | bestehen | to be successful in a test | Did you {pass} your swimming test? | | opposite: fail
 fail | durchfallen, nicht bestehen | to be unsuccessful in a test | If you {fail}, you can try again next week. | | opposite: pass
 improve | (sich) verbessern | to get better, or to make something better | My English {improved} a lot during the exchange. | get better
-practise | üben | to do something again and again to get better at it | {Practise} your speech in front of a friend. | train | the noun is practice
+practise | üben | to do something again and again to get better at it | {Practise} your speech in front of a friend. | | the noun is practice
 pay attention | aufpassen, zuhören | to watch and listen carefully | Please {pay attention}, this is important.
-take notes | sich Notizen machen | to write down the most important words | {Take notes} while you listen to the text. | write down
+take notes | sich Notizen machen | to write down the most important words | {Take notes} while you listen to the text. | make notes
 presentation | Präsentation, Vortrag | a talk in which you show and explain something | We have to give a {presentation} about Manchester. | talk | give a presentation
-research | Recherche, Nachforschungen | the work of finding information about a topic | We did some {research} about the castle. | | do research; no plural
+research | Recherche, Nachforschungen | the work of finding information about a topic | We did some {research} on the history of the castle. | | do research on something; no plural
 title | Titel, Überschrift | the name of a book, text or poster | Write the {title} of your poster in big letters. | heading
 paragraph | Absatz | a part of a text that starts on a new line | Your text needs a new {paragraph} for every idea.
 strict | streng | wanting people to follow all the rules | Our maths teacher is {strict} but fair.
@@ -74,7 +74,7 @@ SET({id:'family',name:'Family & home',line:'berlin',zone:'Everyday life',level:'
 relatives | Verwandte | all the people in your family, like aunts and cousins | We visit our {relatives} in Turkey every summer. | relations | not: parents (= Eltern)
 siblings | Geschwister | brothers and sisters | Do you have any {siblings}?
 only child | Einzelkind | someone without brothers or sisters | I'm an {only child}, so I have my own room.
-twin | Zwilling | one of two children born on the same day to the same mother | My {twin} sister and I look the same.
+twin | Zwilling | one of two children born at the same time to the same mother | My {twin} sister and I look the same.
 stepfather | Stiefvater | the man who is married to your mum but isn't your dad | My {stepfather} makes the best pancakes. | | also: stepmother, stepbrother …
 grow up | aufwachsen | to change from a child into an adult | My grandmother {grew up} in a small village.
 look after | sich kümmern um, aufpassen auf | to make sure that a child or an animal is OK | Can you {look after} the dog while we're out? | take care of

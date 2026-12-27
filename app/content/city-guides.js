@@ -2,19 +2,19 @@
    Words:   term | German | definition | example with {the form used} | synonym (optional) | note (optional)
    Phrases: phrase with {key part} | German | situation | group  – phrases of the same group are never offered as wrong answers for each other */
 SET({id:'place',name:'Describing a place',line:'uk',zone:'City Guides',level:'Core',about:'Words for buildings, history and views'},`
-landmark | Wahrzeichen | a building or place that everyone knows and that stands for a city | The most famous {landmark} in Paris is the Eiffel Tower.
+landmark | Wahrzeichen | a famous building or place that people recognise easily | The most famous {landmark} in Paris is the Eiffel Tower.
 sight | Sehenswürdigkeit | an interesting place that tourists want to see | We saw five {sights} in one morning. | tourist attraction
 be located in | sich befinden in, liegen in | to be in a certain place | The museum {is located in} the old part of town. | be in
 in the north of | im Norden von | in the upper part of a country on the map | Newcastle is {in the north of} England. | | in the north of = inside it; north of = outside it
 on the coast | an der Küste | next to the sea | Brighton is a city {on the coast}. | by the sea
 city centre | Innenstadt, Stadtzentrum | the middle of a town, with the main shops and offices | There are no cars in the {city centre}. | | AmE: downtown
 harbour | Hafen | a safe place for ships and boats next to the land | Fishing boats come into the {harbour} every morning. | port
-castle | Burg, Schloss | a strong old building with thick walls where kings and queens lived | The {castle} stands on a hill above the town.
-cathedral | Kathedrale, Dom | a very big and important church | The {cathedral} has beautiful old windows.
+castle | Burg, Schloss | a strong old building with thick walls where kings and queens lived | The {castle} stands on a hill above the town. | | a Schloss without thick walls and towers is a palace
+cathedral | Kathedrale, Dom | the most important church of an area, with the seat of a bishop | The {cathedral} has beautiful old windows.
 tower | Turm | a tall, narrow building or part of a building | You can climb the {tower} and look over the whole city.
 bridge | Brücke | something that lets people cross a river or a road | We walked over the {bridge} to the other side of the river.
 square | Platz | an open area in a town with buildings around it | On Saturdays there is a market in the main {square}.
-ancient | uralt, sehr alt | from a time thousands of years ago | Stonehenge is an {ancient} circle of huge stones. | very old
+ancient | uralt, sehr alt | from a very long time ago, often thousands of years | Stonehenge is an {ancient} circle of huge stones. | very old
 century | Jahrhundert | a time of one hundred years | The church is from the 15th {century}.
 be built | gebaut werden | to be made by workers, for example a house or a bridge | The bridge {was built} in 1894.
 king | König | a man who rules a country because of his family | The {king} lived here with his family. | | a woman: queen

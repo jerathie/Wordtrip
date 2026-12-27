@@ -106,7 +106,8 @@ async function lists(request, env, url) {
   return json({ ok: true, id });
 }
 
-// Classes and courses: an ordered selection of public sets and class lists, opened by one link. Stored as [[set, on], …].
+// Classes and courses: an ordered selection of public sets and class lists, opened by one link. Stored as [[set, on, day of the test (only public sets, optional)], …].
+// Students who choose a class get its page without the link: /api/classes names the pages of every class.
 const ROUTES = new Set(["q1", "q2", "q3", "q4"]);
 const ref = (v) => /^(l-[a-z0-9]{12}|[a-z]{2,12})$/.test(String(v));
 async function courses(request, env, url) {
@@ -114,13 +115,13 @@ async function courses(request, env, url) {
   if (url.pathname === "/api/course" && request.method === "GET") {
     const c = id && (await env.DB.prepare("SELECT name, cls, route, sets, owner FROM courses WHERE id = ?1").bind(id).first());
     if (!c) return json({ ok: false }, 404);
-    const on = JSON.parse(c.sets).filter((x) => x[1]).map((x) => x[0]), ids = on.filter((x) => x.startsWith("l-")).map((x) => x.slice(2));
+    const act = JSON.parse(c.sets).filter((x) => x[1]), on = act.map((x) => x[0]), tests = Object.fromEntries(act.filter((x) => x[2]).map((x) => [x[0], x[2]])), ids = on.filter((x) => x.startsWith("l-")).map((x) => x.slice(2));
     const lists = {};
     if (ids.length) {
       const r = await env.DB.prepare("SELECT id, title, body, grp, pic FROM lists WHERE owner = ?1 AND id IN (" + ids.map((_, i) => "?" + (i + 2)).join(",") + ")").bind(c.owner, ...ids).all();
       for (const l of r.results) lists[l.id] = { title: l.title, text: l.body, grp: l.grp, pic: l.pic };
     }
-    return json({ name: c.name, cls: c.cls, route: c.route, sets: on.filter((x) => !x.startsWith("l-") || lists[x.slice(2)]), lists });
+    return json({ name: c.name, cls: c.cls, route: c.route, sets: on.filter((x) => !x.startsWith("l-") || lists[x.slice(2)]), tests, lists });
   }
   const me = teacher(request, env);
   if (!me) return json({ ok: false, error: "key" }, 401);
@@ -135,10 +136,18 @@ async function courses(request, env, url) {
   if (request.method !== "POST") return json({ ok: false }, 405);
   const b = await body(request, 8000), name = String(b.name || "").trim().slice(0, 40), cid = listId(b.id) || newId();
   if (!name) return json({ ok: false }, 400);
-  const sets = (Array.isArray(b.sets) ? b.sets : []).filter((x) => Array.isArray(x) && ref(x[0])).slice(0, 80).map((x) => [x[0], x[1] ? 1 : 0]);
+  const sets = (Array.isArray(b.sets) ? b.sets : []).filter((x) => Array.isArray(x) && ref(x[0])).slice(0, 80).map((x) => [x[0], x[1] ? 1 : 0, ...(/^\d{4}-\d\d-\d\d$/.test(x[2]) && !String(x[0]).startsWith("l-") ? [x[2]] : [])]);
   await env.DB.prepare("INSERT INTO courses (id, owner, name, cls, route, sets, changed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT(id) DO UPDATE SET name = ?3, cls = ?4, route = ?5, sets = ?6, changed = ?7 WHERE owner = ?2")
     .bind(cid, me, name, classes(env).includes(b.cls) ? b.cls : "", ROUTES.has(b.route) ? b.route : "", JSON.stringify(sets), new Date().toISOString()).run();
   return json({ ok: true, id: cid });
+}
+
+async function classPages(env) {
+  try {
+    const r = await env.DB.prepare("SELECT id, cls FROM courses WHERE cls <> '' ORDER BY name").all(), m = {};
+    for (const c of r.results) (m[c.cls] = m[c.cls] || []).push(c.id);
+    return m;
+  } catch (e) { return null; } // null = unknown: the app then keeps the pages it has
 }
 
 // Hand-ins: the teacher makes a task, students send words with its link. Stored: the words, the day and a short code. Nothing about the sender.
@@ -241,7 +250,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       try {
-        if (url.pathname === "/api/classes" && request.method === "GET") return json({ classes: classes(env), grammarGym: env.GRAMMAR_GYM || "" });
+        if (url.pathname === "/api/classes" && request.method === "GET") return json({ classes: classes(env), grammarGym: env.GRAMMAR_GYM || "", courses: await classPages(env) });
         if (url.pathname === "/api/step" && request.method === "POST") return await postStep(request, env);
         if (url.pathname === "/api/list" || url.pathname === "/api/lists") return await lists(request, env, url);
         if (url.pathname === "/api/course" || url.pathname === "/api/courses") return await courses(request, env, url);

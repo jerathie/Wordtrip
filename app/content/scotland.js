@@ -13,11 +13,11 @@ meanwhile | inzwischen, währenddessen | at the same time, but in another place 
 hide | (sich) verstecken | to go to a place where nobody can find you | We {hid} behind a big rock. | | hide, hid, hidden
 escape | fliehen, entkommen | to get away from a dangerous place or person | The prisoner {escaped} through the window. | get away
 chase | jagen, verfolgen | to run after someone to catch them | The dogs {chased} him across the field. | run after
-scream | schreien | to make a loud, high noise because you are afraid | I heard somebody {scream}. | shout
+scream | schreien | to make a loud, high noise because you are afraid | I heard somebody {scream}. | | shout = laut rufen
 disappear | verschwinden | to go away so that nobody can see you any more | The old man {disappeared} in the fog. | vanish
 frightened | verängstigt | feeling fear | The children were {frightened} by the noise. | scared, afraid
 brave | mutig, tapfer | not showing fear in a dangerous situation | The {brave} girl went into the cave alone. | courageous
-mysterious | geheimnisvoll | strange and difficult to explain | A {mysterious} light moved over the water. | strange
+mysterious | geheimnisvoll | strange and difficult to explain | A {mysterious} light moved over the water.
 cave | Höhle | a big hole in a hill or under the ground | They slept in a {cave} by the sea.
 curse | Fluch | magic words that bring bad luck | The witch put a {curse} on the family.
 `);
@@ -43,14 +43,14 @@ Can I {help you with} the dishes? | Kann ich dir beim Abwasch helfen? | The meal
 {I had a great time}. | Ich hatte eine tolle Zeit. | You are leaving and tell your hosts how the visit was. | bye
 `);
 SET({id:'nature',name:'The environment',line:'uk',zone:'Scotland',level:'Core',about:'Landscape, animals and how to protect them'},`
-environment | Umwelt | the air, water and land around us | Plastic is bad for the {environment}. | nature
+environment | Umwelt | the air, water and land around us | Plastic is bad for the {environment}.
 landscape | Landschaft | everything you see when you look across the country | The {landscape} is wild and green. | scenery
 wildlife | Tierwelt (wild lebende Tiere) | animals that live free, not in zoos or on farms | You can see lots of {wildlife} on the islands, for example seals. | | no plural
 habitat | Lebensraum | the natural home of an animal or a plant | The forest is the {habitat} of the red squirrel.
 species | Tierart, Pflanzenart | a group of animals or plants of the same kind | Many {species} of birds live on the cliffs. | | plural: species
 endangered | vom Aussterben bedroht | in danger of dying out | The wildcat is an {endangered} animal. | at risk
 protect | schützen | to keep someone or something safe | We must {protect} the forests. | save
-climate change | Klimawandel | the way the earth's weather gets warmer over many years | Because of {climate change}, there is less snow in the mountains.
+climate change | Klimawandel | when the earth's weather gets warmer and more extreme over many years | Because of {climate change}, there is less snow in the mountains.
 pollution | Umweltverschmutzung | dirt and poison in the air, water or ground | {Pollution} in the river kills the fish.
 litter | Müll (auf der Straße) | paper and other things that people drop on the ground | Please don't leave any {litter} on the beach. | rubbish
 recycle | recyceln, wiederverwerten | to use old material to make new things | We {recycle} paper and glass at school.

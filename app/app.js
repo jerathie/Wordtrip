@@ -13,7 +13,7 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
-const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},back:'',auto:true,snd:true,rounds:0,fb:0});
+const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},left:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 for(const i in S.own)try{addOwn(i)}catch(e){}
@@ -53,7 +53,7 @@ const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',pi
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','auland','aulife','media','explain','help','school','friends','together','family'],
   8:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester','story','polite','nature'],
   10:['discuss','chart','novel','englishes','work','explain','tasks','media','help','auland','aulife'],
-  11:['societyone','societytwo','aims','identity','dream','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
+  11:['societyone','societytwo','aims','identity','dream','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
 const YRS={7:['Year 7','British Isles'],8:['Year 8','USA road trip'],9:['Year 9','Australia and the world'],10:['Year 10','Topic islands'],11:['Years 11/12','Four semester topics']};
 const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
@@ -142,10 +142,10 @@ function map0(){
   }
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
-    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(q==='Q1'){const ids=placeIds('q1');return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-q1','Q1 Aims and Ambitions',`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r)=>['discuss','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Analyse','Charts','Novels'][j],z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15)}</svg>
- <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(264,152,15,84,19)}</svg>`;
+    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(PLACE[q.toLowerCase()]){const ids=placeIds(q.toLowerCase());return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-'+q.toLowerCase(),q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
+    const mid=(x,y,z,s,r)=>['discuss','argue','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Argue','Analyse','Charts','Novels'][j],z)).join('');
+    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(42,205,14,69,15)}</svg>
+ <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(256,152,15,67,18)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -221,15 +221,16 @@ function render(){
   $$('nav a').forEach(a=>{const on=a.hash==='#'+(['set','test','print'].includes(v)?(/^\w+-m-/.test(h)?'lists':/^(at|my)-/.test(UP)?'today':UP):v==='at'||v==='course'?'today':['own','task'].includes(v)?'lists':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(pv==='explore'&&v!=='explore')exY=py;look();
   ({course:()=>vCourse(h.slice(3)),at:()=>vAt(h.slice(3)),start:vStart,today:vToday,explore:vExplore,set:()=>vSet(setOf(h.slice(4))),test:()=>vTest(setOf(h.slice(5))),print:()=>vPrint(h==='words'?null:setOf(h.slice(6))),lists:vLists,me:vMe,teacher:vTeacher,own:()=>vOwn(h.slice(4)),task:()=>vTask(h.slice(5))})[v]();
-  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);
+  scrollTo(0,v==='explore'&&pv==='set'?exY:0);paint();opened(v);instCard();
 }
 let exY=0,UP='today',AT=''; // UP = where "back" leads from a set: the map, unless the student came from a place, Explore or My lists
-const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:UP.startsWith('my-')&&S.courses[UP.slice(3)]?esc(S.courses[UP.slice(3)].name):'Map';
+const upN=()=>UP==='explore'?'Explore':UP==='lists'?'Lists':UP.startsWith('at-')?PLACE[UP.slice(3)].n:UP.startsWith('my-')&&S.courses[UP.slice(3)]?esc(shortN(S.courses[UP.slice(3)].name)):'Map';
 /* colours of the year and the year menu at the top right */
 function look(){
   const b=$('#yr'),m=$('#ym');document.body.dataset.y=S.yr||7;m.hidden=true;b.setAttribute('aria-expanded',false);b.hidden=!S.yr;if(!S.yr)return;
   b.innerHTML=(S.yr===11?'11/12':YRS[S.yr][0])+'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';b.setAttribute('aria-label',YRS[S.yr][0]+'. Change the year');
-  m.innerHTML=Object.entries(YRS).map(([y,[n,t]])=>`<button data-yr="${y}" data-y="${y}" ${+y===S.yr?'aria-current="true"':''}><i></i><span><b>${n}</b><small>${t}</small></span></button>`).join('');
+  m.innerHTML=Object.entries(YRS).map(([y,[n,t]])=>`<button data-yr="${y}" data-y="${y}" ${+y===S.yr?'aria-current="true"':''}><i></i><span><b>${n}</b><small>${t}</small></span></button>`).join('')+(D.api&&D.classes.length?`<label class="ymc">Class<select id="yc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:'');
+  if($('#yc'))$('#yc').onchange=e=>{setCls(e.target.value);menu(false);if(!['round','start'].includes(document.body.dataset.v))go('today')};
   const c=document.querySelector('meta[name=theme-color]');if(c)c.content=getComputedStyle(document.body).getPropertyValue('--plum').trim();
 }
 const menu=on=>{$('#ym').hidden=!on;$('#yr').setAttribute('aria-expanded',on);if(on)$('#ym [aria-current]').focus()};
@@ -248,13 +249,13 @@ function paint(){
 function run(k){const w=mine();if(w.length)begin(k==='cards'?{k,ids:w}:{k,ids:pickIds(k==='free'?todo(w):w)})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),b=e.target.closest('[data-run]'),s=e.target.closest('[data-soon]');if(a){e.preventDefault();const n=mine().length;put(a.dataset.add.split(' '));if(mine().length>n)flyPlus(a)}if(b)run(b.dataset.run);if(s){replay(s,'wob');toast(s.dataset.soon+': coming soon')}});
 function vStart(){
-  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul></div>`;
+  app.innerHTML=`<div class="start"><h1>Which year are you in?</h1><p>Your first station depends on it. Nothing is locked, and you can change it later.</p><ul class="ys">${Object.entries(YRS).map(([y,[n,t]])=>`<li><button data-sy="${y}"><i></i><span>${n}<small>${t}</small></span></button></li>`).join('')}</ul>${alone()&&isIOS()||D.inst?'<button class="lk" style="color:#fff" data-paste="copy">Paste my progress from Safari</button>':''}</div>`;
   const done=()=>{S.cur=S.cur||plan()[0];save();if(/^#(set|at)-/.test(location.hash)){const c=location.hash.slice(5);if(setOf(c))S.cur=c;return render()}go('today');render()};
   $$('[data-sy]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.sy;const cs=D.classes.filter(c=>yrOf(c)===S.yr);if(S.cls||!cs.length)return done();
     app.innerHTML=`<div class="start"><h1 tabindex="-1">Which class are you in?</h1><p>Wordtrip counts exercises for the whole class. It never saves who you are.</p><ul class="ys">${[...cs,'Other'].map(c=>`<li><button data-cl="${esc(c)}"><i></i>${c==='Other'?'Another class':esc(c)}</button></li>`).join('')}</ul></div>`;$('h1').focus();
-    $$('[data-cl]').forEach(z=>z.onclick=()=>{S.cls=z.dataset.cl;done()})});
+    $$('[data-cl]').forEach(z=>z.onclick=()=>{setCls(z.dataset.cl);done()})});
 }
-const yrOf=c=>Math.min(11,+(c.match(/^\d+/)||[])[0])||(/Q[1-4]/.test(c)?11:0);
+const yrOf=c=>Math.min(11,+(c.match(/^\d+|Year (\d+)/)||[]).filter(Boolean).pop()?.replace('Year ',''))||0;
 function weekH(){
   const t=(new Date().getDay()+6)%7,p=[...Array(7).keys()].map(i=>S.days.includes(iso(i-t))),n=p.filter(Boolean).length;
   return `<div class="week"><div class="wh"><h2>This week</h2><span>${pl(n,'day')} practised</span></div><div class="days">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map((d,i)=>`<div class="${p[i]?'d ':''}${i===t?'t':''}"><i></i>${d}</div>`).join('')}</div></div>`}
@@ -294,12 +295,12 @@ function vAt(k){
 }
 function vExplore(){
   const grp=(t,p,l)=>`<section class="grp"><h2>${t}</h2><p>${p}</p><div class="rows">${l.map(rowH).join('')}</div></section>`,z=n=>SETS.filter(s=>s.zone===n);
-  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
+  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
     uk:()=>grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))+grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))+grp('British Isles: Scotland','Stories, manners and nature',z('Scotland')),
     au:()=>grp('Australia','Animals, landscapes and people. The first stop in year 9',SETS.filter(s=>s.line==='aus')),wo:()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'))};
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><p class="mute" style="margin-top:4px">Open a set, or tap + to put several sets on your practice list.</p><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
-  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
-  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topics Q2 to Q4 for years 11 and 12.</p></section></div></div>`;
+  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
+  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topic Q2 for years 11 and 12.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -326,7 +327,7 @@ function vLists(){
   const w=mine(),kn=w.filter(known);
   app.innerHTML=`<div class="wrap"><h1>Lists</h1><section class="grp"><h2>My practice list</h2>${w.length?`<p>${mineT(w)}. Add more from any set with +.</p><p class="rd">${readyT(w)}</p>${readyH(w)?`<p class="mute">${readyH(w)}</p>`:''}<div class="two eq rg" style="margin:12px 0 10px"><button class="go" data-run="free">${practT(w)}</button><button class="sec" data-run="cards">Cue cards</button></div>${planH('mine')}<div class="chips"><button data-exp="mine">Express: 60 seconds</button>${[...(w.length>2?['match']:[]),'type',...(canSay()?['listen']:[])].map(k=>`<button data-run="${k}">${NAME[k]}</button>`).join('')}</div>
   <p style="margin-top:8px">${kn.length&&kn.length<w.length?`<button class="lk" id="rk">Take off ${kn.length===1?'the gold word':'the '+kn.length+' gold words'}</button> &nbsp; `:''}<button class="lk" id="ra">Clear the list</button></p>${KEYH}${[...new Set(w.map(i=>CARD[i].set))].map(k=>`<h3 class="from"><a href="#set-${k}">${setOf(k).name}</a></h3>${w.filter(i=>CARD[i].set===k).map(wordH).join('')}`).join('')}`:'<div class="empty"><h3>Choose what you want to practise</h3><p>Tap + next to a word or a whole set. Words from different sets come together here, and the list stays until you clear it.</p><a class="sec" style="text-decoration:none" href="#explore">Choose words and sets</a></div>'}</section>
-  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${courseRows()||LISTS().filter(s=>S.lists[s.id.slice(2)]).length||handH()?`<div class="rows">${courseRows()}${LISTS().filter(s=>S.lists[s.id.slice(2)]).map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}</section></div>`;
+  ${ownH()}<section class="grp"><h2>Lists from your teacher</h2>${courseRows()||LISTS().filter(s=>S.lists[s.id.slice(2)]).length||handH()?`<div class="rows">${courseRows()}${LISTS().filter(s=>S.lists[s.id.slice(2)]).map(rowH).join('')}${handH()}</div>`:'<div class="empty"><h3>No lists yet</h3><p>Open the link or scan the QR code that your teacher gives you. The list then appears here.</p></div>'}${alone()||D.inst?'<button class="sec" data-paste="link">Open a link from your teacher</button>':''}</section></div>`;
   $('#ow').onclick=()=>go('own-'+newOwn(''));
   const off=(f,t)=>{const o=S.stars;S.stars=S.stars.filter(f);save();vLists();paint();toast(t);const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{S.stars=o;save();vLists();paint();$('#toast').hidden=true};$('#toast').append(u)};
   if($('#rk'))$('#rk').onclick=()=>off(i=>!known(i),'Gold words taken off.');if($('#ra'))$('#ra').onclick=()=>off(()=>false,'List cleared.');
@@ -337,12 +338,12 @@ function vMe(){
   ${bs.length?`<section class="grp"><h2>My badges</h2>${SETS.filter(s=>ss(s).b).map(s=>`<div class="bd">${badge(ss(s).b)}<span><b>${s.name}</b><small>${BN[ss(s).b]}</small></span></div>`).join('')}</section>`:''}
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
-  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
+  <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><p style="margin-top:8px"><button class="lk" id="cy">Copy as text</button> &nbsp; <button class="lk" data-paste="copy">Paste a copy</button></p><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
   <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
-  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your phone: open the browser menu and choose “Add to home screen”. It then works offline too.</p>
+  <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your device: tap “Install app”, or choose “Add to home screen” in the browser menu. It then works offline too. If you use Safari without installing Wordtrip, your progress can be deleted when you don’t open it for a week.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
-  $('#sy').onchange=e=>setYr(+e.target.value);
-  if($('#sc'))$('#sc').onchange=e=>{S.cls=e.target.value;save()};
+  instRow();$('#cy').onclick=e=>copyAll(e.target);$('#sy').onchange=e=>setYr(+e.target.value);
+  if($('#sc'))$('#sc').onchange=e=>setCls(e.target.value);
   $('#au').onchange=e=>{S.auto=e.target.checked;save()};
   if($('#sn'))$('#sn').onchange=e=>{S.snd=e.target.checked;save()};
   $('#sv').onclick=()=>framed?toast('Saving works on the real website, not in this preview.'):saveCopy();let ow;$('#lc').onclick=e=>{if(Object.keys(S.c).length&&!ow){ow=1;e.target.textContent='Replaces everything here. Tap again.';return}$('#lf').click()};$('#lf').onchange=e=>e.target.files[0]&&loadCopy(e.target.files[0]);
@@ -405,7 +406,7 @@ function vTest(s){
     const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
     $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{w:Q.filter(q=>['en','de'].includes(q.t)).map(q=>[q.c.id,+!!q.p]),stop:stopOf(s),k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
-const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br>= ${esc(c.syn)}`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
+const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
   const all=!s,ss_=all?SETS.filter(x=>!['list','own'].includes(x.line)):[s];
   app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
@@ -499,12 +500,18 @@ function match(){
       if(!ok)return draw(null,w,{no:[me,sel]});L.done.push(w);draw(null,null,{ok:w});if(L.done.length<g.length)return;R.g+=g.length;R.g<R.items.length?setTimeout(()=>{R&&R.k==='match'&&nextQ(match)},250):finish()});
   };draw();$('.rnd h1').tabIndex=-1;$('.rnd h1').focus({preventScroll:true});scrollTo(0,0);
 }
-const cls=c=>/^to /.test(c.d)?'v':/^(a|an|the|what|something|somebody|people|brothers|small jobs|having|when)\b/.test(c.d)?'n':'a';
+/* kind of word: v verb, n noun, s longer expression, a the rest. German nouns have a capital letter; without German the English meaning decides. */
+const cls=c=>/^(to|be) /.test(c.w)||/^to /.test(c.d)&&!/^[A-ZÄÖÜ]/.test(c.h)?'v':/^\d|…/.test(c.w)||c.w.replace(/\(.*?\)/g,'').trim().split(/\s+/).length>4?'s':(c.h?/^[A-ZÄÖÜ]/.test(c.h.replace(/^\(.*?\)\s*|^(der|die|das|ein|eine) /,''))||/^(?!unter |über |ohne )[a-zäöü]+e[rsn]?(\/r)? [A-ZÄÖÜ]/.test(c.h):/^(a|an|the|what|something|somebody|someone|sb\.?|sth\.?|people|when)(?![\w])/.test(c.d))?'n':'a';
+/* form of the word in the gap: past, -ing, plural, basic. Options with the same form do not give the answer away. */
+const form=x=>{const w=String(x||'').toLowerCase().split(' ')[0];return /^(is|are|was|were)$/.test(w)?'be':/ed$/.test(w)?'ed':/ing$/.test(w)?'ing':/[^s]s$/.test(w)?'s':''};
 const low=s=>/^I\b/.test(s)?s:s[0].toLowerCase()+s.slice(1);
 const syno=(c,o)=>(c.syn||'').split(',').some(x=>bare(x)===bare(o.w))||(c.syn||'').includes(o.w);
-function others(c,n,f){ // wrong answers: same set, same kind of word first, never a synonym
-  const all=mix(setOf(c.set).ids.map(i=>CARD[i]).filter(o=>o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!syno(c,o)&&!syno(o,c)));
-  return [...all.filter(o=>cls(o)===cls(c)),...all.filter(o=>cls(o)!==cls(c))].slice(0,n);
+function others(c,n,f){ // wrong answers: same kind of word, same form if possible, never a synonym. Same set first; a set with too few borrows from its line
+  const s=setOf(c.set),pool=l=>mix(l.map(i=>CARD[i]).filter(o=>!o.phr&&f(o)&&o.id!==c.id&&f(o)!==f(c)&&norm(EN(o))!==norm(EN(c))&&norm(DE(o))!==norm(DE(c))&&!syno(c,o)&&!syno(o,c)));
+  const k=cls(c),m=form(f(c)),far=o=>(form(f(o))===m?0:1),own=pool(s.ids),good=own.filter(o=>cls(o)===k).sort((a,b)=>far(a)-far(b)),out=good.slice(0,n);
+  const add=l=>{for(const o of l)if(out.length<n&&!out.some(x=>x.id===o.id||norm(f(x))===norm(f(o))))out.push(o)};
+  if(out.length<n&&s.line!=='own')add(pool(SETS.filter(x=>x!==s&&!x.phr&&x.line===s.line).flatMap(x=>x.ids)).filter(o=>cls(o)===k).sort((a,b)=>far(a)-far(b)));
+  add(own);return out;
 }
 function phrOthers(c){const o=[],u=new Set([c.grp]);for(const x of mix(setOf(c.set).ids.map(i=>CARD[i])))if(!u.has(x.grp)){u.add(x.grp);o.push(x);if(o.length===2)break}return o}
 function ask(){
@@ -585,7 +592,7 @@ function judge(ok,note){
 const skip=e=>{if(!R||!R.go||e.target.closest&&e.target.closest('#cl'))return;e.preventDefault();e.stopPropagation();if(Date.now()-R.at>150)R.go()};
 document.addEventListener('click',skip,true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat)return skip(e);if(R&&!R.go&&/^[1-4]$/.test(e.key)&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){const o=$$('.opts .o')[e.key-1];if(o&&!o.disabled)o.click()}},true);
-function day(){visit();if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
+function day(){visit();if(!S.kept){S.kept=1;try{navigator.storage.persist().catch(()=>{})}catch(e){}}if(!S.days.includes(iso())){S.days.push(iso());S.days=S.days.slice(-120)}}
 const goldT=n=>n?`<p class="gt">${signI(4,1)}${pl(n,'word')} turned gold</p>`:'';
 function finish(){
   const n=R.items.length,vals=Object.values(R.first),ok=vals.filter(Boolean).length,s=R.s,before=R.b0;
@@ -615,7 +622,7 @@ function visit(){ // each sign is sent once per week and device; the device itse
   if(any&&D.api)send('visit',d);
 }
 if(/^http/.test(location.protocol)&&!framed){
-  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists();freshCourses()}).catch(()=>{});
+  fetch('/api/classes').then(r=>r.ok?r.json():Promise.reject()).then(d=>{D.api=true;D.classes=d.classes||[];D.gg=d.grammarGym||'';D.byClass=d.courses||null;if(OLDC[S.cls]){S.cls=OLDC[S.cls];save()}const q=new URLSearchParams(location.search).get('cls');if(q&&!S.cls&&D.classes.includes(q)){S.cls=q;if(!S.yr)S.yr=yrOf(q);save()}if(!R&&['start','today','me'].includes(document.body.dataset.v)&&$('#ym').hidden)render();freshLists();classCourses().then(freshCourses)}).catch(()=>{});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 addEventListener('hashchange',render);

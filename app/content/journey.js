@@ -14,7 +14,7 @@ performance | Aufführung, Auftritt | what actors or musicians do on a stage | T
 scene | Szene | a short part of a film or play | The last {scene} was so sad that I cried.
 exciting | spannend, aufregend | making you feel full of energy, not bored | The end of the film was really {exciting}. | thrilling | opposite: boring
 disappointing | enttäuschend | not as good as you hoped | The show was {disappointing} because the singers were tired.
-recommend | empfehlen | to tell someone that something is good | I can really {recommend} the musical. | suggest | recommend something to someone
+recommend | empfehlen | to tell someone that something is good | I can really {recommend} the musical. | | recommend something to someone; suggest = vorschlagen
 `);
 SET({id:'manchester',name:'Manchester',line:'uk',level:'Core',revise:true,about:'Sport and making plans'},`
 match | Spiel | a sports event between two teams or players | We watched the football {match} at my uncle's house. | game | AmE: game
@@ -22,7 +22,7 @@ score a goal | ein Tor schießen | to get the ball into the net | She {scored a 
 beat | schlagen, besiegen | to win against someone | Our team {beat} the other school 3–1. | | beat, beat, beaten
 draw | Unentschieden | a result in which both teams have the same number of points | The game ended in a {draw}: 2–2. | tie
 opponent | Gegner/in | the person or team you play against | Our next {opponent} is a team from Leeds. | rival
-coach | Trainer/in | the person who trains a team | Our {coach} makes us run ten laps. | trainer
+coach | Trainer/in | the person who trains a team | Our {coach} makes us run ten laps.
 training | Training | the time when a team practises | We have {training} every Tuesday. | practice
 stadium | Stadion | a big place with thousands of seats around a field | The {stadium} was full of fans.
 referee | Schiedsrichter/in | the person who makes sure that players follow the rules | The {referee} showed him a red card.

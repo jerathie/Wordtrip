@@ -26,19 +26,19 @@ Sorry, {may I finish} my sentence? | Entschuldigung, darf ich ausreden? | Someon
 SET({id:'englishes',name:'World Englishes',line:'world',place:'Singapore',level:'Plus',about:'How English travels and changes'},`
 mother tongue | Muttersprache | the language you learned first, as a small child | Her {mother tongue} is Tamil, but she speaks English at school. | first language | also: native language
 native speaker | Muttersprachler/in | someone who has spoken a language since early childhood | You don't need to sound like a {native speaker} to be understood.
-bilingual | zweisprachig | able to speak two languages equally well | Many families in Wales are {bilingual}.
+bilingual | zweisprachig | able to use two languages in everyday life | Many families in Wales are {bilingual}.
 fluent | fließend | able to speak easily, without long breaks | After a year in Dublin, he was {fluent} in English. | | adverb: fluently
 official language | Amtssprache | the one that a government uses for laws and documents | English is an {official language} in India.
 lingua franca | Verkehrssprache | a common tongue that people use when they don't share the same first one | Pilots use English as a {lingua franca}. | common language
 accent | Akzent | the way people from one place pronounce words | I could hear from her {accent} that she was from Scotland. | | how you sound
-dialect | Dialekt, Mundart | a form used in one region, with its own words and grammar | In my grandfather's {dialect}, there are three words for “potato”. | | words and grammar, not only the sound
+dialect | Dialekt, Mundart | a form used in one region, with its own words, grammar and pronunciation | In my grandfather's {dialect}, there are three words for “potato”. | | words and grammar, not only the sound
 variety | Varietät, Variante | one of several forms of the same thing | Singlish is a {variety} of English. | form, type
-slang | Slang, Umgangssprache | very informal words that a group of friends might use | I didn't understand his {slang} at first. | | no plural
+slang | Slang, Umgangssprache | very informal words, often used by one group, for example teenagers | I didn't understand his {slang} at first. | | no plural
 loanword | Lehnwort | an expression that came from another language | “Kindergarten” is a German {loanword} in English.
 be borrowed from | entlehnt sein aus | to be taken over out of another language | This word {is borrowed from} French.
 spread | sich verbreiten, ausbreiten | to reach more and more places or people | English {spread} around the world with trade and ships. | expand | spread, spread, spread
 colony | Kolonie | a country that is ruled by another, more powerful one | Jamaica was a British {colony} until 1962.
-influence | Einfluss | the power to change how somebody or something develops | American films have a big {influence} on our language. | effect | an influence on
+influence | Einfluss | the power to change how somebody or something develops | American films have a big {influence} on our language. | impact | an influence on
 widespread | weit verbreitet | found or used in many places | The use of English online is {widespread}. | common
 communicate | sich verständigen, kommunizieren | to share information or ideas with others | We {communicated} with our hands and a few words.
 misunderstanding | Missverständnis | what happens when someone gets the wrong meaning | The joke led to a {misunderstanding}.
@@ -64,7 +64,7 @@ India {is in second place}. | Indien liegt an zweiter Stelle. | You talk about a
 {What surprises me is} the low number for Japan. | Was mich überrascht, ist die niedrige Zahl für Japan. | You did not expect one of the results. | react
 {One reason could be} that films are translated. | Ein Grund könnte sein, dass Filme übersetzt werden. | You try to explain a result, but you can't be certain. | explain
 {The chart doesn't tell us} how well they speak it. | Das Diagramm sagt uns nicht, wie gut sie es sprechen. | You point out what information is missing. | limits
-Since 1980, {the gap has widened}. | Seitdem ist die Kluft größer geworden. | The difference between two groups becomes bigger. | gap
+Since 1980, {the gap has widened}. | Seit 1980 ist die Kluft größer geworden. | The difference between two groups becomes bigger. | gap
 Wages {have stagnated} for years. | Die Löhne stagnieren seit Jahren. | A line shows no growth and no improvement. | flat
 Remote work {is on the rise}. | Remote-Arbeit nimmt zu. | Something is becoming more and more common. | up
 Home ownership {is in decline}. | Wohneigentum geht zurück. | Something is getting smaller or weaker. | down
@@ -86,7 +86,7 @@ suspense | Spannung | the feeling when you can't wait to know what comes next | 
 flashback | Rückblende | a scene that goes back to an earlier time | In a {flashback}, we see him as a child.
 theme | Thema, Grundgedanke | a big idea that a story deals with, for example friendship | An important {theme} is trust.
 relationship | Beziehung | the way two people feel and behave towards each other | Her {relationship} with her sister gets better.
-develop | sich entwickeln | to change and grow over time | The boy {develops} from a shy child into a leader. | change
+develop | sich entwickeln | to change and grow over time | Over the course of the novel, the shy boy {develops} into a confident leader.
 determined | entschlossen | sure that you will do something, even if it's hard | She is {determined} to find her brother. | strong-willed
 selfish | egoistisch | caring only about yourself | At first he is {selfish} and never helps anyone. | | opposite: selfless
 stubborn | stur | not willing to change your mind | Her father is so {stubborn} that he won't listen. | headstrong
@@ -98,7 +98,7 @@ gripping | packend, fesselnd | so exciting that you can't stop reading | It's a 
 be aimed at | sich richten an | to be written for a certain group | The book {is aimed at} teenagers. | be written for
 `);
 SET({id:'work',name:'My internship',line:'world',place:'Back in Berlin',level:'Plus',about:'Applying, first day and everyday work'},`
-internship | Praktikum | a few weeks in a company to learn about a job | I did my {internship} at a bike shop. | work experience | BrE often: work experience
+internship | Praktikum | a period of work in a company to learn about a job | I did my {internship} at a bike shop. | work experience | BrE often: work experience
 apply for | sich bewerben um | to ask for a job or a place in writing | I want to {apply for} a summer job in Ireland.
 application | Bewerbung | the letter and documents you send to get a job | Please send your {application} by email.
 CV | Lebenslauf | a page with your school, skills and experience | Your {CV} should fit on one page. | | AmE: résumé
@@ -108,7 +108,7 @@ skill | Fähigkeit | something that you can do well because you have learned it 
 strength | Stärke | a good quality that helps you | My biggest {strength} is that I stay calm. | | opposite: weakness
 experience | Erfahrung | what you know because you have done it before | I have some {experience} with small children. | | no plural in this meaning
 responsible for | verantwortlich für, zuständig für | having the duty to take care of something | I was {responsible for} the phone. | in charge of
-employer | Arbeitgeber/in | the person or company you work for | My {employer} was happy with my work. | boss
+employer | Arbeitgeber/in | the person or company you work for | My {employer} was happy with my work.
 employee | Angestellte/r | someone who is paid to work for a company | The company has forty {employees}. | worker
 colleague | Kollege, Kollegin | a person you work with | A {colleague} showed me the kitchen. | co-worker
 workplace | Arbeitsplatz | the building or room in which you do your job | My {workplace} was only ten minutes from home.

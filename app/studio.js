@@ -76,13 +76,14 @@ function cleanCopy(d){
   for(const [i,x] of en(d.own))if(own.test(i)&&x)o.own[i]={title:str(x.title,60),text:str(x.text,60000)};
   for(const [i,x] of en(d.lists))if(li.test(i)&&x)o.lists[i]={title:str(x.title,80),text:str(x.text,60000)};
   for(const [i,x] of en(d.courses))if(li.test(i)&&x)o.courses[i]=cleanCourse(x);
+  for(const [i] of en(d.left))if(li.test(i))o.left[i]=1;
   return o;
 }
-async function loadCopy(file){
-  let d=null;try{d=cleanCopy(JSON.parse(await file.text()))}catch(e){}
-  if(!d)return toast('This file is not a Wordtrip copy.');
+async function loadCopy(file){let d=null;try{d=JSON.parse(await file.text())}catch(e){}if(!useCopy(d))toast('This file is not a Wordtrip copy.')}
+function useCopy(d){
+  d=cleanCopy(d);if(!d)return false;
   SETS.filter(s=>['list','own'].includes(s.line)).forEach(s=>dropSet(s.id));S=d;for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){delete S.lists[i]}for(const i in S.own)try{addOwn(i)}catch(e){delete S.own[i]}for(const i in S.courses)try{regCourse(i)}catch(e){delete S.courses[i]}
-  save();go('today');toast('Your copy is loaded.');
+  save();go('today');toast('Your copy is loaded.');return true;
 }
 
 /* ---------- hand in a list: the teacher makes a task, students send words, a short code links both in class ---------- */
@@ -174,7 +175,7 @@ async function tHand(box){
 async function tShare(box){
   const ls=(await api('lists')).lists||[],cs=(await api('courses')).courses||[];if(TT!=='share'||!box.isConnected)return;
   const st=(n,f)=>`<optgroup label="${n}">${SETS.filter(f).map(s=>`<option value="set-${s.id}">${s.name}</option>`).join('')}</optgroup>`;
-  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}</select></label></section><section id="sh"></section></div>`;
+  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option><option value="at-q3">Q3, all general sets</option><option value="at-q4">Q4, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}${st('Q3',s=>s.line==='q3')}${st('Q4',s=>s.line==='q4')}</select></label></section><section id="sh"></section></div>`;
   const f=()=>shareBox($('#sh'),$('#ss').selectedOptions[0].textContent,$('#ss').value);$('#ss').onchange=f;await f();
 }
 async function tStats(box){

@@ -34,15 +34,24 @@ school:f('M0-9L12-3.500 0 2-12-3.500z',w)+f('M-6-.5V5Q0 9 6 5V-.5L0 2.500z',c)+l
 family:f('M-10-.5L0-9.500 10-.5 8.500 1-0 -6.500-8.500 1z',c)+f('M-7 0L0-6 7 0V9.500H-7z',w)+f('M-2 3.500H2v6H-2z',k)+o(0,-.8,1.800,y),
 story:f('M-7 10V-1a7 7 0 0 1 14 0V10L4.700 7.700 2.300 10 0 7.700-2.300 10-4.700 7.700z',w)+o(-2.500,-1.500,1.400,k)+o(2.500,-1.500,1.400,k)+o(8,-8,2.200,y),
 polite:f('M-8-2H5V3Q5 9-1.500 9T-8 3z',w)+l('M5-.5h2a2.500 2.500 0 0 1 0 5H5',w,1.800)+f('M-10 9.800H7v1.600H-10z',y)+l('M-4.500-4.500Q-6-6.500-4.500-8M0-4.500Q-1.500-6.500 0-8',c,1.500),
+robot:'<rect x="-8" y="-5" width="16" height="12" rx="3" fill="#fff"/>'+l('M0-5V-9',w,1.6)+o(0,-10,1.700,y)+o(-3.500,0,1.700,k)+o(3.500,0,1.700,k)+l('M-3 4H3',c,1.600)+f('M-11-1h2v4h-2zM9-1h2v4H9z',m),
+alarm:f('M0-10L11 9H-11z',y)+l('M0-3V3',k,2.400)+o(0,6.300,1.400,k),
+stop:f('M-4.500-10.500H4.500L10.500-4.500V4.500L4.500 10.500H-4.500L-10.500 4.500V-4.500z',c)+f('M-4-5h3V5H-4zM1-5h3V5H1z',w),
+ship:f('M-11 3H11L8 9H-8z',w)+f('M-8-2h5V2h-5z',c)+f('M-2.500-2h5V2h-5z',y)+f('M3-2h5V2H3zM-5.500-7h5v4h-5z',m)+l('M-10 11.200H10',b,1.500),
+tv:l('M-4-11L0-7 4-11',w,1.500)+'<rect x="-10" y="-7" width="20" height="14" rx="2.500" fill="#fff"/><rect x="-7.800" y="-5" width="15.600" height="10" rx="1" fill="#7a4fd0"/>'+f('M-2-3L4 0-2 3z',w)+f('M-5 8.500H5V10.500H-5z',y),
+eye:f('M-11 0Q0-11 11 0 0 11-11 0z',w)+o(0,0,4.800,b)+o(0,0,2.300,k),
+scales:l('M0-9V8M-8-6H8',w,1.800)+f('M-12 1H-4Q-5 5-8 5T-12 1zM4 1h8Q11 5 8 5T4 1z',y)+l('M-8-6L-11.500 1M-8-6L-4.500 1M8-6L4.500 1M8-6L11.500 1',w,1)+f('M-5 8H5V10.500H-5z',c),
 nature:f('M-8 8Q-10-8 9-9 10 9-5 7z',m)+l('M-9 11Q-5 1 4-4',w,1.700),
 list:f('M-8-10H8V10H-8z',w)+l('M-4.500-5H4.500M-4.500 0H4.500M-4.500 5H1.500',k,1.600)+o(5.500,6.500,3.600,y)}})();
-const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel'}; // every set needs a picture, class lists get 'list'
+const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel',argue:'scales',aican:'robot',airogue:'alarm',aislow:'stop',globeco:'ship',globchange:'globe',mediarole:'tv',mediapower:'eye'}; // every set needs a picture, class lists get 'list'
 /* A place on the map with several sets. sets() → [heading, sets][] */
-const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream'};
+const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
 const by=f=>SETS.filter(f),PLACE={
-  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','analyse','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
+  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
   scotland:{n:'Scotland',i:'scotland',p:'Stories, manners and nature',sets:()=>[['Stations',by(s=>s.zone==='Scotland')]]},
   guides:{n:'City Guides',i:'guide',p:'For your tour and your poster',sets:()=>[['Stations',by(s=>s.zone==='City Guides')]]},
   q1:{n:'Q1 · Aims & Ambitions',i:'aims',p:'General words for every Q1 course',sets:()=>['Young people in society','Aims & ambitions','Identity & gender','American Dream'].map(h=>[h,by(s=>s.line==='q1'&&SETGRP[s.id]===h)])},
+  q3:{n:'Q3 · Science & Technology',i:'atom',p:'General words for every Q3 course',sets:()=>['Artificial intelligence','Globalisation'].map(h=>[h,by(s=>s.line==='q3'&&SETGRP[s.id]===h)])},
+  q4:{n:'Q4 · Media',i:'media',p:'General words for every Q4 course',sets:()=>[['Media and society',by(s=>s.line==='q4')]]},
   uk:{n:'British Isles',i:'london',p:'London, Manchester, City Guides and Scotland',sets:()=>[['London and Manchester',by(s=>s.revise)],['City Guides',by(s=>s.zone==='City Guides')],['Scotland',by(s=>s.zone==='Scotland')]]}};
 const placeIds=k=>PLACE[k].sets().flatMap(g=>g[1]).flatMap(s=>s.ids);

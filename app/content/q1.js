@@ -7,7 +7,7 @@ to get involved in | sich an etw. beteiligen; sich für etw. engagieren | to tak
 issue | Problem, Thema | a topic or problem that people discuss | Housing is a big {issue} for young adults.
 means of communication | Kommunikationsmittel | a way of passing on information | The phone is their most important {means of communication}.
 purpose | Zweck, Absicht | the reason why something is done | What is the {purpose} of this campaign? | aim
-to commit oneself to sth | sich einer Sache verschreiben; sich für etw. engagieren | to devote your time and energy to a cause or goal | She decided to {commit herself to} climate protection.
+to commit oneself to sth | sich für etw. engagieren; sich einer Sache verschreiben | to devote your time and energy to a cause or goal | She decided to {commit herself to} climate protection.
 to make a difference | etwas bewirken | to have a real, positive effect | One hour a week can {make a difference}.
 to volunteer | ehrenamtlich arbeiten | to work without being paid because you want to help | I {volunteer} at an animal shelter on Saturdays.
 charity | Wohltätigkeitsorganisation | an organisation that helps people in need, often with donated money | We raised money for a children's {charity}.
@@ -59,7 +59,7 @@ to take stock | Bilanz ziehen | to stop and judge how far you have got | At the 
 wanting | mangelhaft, unzureichend | not good enough; not meeting the required standard | His preparation was found {wanting}. | lacking
 to resign | kündigen, zurücktreten | to give up a job or an office officially | She decided to {resign} after ten years. | quit
 to opt out | aussteigen, nicht mitmachen | to choose not to take part | Some young people {opt out} of the career race.
-hustle culture | Kultur der Dauerleistung | the idea that you should work all the time | {Hustle culture} makes rest look like laziness.
+hustle culture | Kultur der Dauerleistung, ständiges Arbeiten als Ideal | the idea that you should work all the time | {Hustle culture} makes rest look like laziness.
 debt | Schulden | money that you owe | Many students finish university in {debt}.
 to factor in | einkalkulieren | to include something when you make a decision | You should {factor in} the cost of living. | consider
 detriment | Schaden, Nachteil | harm or damage | He works late, to the {detriment} of his health. | harm
@@ -89,7 +89,7 @@ barrier | Hindernis, Barriere | something that stops you from reaching your goal
 level playing field | gleiche Ausgangsbedingungen | a situation in which everybody has the same chances | Free books help to create a {level playing field}.
 to be disadvantaged | benachteiligt sein | to have fewer chances than others | Children from poor families may {be disadvantaged}.
 gender role | Geschlechterrolle | the behaviour a society expects from women or men | Traditional {gender roles} are changing.
-gender equality | Gleichstellung der Geschlechter | the same rights and chances for people of every sex | The country has made progress towards {gender equality}.
+gender equality | Gleichstellung der Geschlechter | the same rights, chances and treatment for women, men and non-binary people | The country has made progress towards {gender equality}.
 masculinity / femininity | Männlichkeit / Weiblichkeit | the qualities seen as typical of men / women | Ideas of {masculinity} differ between cultures.
 to conform to sth | sich einer Sache anpassen | to behave the way others expect | She refused to {conform to} the rules.
 to live up to sth | einer Sache gerecht werden | to be as good as people expect | It is hard to {live up to} such an ideal.
@@ -97,7 +97,7 @@ to live up to sth | einer Sache gerecht werden | to be as good as people expect 
 to suppress one’s feelings | seine Gefühle unterdrücken | to hide what you feel | Men are often taught to {suppress their feelings}.
 to man up | sich zusammenreißen | to hide weakness and act tough | He was told to {man up} and stop crying.
 a double standard | Doppelmoral | judging the same behaviour differently in different people | Calling only women bossy is {a double standard}.
-socially constructed | sozial konstruiert | created by society, not given by nature | Many say that gender roles are {socially constructed}.
+socially constructed | sozial konstruiert | shaped by the ideas and expectations of a society, not simply given by nature | Many say that gender roles are {socially constructed}.
 `);
 SET({id:'dream',name:"The American Dream",line:'q1',zone:'Q1',level:'Upper',about:"Success, class and the promise of the USA"},`
 the American Dream | der amerikanische Traum | the idea that anybody can succeed in the USA through hard work | For many immigrants, {the American Dream} is still alive.
@@ -116,7 +116,7 @@ affordable | bezahlbar, erschwinglich | not too expensive for ordinary people | 
 to hold true | weiterhin gelten | to still be correct | Does this promise still {hold true}?
 to be out of reach (for sb) | für jdn. unerreichbar sein | to be too far away or too expensive to get | For many young people, a house of their own {is out of reach}.
 disillusioned | desillusioniert, ernüchtert | disappointed because something is not as good as you thought | Many workers feel {disillusioned}.
-a myth | ein Mythos | a widely believed idea that is not true | Some call equal chances {a myth}.
+a myth | ein Mythos | a very old story, or an idea many people believe although it may not be true | Some call equal chances {a myth}.
 `);
 SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, songs and speeches"},`
 a symbol | ein Symbol | an object that stands for a bigger idea | In the story, the window is {a symbol} of freedom.
@@ -139,5 +139,5 @@ an extended metaphor | durchgehende Metapher | one comparison that is developed 
 foreshadowing | Vorausdeutung | an early hint at what will happen later | Her weak heart is an example of {foreshadowing}.
 anaphora | Anapher | the same word or phrase repeated at the start of several lines | “I have a dream” is a famous case of {anaphora}.
 a tricolon | Trikolon, Dreierfigur | three parallel words, phrases or clauses in a row | “Life, liberty and happiness” forms {a tricolon}.
-antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you” is built on {antithesis}.
+antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you; ask what you can do for your country” is built on {antithesis}.
 `);

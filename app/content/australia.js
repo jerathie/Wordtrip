@@ -5,7 +5,7 @@ bush | Busch, Buschland | wild land with trees and plants, far from the cities |
 desert | Wüste | a large, dry area where very few plants grow | It almost never rains in the {desert}. | | dessert = der Nachtisch
 rainforest | Regenwald | a thick, green area full of tall trees where it is very wet | Many rare birds live in the {rainforest}.
 palm tree | Palme | a tall plant without branches, with big leaves at the top | We sat in the shade of a {palm tree} on the beach.
-coral reef | Korallenriff | a colourful place under the sea that is home to thousands of fish | You can see turtles and sharks at the {coral reef}.
+coral reef | Korallenriff | a colourful structure in warm seas, built by tiny animals, where many fish live | You can see turtles and sharks at the {coral reef}.
 bushfire | Buschfeuer | when dry land with trees and grass burns out of control | The {bushfire} came so close that they had to leave the farm.
 kangaroo | Känguru | a big animal that jumps and carries its baby in a pouch | A {kangaroo} jumped across the road in front of our car.
 mammal | Säugetier | an animal that drinks its mother’s milk when it is young | A whale is a {mammal}, not a fish.
@@ -16,15 +16,15 @@ poisonous | giftig | able to make you very ill or kill you if you eat or touch i
 remote | abgelegen | far away from towns and other people | They live on a {remote} farm, three hours from the next shop. | isolated
 coastal | an der Küste gelegen, Küsten- | near the sea | Most Australians live in {coastal} cities such as Sydney or Perth. | | noun: coast
 rocky | steinig, felsig | full of stones | The path was {rocky}, so we needed good shoes. | stony
-humid | feucht | when the air is warm and a bit wet | The air was so {humid} that our clothes never got dry. | damp
-tropical | tropisch | from or in the hottest and wettest parts of the world | In the {tropical} north, there is a wet season and a dry season.
-stunning | atemberaubend, umwerfend | extremely beautiful | You look {stunning} in that dress! | breathtaking
+humid | feucht | when the air is warm and a bit wet | The air was so {humid} that our clothes never got dry.
+tropical | tropisch | from or in the hot parts of the world near the equator | In the {tropical} north, there is a wet season and a dry season.
+stunning | atemberaubend, umwerfend | extremely beautiful | The view of the coast was {stunning}. | breathtaking
 snorkel | schnorcheln | to swim with your face in the water and breathe through a tube | At the reef, you can {snorkel} with colourful fish.
 sunscreen | Sonnencreme | sth. you put on your skin so that you don’t burn | Put on some {sunscreen} before you go to the beach. | sun cream
 southern hemisphere | Südhalbkugel | the half of the earth below the equator | In the {southern hemisphere}, it’s summer in January.
 `);
 SET({id:'aulife',name:'Life in Australia',line:'aus',place:'Sydney',level:'Plus',past:true,about:'People, Aussie words and an exchange'},`
-Aboriginal people | Ureinwohner Australiens | those whose families have lived in Australia for more than 50,000 years | {Aboriginal people} have lived in Australia for thousands of generations. | | adjective with a capital A: Aboriginal art
+Aboriginal people | indigene Bevölkerung Australiens | the first peoples of Australia, with many different communities, languages and cultures | {Aboriginal people} have lived in Australia for thousands of generations. | | adjective with a capital A: Aboriginal art; do not say Aborigines
 settler | Siedler/in | sb. who moves to a new land to live and farm there | The first British {settler} families had a hard life.
 convict | Sträfling | sb. who has to go to prison because of a crime | The {convict} was sent from England to Australia for stealing bread. | prisoner
 ancestor | Vorfahre, Ahne | sb. in your family who lived a long time ago | One {ancestor} of mine came to Australia on a ship in 1850. | | opposite: descendant
@@ -38,7 +38,6 @@ mozzie | Mücke, Stechmücke | an Australian word for a small insect that bites 
 roo | Känguru | a short Australian word for a big animal that jumps | Watch out for a {roo} on the road at night! | kangaroo
 she’ll be right | das wird schon, alles wird gut | what Australians say when they think there is no need to worry | Don’t worry about the car, mate, {she’ll be right}. | everything will be alright
 chook | Huhn | an Australian word for a farm bird that lays eggs | Our {chook} lays one egg a day. | chicken
-walkabout | lange Wanderung durch das Outback | a long journey on foot through the Outback | He went on a {walkabout} and came home months later.
 sheep station | Schaffarm | a very large farm in the Outback with thousands of animals | He grew up on a {sheep station}, 200 kilometres from the next school.
 host family | Gastfamilie | the people you live with when you stay in another country | My {host family} picked me up at Sydney airport.
 abroad | im Ausland, ins Ausland | in or to another country | After school, she wants to work {abroad} for a year.
