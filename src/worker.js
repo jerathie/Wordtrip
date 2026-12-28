@@ -243,13 +243,36 @@ async function getStats(request, env, url) {
   });
 }
 
+// Data is kept until the end of the school year at most: everything from before the last 1 August is deleted.
+const schoolYearStart = (now = new Date()) => `${now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1}-08-01`;
+const clearOldYear = (env) => env.DB.batch([["step_stats", "day"], ["feedback", "day"], ["visits", "week"], ["word_stats", "week"]].map(([t, c]) => env.DB.prepare(`DELETE FROM ${t} WHERE ${c} < ?1`).bind(schoolYearStart())));
+
+// Temporary: copy the data from the old database into the EU database, once. Free-text comments stay behind.
+let moved = false;
+async function moveOnce(env) {
+  if (moved || !env.OLD) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS moved (at TEXT)").run();
+  if (!(await env.DB.prepare("SELECT at FROM moved").first())) {
+    for (const t of ["step_stats", "feedback", "d1_migrations", "visits", "lists", "tasks", "handins", "word_stats", "courses"]) {
+      const rows = (await env.OLD.prepare(`SELECT * FROM ${t}`).all()).results || [];
+      if (!rows.length) continue;
+      if (t === "feedback") rows.forEach((r) => (r.text = ""));
+      const cols = Object.keys(rows[0]);
+      await env.DB.prepare(`INSERT OR IGNORE INTO ${t} (${cols.join(", ")}) SELECT ${cols.map((c) => `json_extract(value, '$.${c}')`).join(", ")} FROM json_each(?1)`).bind(JSON.stringify(rows)).run();
+    }
+    await env.DB.prepare("INSERT INTO moved (at) VALUES (?1)").bind(new Date().toISOString()).run();
+  }
+  moved = true;
+}
+
 export default {
   // every night: delete hand-ins that are older than 30 days
-  async scheduled(event, env) { await tidyUp(env); },
+  async scheduled(event, env) { await tidyUp(env); await clearOldYear(env); },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       try {
+        await moveOnce(env);
         if (url.pathname === "/api/classes" && request.method === "GET") return json({ classes: classes(env), grammarGym: env.GRAMMAR_GYM || "", courses: await classPages(env) });
         if (url.pathname === "/api/step" && request.method === "POST") return await postStep(request, env);
         if (url.pathname === "/api/list" || url.pathname === "/api/lists") return await lists(request, env, url);
