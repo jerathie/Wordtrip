@@ -15,8 +15,6 @@
       "database_id": "643a5cfe-9e90-475a-a1fd-e3d2911609e9",
       "migrations_dir": "migrations"
     },
-    // temporary: old database, only until the data has been copied
-    { "binding": "OLD", "database_name": "wordtrip-stats", "database_id": "68c23a65-6694-4e92-9b9b-36085a8ef072" }
   ],
   "triggers": { "crons": ["17 2 * * *"] },
   // Classes students can choose – keep this list the same as in Grammar Gym.
