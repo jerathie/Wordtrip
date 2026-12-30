@@ -118,12 +118,7 @@ to be out of reach (for sb) | für jdn. unerreichbar sein | to be too far away o
 disillusioned | desillusioniert, ernüchtert | disappointed because something is not as good as you thought | Many workers feel {disillusioned}.
 a myth | ein Mythos | a very old story, or an idea many people believe although it may not be true | Some call equal chances {a myth}.
 `);
-SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, songs and speeches"},`
-a symbol | ein Symbol | an object that stands for a bigger idea | In the story, the window is {a symbol} of freedom.
-a metaphor | eine Metapher | a picture in words: one thing is called another, without “like” or “as” | “Time is money” is {a metaphor}.
-a simile | ein Vergleich (mit „wie“) | a comparison with “like” or “as” | “As cold as ice” is {a simile}.
-imagery | Bildsprache | language that helps the reader see, hear or feel something | The poem uses dark {imagery}.
-irony | Ironie | a contrast between what is said and what is meant, or between what is expected and what happens | The {irony} is that joy kills her.
+SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, plays and speeches"},`
 atmosphere | Atmosphäre, Stimmung | the mood that a text creates | The first lines create a tense {atmosphere}.
 a protagonist | Hauptfigur | the main character of a story | Offred is {the protagonist}. | the main character
 a narrator | Erzähler/in | the voice that tells the story | {The narrator} knows what the woman feels.
@@ -135,9 +130,7 @@ to evoke sth | etw. hervorrufen | to bring a feeling or memory into someone's mi
 to stand for sth | für etw. stehen | to represent something | The open window seems to {stand for} a new life. | represent
 an interior monologue | innerer Monolog | the thoughts of a character, as they come | The passage reads like {an interior monologue}.
 to imply sth | etw. andeuten | to say something without saying it directly | The ending seems to {imply} that she felt trapped. | suggest
-an extended metaphor | durchgehende Metapher | one comparison that is developed over several lines or a whole text | The song uses “shot” as {an extended metaphor}.
 foreshadowing | Vorausdeutung | an early hint at what will happen later | Her weak heart is an example of {foreshadowing}.
-anaphora | Anapher | the same word or phrase repeated at the start of several lines | “I have a dream” is a famous case of {anaphora}.
-a tricolon | Trikolon, Dreierfigur | three parallel words, phrases or clauses in a row | “Life, liberty and happiness” forms {a tricolon}.
-antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you; ask what you can do for your country” is built on {antithesis}.
+quotation | Zitat | the exact words from a text, in inverted commas | Support your point with a {quotation} from line 12. | | verb: to quote; informal: quote
+antithetical | gegensätzlich | showing two opposite ideas or qualities | The two brothers are {antithetical} characters. | opposing
 `);

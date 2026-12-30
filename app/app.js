@@ -11,10 +11,15 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
 /* ---------- progress, only on this device ----------
    c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day,
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
+   Phrases are never typed (several wordings are right): building one from its words counts like typing.
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
 const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},left:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+/* 30 Dec 2026: the devices left the set "analyse" for their own set; the progress moves with them */
+const MOVED={'a-symbol':'symbol','a-metaphor':'metaphor','a-simile':'simile',imagery:'imagery',irony:'irony','an-extended-metaphor':'extended-metaphor',anaphora:'anaphora','a-tricolon':'triad',antithesis:'antithesis'};
+function moveCards(){for(const k in MOVED){const a='analyse:'+k,b='devices:'+MOVED[k];if(S.c[a]&&!S.c[b])S.c[b]=S.c[a];delete S.c[a];if(S.stars.includes(a))S.stars=[...new Set(S.stars.map(x=>x===a?b:x))]}}
+moveCards();
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 for(const i in S.own)try{addOwn(i)}catch(e){}
 for(const i in S.courses)try{regCourse(i)}catch(e){}
@@ -25,7 +30,7 @@ const seen=id=>!!S.c[id]&&S.c[id].r>0, known=id=>!!S.c[id]&&S.c[id].t.length>1;
 const due=id=>seen(id)&&S.c[id].d<=iso();
 const note=(c,x)=>c.h=((c.h||'')+x).slice(-5);
 function mark(id,kind,ok,credit=true){
-  const c=rec(id),ty=kind==='type'&&credit;note(c,ok?(ty?'t':'r'):'x');
+  const c=rec(id),ty=(kind==='type'||kind==='build'&&!!CARD[id]&&CARD[id].phr)&&credit;note(c,ok?(ty?'t':'r'):'x');
   if(ok){c.r++;c.l=iso();if(ty&&!c.t.includes(iso()))c.t.push(iso());c.d=iso([1,1,4,10,21][Math.min(4,c.t.length)])}
   else{c.w++;c.t=c.t.slice(0,1).filter(d=>d!==iso());c.d=iso(1)}
 }
@@ -45,15 +50,15 @@ const readyW=d=>d===1?'ready for tomorrow':d===0?'ready for today':'ready for no
 const todo=ids=>[notReady(ids),check_(ids),ids].find(x=>x.length)||[];
 const practT=(ids,w='word')=>{const a=notReady(ids).length,b=check_(ids).length;return a===ids.length?'Practise all '+a:a?`Practise the ${a} that ${a===1?'isn’t':'aren’t'} ready`:b?`Check ${pl(b,w)} again`:'Practise again'};
 /* one line of advice under the numbers */
-const readyH=ids=>{const x=stat(ids),b=check_(ids).length,r=x.y-x.k;return b?`${pl(b,'word')} to check again today. Type ${b===1?'it':'them'} right and the ticks turn gold.`:r?'Words from one evening fade. Check the ready ones again tomorrow, then their ticks turn gold.':''};
+const readyH=ids=>{const x=stat(ids),b=check_(ids).length,r=x.y-x.k;return b?`${pl(b,'word')} to check again today. ${ids.every(i=>CARD[i].phr)?'Build':'Type'} ${b===1?'it':'them'} right and the ticks turn gold.`:r?'Words from one evening fade. Check the ready ones again tomorrow, then their ticks turn gold.':''};
 const lit=ids=>{const s=stat(ids);return s.n&&s.k>=s.n*.7};
 const ss=s=>S.sets[s.id]||(S.sets[s.id]={b:''});
-const EX=s=>s.phr?['say','build','type']:s.ids.some(i=>CARD[i].e)?['match','gap','type']:['match','pick','type'];
+const EX=s=>s.phr?['say','build']:s.ids.some(i=>CARD[i].e)?['match','gap','type']:['match','pick','type'];
 const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',pick:'Which word is it?',say:'What do you say?',build:'Build the phrase',type:'Type it',listen:'Listen and choose',round:'Five-minute round',silver:'Silver challenge',gold:'Gold challenge',free:'My practice list',plan:'Words for today',express:'Express'};
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','auland','aulife','media','explain','help','school','friends','together','family'],
   8:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester','story','polite','nature'],
   10:['discuss','chart','novel','englishes','work','explain','tasks','media','help','auland','aulife'],
-  11:['societyone','societytwo','aims','identity','dream','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
+  11:['societyone','societytwo','aims','identity','dream','ukidentity','ukstate','migration','living','racism','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','devices','writing','discuss','chart','novel','englishes','work','explain','tasks','media']};
 const YRS={7:['Year 7','British Isles'],8:['Year 8','USA road trip'],9:['Year 9','Australia and the world'],10:['Year 10','Topic islands'],11:['Years 11/12','Four semester topics']};
 const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
@@ -69,7 +74,7 @@ const pickIds=(ids,all=true)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));ret
 /* five-minute round: up to three gold words due for review, then problems and other words to review */
 const roundIds=()=>{const a=mix(Object.keys(S.c).filter(i=>CARD[i]&&sign(i))),w=i=>sign(i)===1?0:due(i)?known(i)?2:1:known(i)?4:3,g=a.filter(i=>known(i)&&due(i)).slice(0,3);
   return pickIds([...g,...a.filter(i=>!g.includes(i)).sort((x,y)=>w(x)-w(y)).slice(0,12-g.length)])};
-const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n>1||x&&x.t.length?'type':n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
+const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
 const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextIn(s){
   if(s.ids.some(i=>sign(i)<2||due(i)&&!known(i)))return{k:'mix',set:s.id};
@@ -143,9 +148,9 @@ function map0(){
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
     const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(PLACE[q.toLowerCase()]){const ids=placeIds(q.toLowerCase());return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-'+q.toLowerCase(),q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r)=>['discuss','argue','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Argue','Analyse','Charts','Novels'][j],z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(42,205,14,69,15)}</svg>
- <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(256,152,15,67,18)}</svg>`;
+    const mid=(x,y,z,s,r,h)=>[['discuss','Discuss'],['argue','Argue'],['chart','Charts'],['novel','Novels'],['analyse','Analyse'],['devices','Devices'],['writing','Write']].map(([i,n],j)=>stn(i,j<4?x+j*s:x+(j-3.5)*s,y+(j<4?0:h),r,n,z)).join('');
+    return `<svg class="map p" viewBox="0 0 360 456" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,390,88,344],[272,390,272,344]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="218" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15,80)}</svg>
+ <svg class="map w" viewBox="0 0 780 326" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,226,220,226],[676,226,560,226]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="298" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(270,132,15,80,18,92)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -274,6 +279,7 @@ function vToday(){
   if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
 const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.o<x.n?readyT(s.ids):`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
+const secH=(id,t)=>CARD[id].sec?`<${t} class="from">${esc(CARD[id].sec)}</${t}>`:'';
 function wordH(id){
   const c=CARD[id],k=sign(id);
   return `<div class="wd"><details><summary>${signI(k)}<span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p class="ex">${exQ(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${histH(id)}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
@@ -283,7 +289,7 @@ const hl=e=>esc(e).replace('{','<mark>').replace('}','</mark>');
 const SIGN=['new','wrong last time','right last time','ready for now','gold: known'],TICK=(x,c='')=>`<path class="${c}" d="M${x} 12.500l4 4 7.500-9"/>`;
 const signI=(k,h)=>`<svg class="sg s${k}" viewBox="0 0 28 24" ${h?'aria-hidden="true"':`role="img" aria-label="${SIGN[k]}"`}>${[`<circle cx="14" cy="12" r="7"/>`,'<path d="M8 6l12 12M20 6L8 18"/>',TICK(8.2),TICK(3)+TICK(12.5),TICK(3,'e')+TICK(12.5,'e')+TICK(3)+TICK(12.5)][k]}</svg>`;
 /* the last answers of a word and what is missing until it is ready */
-const histH=id=>{const h=(S.c[id]||{}).h,k=sign(id);return h?`<p class="hist"><span>Last answers:</span> ${[...h].map(x=>signI(x==='x'?1:2)).join('')}</p>${k===2?'<p class="mute">Type it right once more, without a hint, and it is ready.</p>':k===3?`<p class="mute">Type it right ${due(id)?'today':'on another day'} and the ticks turn gold.</p>`:''}`:''};
+const histH=id=>{const h=(S.c[id]||{}).h,k=sign(id);return h?`<p class="hist"><span>Last answers:</span> ${[...h].map(x=>signI(x==='x'?1:2)).join('')}</p>${k===2?`<p class="mute">${CARD[id].phr?'Build it right once more':'Type it right once more, without a hint,'} and it is ready.</p>`:k===3?`<p class="mute">${CARD[id].phr?'Build':'Type'} it right ${due(id)?'today':'on another day'} and the ticks turn gold.</p>`:''}`:''};
 const KEYH=`<p class="key">${SIGN.map((t,k)=>`<span>${signI(k,1)}${t}</span>`).join('')}<span><b>+</b>my practice list</span></p>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
 /* one place on the map with its sets */
@@ -295,12 +301,12 @@ function vAt(k){
 }
 function vExplore(){
   const grp=(t,p,l)=>`<section class="grp"><h2>${t}</h2><p>${p}</p><div class="rows">${l.map(rowH).join('')}</div></section>`,z=n=>SETS.filter(s=>s.zone===n);
-  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
+  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q2:()=>grp('Q2: UK Between Tradition &amp; Change','General words for every Q2 course',z('Q2')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
     uk:()=>grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))+grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))+grp('British Isles: Scotland','Stories, manners and nature',z('Scotland')),
     au:()=>grp('Australia','Animals, landscapes and people. The first stop in year 9',SETS.filter(s=>s.line==='aus')),wo:()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'))};
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><p class="mute" style="margin-top:4px">Open a set, or tap + to put several sets on your practice list.</p><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
-  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
-  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topic Q2 for years 11 and 12.</p></section></div></div>`;
+  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q2','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
+  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel and the USA for year 8.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -308,13 +314,13 @@ function vExplore(){
 }
 function vSet(s){
   const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
-  const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
+  const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold',(s.phr?'Build':'Type')+' 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond',(s.phr?'Build':'Type')+' 10 without a mistake',b,'Opens after silver']];
   app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s,true)}<div><h1>${s.name}</h1><p class="rd">${readyT(s.ids)}</p></div></div>
   <div class="duo big rg"><button class="go" id="go">${practT(s.ids,N)}</button><button class="gh" id="cc">Cue cards</button></div>${readyH(s.ids)?`<p class="hint">${readyH(s.ids)}</p>`:''}${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
   <div><section data-p="ex"><h2>Exercises</h2><div class="chips">${notReady(s.ids).length<x.n?`<button data-k="mix" data-all>Practise all ${x.n}</button>`:''}<button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises. New ${N}s come first, then the ones that still cause problems.</p></section>
   <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
-  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2>${s.line==='own'?`<a class="lk" href="#own-${s.id.slice(2)}">Change the words</a>`:''}<button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
+  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2>${s.line==='own'?`<a class="lk" href="#own-${s.id.slice(2)}">Change the words</a>`:''}<button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(i=>secH(i,'h3')+wordH(i)).join('')}</div></section></div>`;
   const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
   $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});if($('#sd'))$('#sd').onclick=()=>st({k:'cards',pick:true});
   $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
@@ -339,7 +345,7 @@ function vMe(){
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button><button class="sec" id="sa">Share the app (QR code)</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><p style="margin-top:8px"><button class="lk" id="cy">Copy as text</button> &nbsp; <button class="lk" data-paste="copy">Paste a copy</button></p><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
-  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it. Phrases are built from their words instead of typed.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your device: tap “Install app”, or choose “Add to home screen” in the browser menu. It then works offline too. If you use Safari without installing Wordtrip, your progress can be deleted when you don’t open it for a week.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
   $('#sa').onclick=shareApp;instRow();$('#cy').onclick=e=>copyAll(e.target);$('#sy').onchange=e=>setYr(+e.target.value);
@@ -406,7 +412,7 @@ function vTest(s){
     const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
     $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{w:Q.filter(q=>['en','de'].includes(q.t)).map(q=>[q.c.id,+!!q.p]),stop:stopOf(s),k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
-const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
+const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `${c.sec?`<tr class="hd"><th colspan="3">${esc(c.sec)}</th></tr>`:''}<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
   const all=!s,ss_=all?SETS.filter(x=>!['list','own'].includes(x.line)):[s];
   app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
@@ -429,6 +435,7 @@ let begin=function(n){
       items=ids.map((i,j)=>({id:i,k:kindFor(i,j)}))}
     else items=(n.ids||pickIds(n.k==='gap'?s.ids.filter(i=>CARD[i].e):s.ids)).map(A(n.k));
     if(!items.length)return;
+    items=items.map(x=>x.k==='type'&&CARD[x.id].phr?{...x,k:'build'}:x);
     /* typing last within every ten words: the keyboard stays open, and the order by sign is kept */
     const by=[];for(let i=0;i<items.length;i+=10)by.push(...items.slice(i,i+10).sort((a,b)=>(a.k==='type')-(b.k==='type')));items=by;
     R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['silver','gold'].includes(n.k)};

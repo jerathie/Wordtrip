@@ -3,7 +3,7 @@ const fs=require('fs');
 const src=fs.readFileSync('app/sets.js','utf8')+fs.readdirSync('app/content').map(f=>fs.readFileSync('app/content/'+f,'utf8')).join('\n');
 const {SETS,CARD}=new Function(src+';return {SETS,CARD}')();
 let bad=0;const err=(c,m)=>{bad++;console.log(c.id+': '+m)};
-const terms={};const TWICE=['make up','match','affordable','audience']; // different meaning, or needed in the list of another year
+const terms={};const TWICE=['make up','match','affordable','audience','stereotype','prejudice','privilege','ethnicity','identity','persecution']; // different meaning, or needed in the list of another year
 for(const c of Object.values(CARD)){
   if(!c.w||!c.h||!c.d||!c.e)err(c,'field missing');
   if((c.e.match(/\{[^{}]+\}/g)||[]).length!==1)err(c,'needs exactly one gap');

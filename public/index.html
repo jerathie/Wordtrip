@@ -199,6 +199,7 @@ dialog.big{border:0;border-radius:22px;padding:20px;text-align:center;background
 dialog.ask{border:0;border-radius:22px;padding:22px 20px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:92vh}dialog.ask::backdrop{background:#000a}dialog.ask ol{padding-left:22px;margin:12px 0}dialog.ask li{margin:12px 0}dialog.ask li .go{margin-top:8px}dialog.ask svg.i{width:22px;height:22px;vertical-align:-4px}dialog.ask textarea{width:100%;margin-top:10px}
 .ctd{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:2px 0 8px}
 .ymc{display:flex;align-items:center;gap:12px;padding:10px 12px 6px;margin-top:4px;border-top:1px solid var(--line);font-weight:600;color:light-dark(#241a28,#f3eef5)}.ymc select{flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}
+.row small b{display:inline;font-size:inherit}.prn tr.hd th{padding-top:14px;font-size:1.05em}
 
 </style>
 </head>
@@ -219,11 +220,13 @@ const SETS=[],CARD={};
 const slug=s=>s.toLowerCase().replace(/[{}]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function SET(o,text){
   o.phr=o.kind==='phrases';
-  o.ids=text.trim().replace(/(\w)'(\w)/g,'$1’$2').split('\n').map(l=>{
+  let sec=''; // "# heading": stands above the next cards in the list and in print
+  o.ids=text.trim().replace(/(\w)'(\w)/g,'$1’$2').split('\n').flatMap(l=>{
+    if(l[0]==='#'&&!['list','own'].includes(o.line)){sec=l.slice(1).trim();return[]}
     const p=l.split('|').map(x=>x.trim());
     const c=o.phr?{w:p[0].replace(/[{}]/g,''),h:p[1],d:p[2],e:p[0],grp:p[3],phr:true}
                  :{w:p[0],h:p[1]||'',d:p[2]||'',e:p[3]||'',syn:p[4]||'',x:p[5]||''};
-    c.id=o.id+':'+slug(p[0]);c.set=o.id;
+    c.id=o.id+':'+slug(p[0]);c.set=o.id;if(sec){c.sec=sec;sec=''}
     c.gap=(c.e.match(/\{(.+?)\}/)||[])[1]||c.w.replace(/\(.*?\)/g,'').replace(/^\s*to /,'').trim();
     if(CARD[c.id])throw new Error('double card '+c.id);
     CARD[c.id]=c;return c.id});
@@ -883,12 +886,7 @@ to be out of reach (for sb) | für jdn. unerreichbar sein | to be too far away o
 disillusioned | desillusioniert, ernüchtert | disappointed because something is not as good as you thought | Many workers feel {disillusioned}.
 a myth | ein Mythos | a very old story, or an idea many people believe although it may not be true | Some call equal chances {a myth}.
 `);
-SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, songs and speeches"},`
-a symbol | ein Symbol | an object that stands for a bigger idea | In the story, the window is {a symbol} of freedom.
-a metaphor | eine Metapher | a picture in words: one thing is called another, without “like” or “as” | “Time is money” is {a metaphor}.
-a simile | ein Vergleich (mit „wie“) | a comparison with “like” or “as” | “As cold as ice” is {a simile}.
-imagery | Bildsprache | language that helps the reader see, hear or feel something | The poem uses dark {imagery}.
-irony | Ironie | a contrast between what is said and what is meant, or between what is expected and what happens | The {irony} is that joy kills her.
+SET({id:'analyse',name:"Analysing texts",line:'world',zone:'Tasks and texts',level:'Upper',about:"Words for writing about stories, plays and speeches"},`
 atmosphere | Atmosphäre, Stimmung | the mood that a text creates | The first lines create a tense {atmosphere}.
 a protagonist | Hauptfigur | the main character of a story | Offred is {the protagonist}. | the main character
 a narrator | Erzähler/in | the voice that tells the story | {The narrator} knows what the woman feels.
@@ -900,11 +898,175 @@ to evoke sth | etw. hervorrufen | to bring a feeling or memory into someone's mi
 to stand for sth | für etw. stehen | to represent something | The open window seems to {stand for} a new life. | represent
 an interior monologue | innerer Monolog | the thoughts of a character, as they come | The passage reads like {an interior monologue}.
 to imply sth | etw. andeuten | to say something without saying it directly | The ending seems to {imply} that she felt trapped. | suggest
-an extended metaphor | durchgehende Metapher | one comparison that is developed over several lines or a whole text | The song uses “shot” as {an extended metaphor}.
 foreshadowing | Vorausdeutung | an early hint at what will happen later | Her weak heart is an example of {foreshadowing}.
-anaphora | Anapher | the same word or phrase repeated at the start of several lines | “I have a dream” is a famous case of {anaphora}.
-a tricolon | Trikolon, Dreierfigur | three parallel words, phrases or clauses in a row | “Life, liberty and happiness” forms {a tricolon}.
-antithesis | Antithese | two opposite ideas placed next to each other | “Ask not what your country can do for you; ask what you can do for your country” is built on {antithesis}.
+quotation | Zitat | the exact words from a text, in inverted commas | Support your point with a {quotation} from line 12. | | verb: to quote; informal: quote
+antithetical | gegensätzlich | showing two opposite ideas or qualities | The two brothers are {antithetical} characters. | opposing
+`);
+
+/* Berlin, tasks and texts: stylistic devices and phrases for an analysis. Basis: Jérôme's lists of 30 Dec 2026.
+   "# …" = heading (list and print version). Nine devices came from the set "analyse": see MOVED in app.js. */
+SET({id:'devices',name:"Stylistic devices",line:'world',zone:'Tasks and texts',level:'Upper',about:"Recognise them and name them"},`
+# Pictures in words
+simile | Vergleich (mit „wie“) | a comparison with “like” or “as” | “As cold as ice” is a {simile}.
+metaphor | Metapher | a picture in words: one thing is called another, without “like” or “as” | “Time is money” is a {metaphor}.
+extended metaphor | durchgehende Metapher | a comparison that is developed over several lines or a whole text | If a poem describes life as a sea voyage from beginning to end, it uses an {extended metaphor}.
+personification | Personifikation | giving human qualities to an animal, an object or an idea | “The wind whispered in the trees” is an example of {personification}.
+symbol | Symbol | an object that stands for a bigger idea | A white dove is a {symbol} of peace.
+imagery | Bildsprache | language that helps the reader see, hear, smell or feel something | The smell of smoke, the red sky, the hot wind: the {imagery} makes us feel the fire. | | no plural
+synecdoche | Synekdoche (Teil für das Ganze) | a part stands for the whole, or the whole for a part | “We need more hands in the kitchen” is an example of {synecdoche}: the hands are people.
+metonymy | Metonymie | something is replaced by a thing that is closely connected with it | “The crown” for the king or queen is an example of {metonymy}.
+# Sound
+alliteration | Alliteration, Stabreim | the same consonant sound at the beginning of neighbouring words | “Wild winds of winter” is an example of {alliteration}.
+assonance | Assonanz | the same vowel sound in words that are close together | “The deep green sea” is an example of {assonance}.
+onomatopoeia | Lautmalerei | a word that sounds like the thing it describes | “Buzz”, “crash” and “splash” are examples of {onomatopoeia}.
+rhyme | Reim | words that end with the same sound | “Night” and “light” form a {rhyme}.
+# Order and repetition
+repetition | Wiederholung | using the same word or phrase more than once | “Never, never, never give up” gets its power from {repetition}.
+anaphora | Anapher | several sentences or lines begin with the same words | “We will fight. We will win. We will celebrate.” is an example of {anaphora}.
+parallelism | Parallelismus | sentences or parts of sentences with the same structure | “She came early, he came late” is an example of {parallelism}.
+chiasmus | Chiasmus | the second half repeats the first half in reverse order | “Eat to live, don't live to eat” is an example of {chiasmus}.
+antithesis | Antithese | two opposite ideas placed next to each other | “One small step for a man, one giant leap for mankind” is built on {antithesis}.
+enumeration | Aufzählung | naming several items one after another | “Books, bags, bottles, coats” is an example of {enumeration}. | listing
+triad | Trikolon, Dreierfigur | a group of three words, phrases or clauses | “Life, liberty and the pursuit of happiness” is a famous {triad}. | tricolon
+climax | Steigerung, Klimax | a list in which each step is stronger than the one before | “He was angry, furious, mad with rage” is an example of {climax}. | | also: the turning point of a story (Höhepunkt)
+ellipsis | Ellipse | leaving out words that the reader can add | “Coming?” instead of “Are you coming?” is an example of {ellipsis}.
+# Playing with meaning
+irony | Ironie | saying the opposite of what you mean, or a result that is the opposite of what you expect | “Lovely weather!” in a thunderstorm is an example of {irony}.
+hyperbole | Übertreibung, Hyperbel | saying much more than is true, for effect | “I've told you a million times” is an example of {hyperbole}. | exaggeration
+euphemism | Euphemismus, beschönigender Ausdruck | a softer word for something unpleasant | “To pass away” is a {euphemism} for “to die”.
+oxymoron | Oxymoron | two words side by side that seem to contradict each other | “A deafening silence” is an {oxymoron}.
+pun | Wortspiel | a joke that uses two meanings of a word, or two words that sound the same | “I used to be a banker, but I lost interest” is a {pun}. | play on words
+ambiguity | Mehrdeutigkeit | when something can be understood in more than one way | The open ending creates {ambiguity}: did he leave or did he stay? | | adjective: ambiguous
+allusion | Anspielung | an indirect reference to a famous person, work or event | Calling a jealous husband “another Othello” is an {allusion} to Shakespeare. | | verb: to allude to
+rhetorical question | rhetorische Frage | you ask something but don't expect an answer | “Who wouldn't want to be happy?” is a {rhetorical question}.
+telling name | sprechender Name | what a character is called says something about them | Mr Gradgrind, the hard teacher in Dickens' “Hard Times”, has a {telling name}.
+`);
+SET({id:'writing',name:"Writing an analysis",line:'world',zone:'Tasks and texts',level:'Upper',kind:'phrases',about:"Phrases for every step of your text"},`
+# Say what the text is about
+The article {is concerned with} life in big cities. | Der Artikel behandelt das Leben in Großstädten. | You name the general subject of the text. | topic
+The writer {focuses on} the problems of young refugees. | Der Autor konzentriert sich auf die Probleme junger Geflüchteter. | You name the one aspect that gets most of the space. | topic
+The author {sets forth} her view in the first paragraph. | Die Autorin legt ihre Ansicht im ersten Absatz dar. | You say where the text explains an opinion in detail. | topic
+The speaker {puts forward} three arguments. | Der Redner bringt drei Argumente vor. | You say how many points somebody makes. | topic
+The author {elaborates on} this idea in the second part. | Der Autor führt diesen Gedanken im zweiten Teil näher aus. | You say where a thought is explained further. | topic
+# Name a device and its effect
+The author {makes use of short sentences to} create tension. | Der Autor nutzt kurze Sätze, um Spannung zu erzeugen. | You connect a device directly with its purpose. | effect
+The dark colours {create the effect of} danger. | Die dunklen Farben erzeugen eine Wirkung von Gefahr. | You say what impression something makes. | effect
+The description {appeals to the reader's senses}. | Die Beschreibung spricht die Sinne des Lesers an. | The reader can almost see, hear and smell the scene. | effect
+The ending {arouses the reader's sympathy}. | Das Ende weckt das Mitgefühl des Lesers. | A passage makes us feel sorry for somebody. | effect
+The headline {draws the reader's attention to} the victims. | Die Überschrift lenkt die Aufmerksamkeit des Lesers auf die Opfer. | Something makes us look at one particular point. | effect
+The friendly tone {conveys an attitude of} respect. | Der freundliche Ton vermittelt eine respektvolle Haltung. | You describe what the writer thinks of somebody, seen in the language. | effect
+{By using this device}, the writer hopes to shock us. | Mit diesem Mittel will der Autor uns schockieren. | You have just named a device and now begin with what the writer wants to achieve. | effect
+# Stress or contrast something
+The repetition {is used to underline} his anger. | Die Wiederholung dient dazu, seine Wut zu unterstreichen. | A device makes a feeling in the text stronger. | stress
+This impression {is further reinforced by} the dark setting. | Dieser Eindruck wird durch den düsteren Schauplatz noch verstärkt. | You add a second element that has the same effect as the first. | stress
+The silence {forms a sharp contrast to} the noisy street. | Die Stille steht in scharfem Gegensatz zur lauten Straße. | You show that two elements are very different. | stress
+The author {highlights the idea that} money isn't everything. | Die Autorin hebt den Gedanken hervor, dass Geld nicht alles ist. | You name the message that the text makes especially clear. | stress
+# Give evidence from the text
+{This is illustrated by} the metaphor in line 12. | Das wird durch die Metapher in Zeile 12 veranschaulicht. | You made a claim and now point to the place in the text that proves it. | evidence
+{This example shows} that he is afraid. | Dieses Beispiel zeigt, dass er Angst hat. | You have just quoted a passage and now say what it proves. | evidence
+{This idea is best illustrated by} the following quotation. | Dieser Gedanke lässt sich am besten mit folgendem Zitat belegen. | You are about to quote the strongest passage. | evidence
+{Several examples of irony can be found} in lines 4 to 9. | Mehrere Beispiele für Ironie finden sich in den Zeilen 4 bis 9. | The same device appears again and again, and you say where. | evidence
+# Interpret and conclude
+{This suggests that} she feels guilty. | Das legt nahe, dass sie sich schuldig fühlt. | The text doesn't say it directly, but you can read it between the lines. | interpret
+{This point seems to} support his argument. | Dieser Aspekt scheint sein Argument zu stützen. | You interpret something carefully, because you aren't completely sure. | interpret
+{The intention behind this is to} make us think. | Die Absicht dahinter ist, uns zum Nachdenken zu bringen. | You explain what the writer wanted to achieve. | interpret
+{The function of} this image is to create suspense. | Die Funktion dieses Bildes ist es, Spannung zu erzeugen. | You explain why an element is in the text at all. | interpret
+{As a result, the reader feels} uneasy. | Dadurch fühlt sich der Leser unwohl. | You describe how all this affects the person with the text in their hands. | interpret
+{The audience shares} the character's joy. | Das Publikum teilt die Freude der Figur. | You write about a film or play whose viewers feel the same as somebody in it. | interpret
+The writer {comes to the conclusion that} change is possible. | Der Autor kommt zu dem Schluss, dass Veränderung möglich ist. | You sum up the final opinion in the text. | end
+The story {ends with} an open question. | Die Geschichte endet mit einer offenen Frage. | You describe the last lines of the text. | end
+`);
+
+/* Q2 UK Between Tradition & Change: general words for every Q2 course. Basis: Jérôme's lists "On Britishness" and "Migration and the multicultural society" (30 Dec 2026). */
+SET({id:'ukidentity',name:"Being British",line:'q2',zone:'Q2',level:'Upper',about:"Identity, heritage and shared values"},`
+identity | Identität | your sense of who you are | Her Scottish accent is part of her {identity}.
+national identity | nationale Identität | the feeling of belonging to a country, its culture and its traditions | For some fans, football is part of their {national identity}.
+Britishness | Britisch-Sein, britische Identität | the values, culture and habits that are seen as typical of the UK | Politicians still argue about what {Britishness} means.
+ethnicity | ethnische Zugehörigkeit | belonging to a group of people who share a culture, history, language or origin | The form asks for your age and your {ethnicity}.
+heritage | (kulturelles) Erbe | traditions, buildings and values that are passed on from the past | She is proud of her Welsh {heritage}.
+customs | Bräuche | things that people in a society traditionally do | Drinking tea in the afternoon is one of the best-known British {customs}. | traditions | also: der Zoll (at the airport)
+fluidity | Wandelbarkeit | the quality of changing easily | Young Londoners often stress the {fluidity} of identity.
+multicultural | multikulturell | with people of many different origins and traditions | Leicester is one of the most {multicultural} cities in England.
+contribution | Beitrag | something you give or do to help make a thing successful | Nurses from the Caribbean made a huge {contribution} to the health service. | | verb: to contribute (to)
+to consist of | bestehen aus | to be made up of | The UK {consists of} four nations. | be made up of
+to consider sth (as) sth | etw. betrachten als | to think of something in a particular way | Many Scots {consider} themselves Scottish first and British second. | regard as | regard always needs “as”, consider does not
+to be valued | geschätzt werden | to be seen as important | Everybody wants to {be valued} at work. | be appreciated
+to benefit from | von etw. profitieren | to gain an advantage because of something | The whole country {benefits from} its universities. | profit from
+to reinforce sth | etw. verstärken, bekräftigen | to make an idea or a feeling stronger | Royal weddings {reinforce} the image of a traditional country. | strengthen
+to distinguish between | unterscheiden zwischen | to see or show how two things are different | Visitors often don't {distinguish between} England and Britain. | differentiate between
+distinction | Unterschied, Unterscheidung | a clear difference | There is an important {distinction} between Great Britain and the UK. | difference | also: Auszeichnung
+descendant | Nachfahre, Nachkomme | a person who comes from a particular family or ancestor | He is a {descendant} of Irish farmers. | | opposite: ancestor
+`);
+SET({id:'ukstate',name:"Monarchy and state",line:'q2',zone:'Q2',level:'Upper',about:"Who has power, and is it fair?"},`
+monarchy | Monarchie | a system in which a king or queen is the head of state | Should Britain keep its {monarchy}?
+head of state | Staatsoberhaupt | the person who officially represents a country | The King is the {head of state}, but he does not make the laws.
+constitution | Verfassung | the basic laws and principles of a country | The UK has no single written {constitution}. | | small letter unless you name a particular one: the US Constitution
+Magna Carta | Magna Carta | a charter that King John had to accept in 1215; it established that even the king must obey the law | {Magna Carta} was an early step on the long road to democracy. | | usually without “the”
+sovereignty | Souveränität, Hoheitsgewalt | supreme power, or a country's right to govern itself | Many Brexit supporters wanted to win back national {sovereignty}.
+electorate | Wählerschaft | all the people who have the right to vote | In 2016, about 52% of those who voted chose Brexit, but the {electorate} is much larger. | voters
+to inherit | erben | to receive something from a person who has died | Charles {inherited} the throne in 2022.
+to grant sb sth | jdm. etw. gewähren | to agree to give or allow something officially | Parliament can {grant} the regions more power. | give
+to be entitled to sth | ein Recht auf etw. haben | to be officially allowed to have or do something | Every citizen {is entitled to} free treatment. | have a right to
+responsibility | Verantwortung | the duty to deal with something or to take care of somebody | It is the government's {responsibility} to protect its citizens. | duty | adjective: responsible (for)
+spending | Ausgaben | the amount of money a government or an organisation uses | The government wants to cut public {spending}. | expenditure | no plural
+effort | Anstrengung, Bemühung | the energy you need to do something difficult | The royal family makes an {effort} to look modern.
+concern | Sorge, Anliegen | a worry, or something that matters to you | The cost of the palace is a serious {concern} for taxpayers. | worry
+to cause concern | Anlass zur Sorge geben | to make people worry | The new figures {cause concern} among doctors.
+unjust | ungerecht | not right or fair | Many people think it is {unjust} that titles are passed on by birth. | unfair
+bourgeois | bürgerlich, spießig | typical of the middle class; often used critically | The young artist laughed at his parents' {bourgeois} lifestyle.
+egalitarian | egalitär | believing that all people should have the same rights and chances | An {egalitarian} society would not need lords and ladies. | | opposite: elitist
+`);
+SET({id:'migration',name:"Migration",line:'q2',zone:'Q2',level:'Upper',about:"Leaving, arriving and starting again"},`
+migration | Migration | movement of people from one country or region to another | {Migration} has shaped Britain for centuries.
+refugee | Geflüchtete/r, Flüchtling | a person who has to leave their country because of war or danger | The family came to Britain as {refugees} from Syria.
+persecution | Verfolgung | cruel treatment of people because of who they are or what they believe | They fled from religious {persecution}. | | verb: to persecute
+to seek employment | Arbeit suchen | to look for a job (formal) | Many people came to London to {seek employment}. | look for work
+to settle | sich niederlassen | to go and live in a place for good | In the 1950s, many Caribbean families {settled} in Brixton.
+to gain citizenship | die Staatsbürgerschaft erlangen | to officially become a member of a country | She had to pass a test to {gain citizenship}. | become a citizen
+freedom of movement | Freizügigkeit | the right to travel, live and work where you want | Brexit ended {freedom of movement} between the UK and the EU.
+mobility | Mobilität | the ability to move easily from one place or job to another | A modern economy depends on the {mobility} of its workers.
+diaspora | Diaspora | people from one country or culture who live in many parts of the world | The Irish {diaspora} celebrates St Patrick's Day all over the world.
+to adapt to sth | sich an etw. anpassen | to change your behaviour because your situation is new | It took him a year to {adapt to} life in Scotland. | adjust to
+effortless | mühelos | needing no hard work | Learning a new language is never {effortless}. | easy
+wary (of) | vorsichtig, misstrauisch | careful because you think there may be a problem or danger | At first she was {wary of} her new neighbours. | cautious
+to pose a challenge | eine Herausforderung darstellen | to be difficult to deal with | High rents {pose a challenge} for new arrivals.
+to lead to sth | zu etw. führen | to have something as a result | The shortage of nurses {led to} new visa rules. | cause, result in
+to culminate in sth | in etw. gipfeln | to end with a final, most important event | Years of debate {culminated in} the Brexit vote of 2016.
+`);
+SET({id:'living',name:"Living together",line:'q2',zone:'Q2',level:'Upper',about:"Integration, diversity and mixed cultures"},`
+integration | Integration | becoming a full part of a society while keeping your own culture | Sports clubs can help with the {integration} of new pupils. | | verb: to integrate (into)
+assimilation | Assimilation, Angleichung | becoming part of another culture and giving up most of your own | Critics say that {assimilation} means losing your roots. | | verb: to assimilate
+melting pot | Schmelztiegel | a society in which different cultures mix until they become one | New York is often called a {melting pot}.
+salad bowl | „Salatschüssel“ (Gesellschaftsmodell) | a society in which cultures live side by side and stay recognisable | In a {salad bowl}, nobody has to give up their traditions.
+cultural hybridity | kulturelle Hybridität | the way in which different traditions mix and create something new | British-Asian pop music is a good example of {cultural hybridity}.
+fusion | Verschmelzung, Mischung | two or more things joined together to form something new | The restaurant serves a {fusion} of Indian and British food. | mix
+diversity | Vielfalt | the fact that many different people or things exist together | The school celebrates its {diversity} with a food festival. | variety | adjective: diverse
+code-switching | Wechsel zwischen Sprachen oder Sprachstilen | changing between two languages or ways of speaking | Speaking slang with friends and standard English at work is a form of {code-switching}.
+open-minded | aufgeschlossen | willing to accept new ideas | Travelling can make you more {open-minded}. | | opposite: narrow-minded
+opposing | gegensätzlich, gegnerisch | completely different, or in conflict with each other | The two parties have {opposing} views on immigration. | conflicting
+to enrich | bereichern | to make something better by adding to it | New ideas and recipes {enrich} everyday life.
+to engage in sth | sich an etw. beteiligen, etw. betreiben | to take part in an activity | Neighbours should {engage in} a real conversation with each other. | take part in
+to identify with | sich identifizieren mit | to feel that you are similar to somebody and understand them | Many teenagers {identify with} the main character.
+to immerse oneself in sth | in etw. eintauchen | to give all your attention to something | He {immersed himself in} the music of his grandparents' country.
+to adopt a culture | eine Kultur annehmen | to take on the way of life of another group | You can {adopt a culture} without forgetting your own.
+to maintain sth | etw. beibehalten, aufrechterhalten | to make something continue | Many families {maintain} their traditions at home. | keep up, preserve
+to reconcile (with) | in Einklang bringen; versöhnen | to find a way in which two different things can exist together | It isn't always easy to {reconcile} two cultures.
+to flourish | gedeihen, aufblühen | to grow or develop very well | Small shops {flourish} in this part of the city. | thrive
+`);
+SET({id:'racism',name:"Prejudice and racism",line:'q2',zone:'Q2',level:'Upper',about:"Name unfair treatment and talk about it carefully"},`
+prejudice | Vorurteil(e) | an unfair opinion about people you do not really know | The campaign fights {prejudice} against migrants. | bias
+stereotype | Klischee, Stereotyp | a fixed and too simple idea about a group of people | The film questions every {stereotype} about its characters. | cliché
+implicit bias | unbewusste Voreingenommenheit | an attitude that influences how you act without your noticing it | Because of {implicit bias}, teachers may expect less from some students. | unconscious bias
+othering | Othering, Ausgrenzung als „die Anderen“ | treating a group as if they were completely different from “us” | Always speaking of “those people” is a form of {othering}.
+microaggression | Mikroaggression | a small everyday remark or act that hurts people from a minority, often without intention | Asking a Londoner “But where are you really from?” can be a {microaggression}.
+race | (soziale Kategorie) „race“ | a way of dividing people into groups by looks or origin; an idea made by society, not a biological fact | Nobody should be treated differently because of their {race}. | | don't translate it as „Rasse“, which has a different history in German
+systemic racism | systemischer Rassismus | unfair treatment of ethnic groups that is built into laws, institutions and everyday life | The report found {systemic racism} in the police force. | institutional racism
+xenophobia | Fremdenfeindlichkeit | fear or hatred of people from other countries | After the vote, there were more reports of {xenophobia}.
+segregation | Rassentrennung, Trennung | keeping groups of people apart, by law or in practice | In the USA, {segregation} in schools was legal until 1954. | | opposite: integration
+separation | Trennung | the act of moving or keeping people or things apart | The long {separation} from her parents was hard for her. | division | verb: to separate
+marginalisation | Ausgrenzung, Marginalisierung | treating a group as if they were not important | Unemployment can lead to the {marginalisation} of whole districts. | exclusion | AmE: marginalization
+safe space | geschützter Raum | a place where people who are often treated badly can feel accepted | The youth club is a {safe space} for queer teenagers.
+privilege | Privileg | an advantage that some people have simply because they belong to a certain group | Never having to think about your skin colour is a {privilege}. | advantage
 `);
 
 /* Q3 Science & Technology: general words for every Q3 course. */
@@ -1087,10 +1249,15 @@ const EN=c=>c.d||c.h, DE=c=>c.h||c.d, LG=(c,x)=>x===c.h?'de':'en';
 /* ---------- progress, only on this device ----------
    c[id] = {r: right answers, w: wrong answers, t: days typed correctly, d: next review day,
             h: last five results, newest at the end: x wrong, r right, t typed right without a hint}
+   Phrases are never typed (several wordings are right): building one from its words counts like typing.
    sets[id] = {b: badge '' | s | g | d} */
 const KEY='wordtrip-2';let S,mem;
 const fresh=()=>({v:2,yr:0,cls:'',cur:'',c:{},sets:{},days:[],stars:[],last:{},tests:{},given:{},best:{},lists:{},own:{},hand:{},courses:{},left:{},back:'',auto:true,snd:true,rounds:0,fb:0});
 try{localStorage.removeItem('wordtrip-v1');S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+/* 30 Dec 2026: the devices left the set "analyse" for their own set; the progress moves with them */
+const MOVED={'a-symbol':'symbol','a-metaphor':'metaphor','a-simile':'simile',imagery:'imagery',irony:'irony','an-extended-metaphor':'extended-metaphor',anaphora:'anaphora','a-tricolon':'triad',antithesis:'antithesis'};
+function moveCards(){for(const k in MOVED){const a='analyse:'+k,b='devices:'+MOVED[k];if(S.c[a]&&!S.c[b])S.c[b]=S.c[a];delete S.c[a];if(S.stars.includes(a))S.stars=[...new Set(S.stars.map(x=>x===a?b:x))]}}
+moveCards();
 for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){}
 for(const i in S.own)try{addOwn(i)}catch(e){}
 for(const i in S.courses)try{regCourse(i)}catch(e){}
@@ -1101,7 +1268,7 @@ const seen=id=>!!S.c[id]&&S.c[id].r>0, known=id=>!!S.c[id]&&S.c[id].t.length>1;
 const due=id=>seen(id)&&S.c[id].d<=iso();
 const note=(c,x)=>c.h=((c.h||'')+x).slice(-5);
 function mark(id,kind,ok,credit=true){
-  const c=rec(id),ty=kind==='type'&&credit;note(c,ok?(ty?'t':'r'):'x');
+  const c=rec(id),ty=(kind==='type'||kind==='build'&&!!CARD[id]&&CARD[id].phr)&&credit;note(c,ok?(ty?'t':'r'):'x');
   if(ok){c.r++;c.l=iso();if(ty&&!c.t.includes(iso()))c.t.push(iso());c.d=iso([1,1,4,10,21][Math.min(4,c.t.length)])}
   else{c.w++;c.t=c.t.slice(0,1).filter(d=>d!==iso());c.d=iso(1)}
 }
@@ -1121,15 +1288,15 @@ const readyW=d=>d===1?'ready for tomorrow':d===0?'ready for today':'ready for no
 const todo=ids=>[notReady(ids),check_(ids),ids].find(x=>x.length)||[];
 const practT=(ids,w='word')=>{const a=notReady(ids).length,b=check_(ids).length;return a===ids.length?'Practise all '+a:a?`Practise the ${a} that ${a===1?'isn’t':'aren’t'} ready`:b?`Check ${pl(b,w)} again`:'Practise again'};
 /* one line of advice under the numbers */
-const readyH=ids=>{const x=stat(ids),b=check_(ids).length,r=x.y-x.k;return b?`${pl(b,'word')} to check again today. Type ${b===1?'it':'them'} right and the ticks turn gold.`:r?'Words from one evening fade. Check the ready ones again tomorrow, then their ticks turn gold.':''};
+const readyH=ids=>{const x=stat(ids),b=check_(ids).length,r=x.y-x.k;return b?`${pl(b,'word')} to check again today. ${ids.every(i=>CARD[i].phr)?'Build':'Type'} ${b===1?'it':'them'} right and the ticks turn gold.`:r?'Words from one evening fade. Check the ready ones again tomorrow, then their ticks turn gold.':''};
 const lit=ids=>{const s=stat(ids);return s.n&&s.k>=s.n*.7};
 const ss=s=>S.sets[s.id]||(S.sets[s.id]={b:''});
-const EX=s=>s.phr?['say','build','type']:s.ids.some(i=>CARD[i].e)?['match','gap','type']:['match','pick','type'];
+const EX=s=>s.phr?['say','build']:s.ids.some(i=>CARD[i].e)?['match','gap','type']:['match','pick','type'];
 const NAME={mix:'Practise',cards:'Cue cards',match:'Match',gap:'Gap sentence',pick:'Which word is it?',say:'What do you say?',build:'Build the phrase',type:'Type it',listen:'Listen and choose',round:'Five-minute round',silver:'Silver challenge',gold:'Gold challenge',free:'My practice list',plan:'Words for today',express:'Express'};
 const PLAN={7:['place','guide','together','help','story','polite','nature','picture','tasks','explain','friends','media','school','family','london','manchester'],9:['discuss','englishes','chart','novel','work','auland','aulife','media','explain','help','school','friends','together','family'],
   8:['help','together','tasks','picture','explain','media','friends','school','family','place','guide','london','manchester','story','polite','nature'],
   10:['discuss','chart','novel','englishes','work','explain','tasks','media','help','auland','aulife'],
-  11:['societyone','societytwo','aims','identity','dream','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','discuss','chart','novel','englishes','work','explain','tasks','media']};
+  11:['societyone','societytwo','aims','identity','dream','ukidentity','ukstate','migration','living','racism','mediarole','mediapower','aican','airogue','aislow','globeco','globchange','argue','analyse','devices','writing','discuss','chart','novel','englishes','work','explain','tasks','media']};
 const YRS={7:['Year 7','British Isles'],8:['Year 8','USA road trip'],9:['Year 9','Australia and the world'],10:['Year 10','Topic islands'],11:['Years 11/12','Four semester topics']};
 const plan=()=>PLAN[S.yr]||PLAN[7];
 /* another year = another map. Each year remembers the station used last. */
@@ -1145,7 +1312,7 @@ const pickIds=(ids,all=true)=>{const m=mix(ids).sort((a,b)=>need(a)-need(b));ret
 /* five-minute round: up to three gold words due for review, then problems and other words to review */
 const roundIds=()=>{const a=mix(Object.keys(S.c).filter(i=>CARD[i]&&sign(i))),w=i=>sign(i)===1?0:due(i)?known(i)?2:1:known(i)?4:3,g=a.filter(i=>known(i)&&due(i)).slice(0,3);
   return pickIds([...g,...a.filter(i=>!g.includes(i)).sort((x,y)=>w(x)-w(y)).slice(0,12-g.length)])};
-const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n>1||x&&x.t.length?'type':n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
+const kindFor=(id,j)=>{const c=CARD[id],x=S.c[id],n=x?x.r:0;return n?(c.phr?'build':'type'):c.phr?'say':j%2||!c.e?'pick':'gap'};
 const canSilver=s=>{const x=stat(s.ids);return x.p>=x.n*.8};
 function nextIn(s){
   if(s.ids.some(i=>sign(i)<2||due(i)&&!known(i)))return{k:'mix',set:s.id};
@@ -1212,14 +1379,15 @@ eye:f('M-11 0Q0-11 11 0 0 11-11 0z',w)+o(0,0,4.800,b)+o(0,0,2.300,k),
 scales:l('M0-9V8M-8-6H8',w,1.800)+f('M-12 1H-4Q-5 5-8 5T-12 1zM4 1h8Q11 5 8 5T4 1z',y)+l('M-8-6L-11.500 1M-8-6L-4.500 1M8-6L4.500 1M8-6L11.500 1',w,1)+f('M-5 8H5V10.500H-5z',c),
 nature:f('M-8 8Q-10-8 9-9 10 9-5 7z',m)+l('M-9 11Q-5 1 4-4',w,1.700),
 list:f('M-8-10H8V10H-8z',w)+l('M-4.500-5H4.500M-4.500 0H4.500M-4.500 5H1.500',k,1.600)+o(5.500,6.500,3.600,y)}})();
-const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel',argue:'scales',aican:'robot',airogue:'alarm',aislow:'stop',globeco:'ship',globchange:'globe',mediarole:'tv',mediapower:'eye'}; // every set needs a picture, class lists get 'list'
+const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester',auland:'cairns',aulife:'sydney',discuss:'discuss',englishes:'globe',chart:'chart',novel:'novel',work:'work',together:'together',help:'help',picture:'picture',tasks:'tasks',explain:'explain',friends:'friends',media:'phone',school:'school',family:'family',story:'story',polite:'polite',nature:'nature',societyone:'friends',societytwo:'friends',aims:'aims',identity:'discuss',dream:'aims',analyse:'novel',devices:'picture',writing:'tasks',ukidentity:'london',ukstate:'crown',migration:'globe',living:'together',racism:'scales',argue:'scales',aican:'robot',airogue:'alarm',aislow:'stop',globeco:'ship',globchange:'globe',mediarole:'tv',mediapower:'eye'}; // every set needs a picture, class lists get 'list'
 /* A place on the map with several sets. sets() → [heading, sets][] */
-const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
+const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',ukidentity:'British identity',ukstate:'British identity',migration:'Multicultural society',living:'Multicultural society',racism:'Multicultural society',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
 const by=f=>SETS.filter(f),PLACE={
-  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
+  berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','devices','writing','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
   scotland:{n:'Scotland',i:'scotland',p:'Stories, manners and nature',sets:()=>[['Stations',by(s=>s.zone==='Scotland')]]},
   guides:{n:'City Guides',i:'guide',p:'For your tour and your poster',sets:()=>[['Stations',by(s=>s.zone==='City Guides')]]},
   q1:{n:'Q1 · Aims & Ambitions',i:'aims',p:'General words for every Q1 course',sets:()=>['Young people in society','Aims & ambitions','Identity & gender','American Dream'].map(h=>[h,by(s=>s.line==='q1'&&SETGRP[s.id]===h)])},
+  q2:{n:'Q2 · Tradition & Change',i:'crown',p:'General words for every Q2 course',sets:()=>['British identity','Multicultural society'].map(h=>[h,by(s=>s.line==='q2'&&SETGRP[s.id]===h)])},
   q3:{n:'Q3 · Science & Technology',i:'atom',p:'General words for every Q3 course',sets:()=>['Artificial intelligence','Globalisation'].map(h=>[h,by(s=>s.line==='q3'&&SETGRP[s.id]===h)])},
   q4:{n:'Q4 · Media',i:'media',p:'General words for every Q4 course',sets:()=>[['Media and society',by(s=>s.line==='q4')]]},
   uk:{n:'British Isles',i:'london',p:'London, Manchester, City Guides and Scotland',sets:()=>[['London and Manchester',by(s=>s.revise)],['City Guides',by(s=>s.zone==='City Guides')],['Scotland',by(s=>s.zone==='Scotland')]]}};
@@ -1400,9 +1568,9 @@ function map0(){
   if(S.yr===11){ // four topics around Berlin, any order
     const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
     const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(PLACE[q.toLowerCase()]){const ids=placeIds(q.toLowerCase());return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-'+q.toLowerCase(),q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r)=>['discuss','argue','analyse','chart','novel'].map((i,j)=>stn(i,x+j*s,y,r,['Discuss','Argue','Analyse','Charts','Novels'][j],z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 376" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,310,88,264],[272,310,272,264]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="138" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(42,205,14,69,15)}</svg>
- <svg class="map w" viewBox="0 0 780 300" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,200,220,200],[676,200,560,200]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="256" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(256,152,15,67,18)}</svg>`;
+    const mid=(x,y,z,s,r,h)=>[['discuss','Discuss'],['argue','Argue'],['chart','Charts'],['novel','Novels'],['analyse','Analyse'],['devices','Devices'],['writing','Write']].map(([i,n],j)=>stn(i,j<4?x+j*s:x+(j-3.5)*s,y+(j<4?0:h),r,n,z)).join('');
+    return `<svg class="map p" viewBox="0 0 360 456" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,390,88,344],[272,390,272,344]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="218" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15,80)}</svg>
+ <svg class="map w" viewBox="0 0 780 326" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,226,220,226],[676,226,560,226]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="298" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(270,132,15,80,18,92)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -1531,6 +1699,7 @@ function vToday(){
   if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
 const rowH=s=>{const x=stat(s.ids);return `<div class="rw"><a class="row" href="#set-${s.id}">${ring(s)}<span><b>${s.name}</b><small>${x.o<x.n?readyT(s.ids):`${s.about} (${x.n})`}</small></span></a>${addB(s.ids,s.name)}</div>`};
+const secH=(id,t)=>CARD[id].sec?`<${t} class="from">${esc(CARD[id].sec)}</${t}>`:'';
 function wordH(id){
   const c=CARD[id],k=sign(id);
   return `<div class="wd"><details><summary>${signI(k)}<span class="wt ${c.phr?'ph':''}"><b>${esc(c.w)}</b><span lang="${LG(c,DE(c))}">${esc(DE(c))}</span></span></summary><div>${c.d&&c.h?`<p>${esc(c.d)}</p>`:''}${c.phr||!c.e?'':`<p class="ex">${exQ(c.e)}</p>`}${c.syn?`<p>Similar: ${esc(c.syn)}</p>`:''}${c.x?`<p class="mute">${esc(c.x)}</p>`:''}${histH(id)}${canSay()?`<p>${sayB(c.phr?c.w:c.w+'. '+c.e.replace(/[{}]/g,''))}</p>`:''}</div></details>${addB([id],c.w)}</div>`}
@@ -1540,7 +1709,7 @@ const hl=e=>esc(e).replace('{','<mark>').replace('}','</mark>');
 const SIGN=['new','wrong last time','right last time','ready for now','gold: known'],TICK=(x,c='')=>`<path class="${c}" d="M${x} 12.500l4 4 7.500-9"/>`;
 const signI=(k,h)=>`<svg class="sg s${k}" viewBox="0 0 28 24" ${h?'aria-hidden="true"':`role="img" aria-label="${SIGN[k]}"`}>${[`<circle cx="14" cy="12" r="7"/>`,'<path d="M8 6l12 12M20 6L8 18"/>',TICK(8.2),TICK(3)+TICK(12.5),TICK(3,'e')+TICK(12.5,'e')+TICK(3)+TICK(12.5)][k]}</svg>`;
 /* the last answers of a word and what is missing until it is ready */
-const histH=id=>{const h=(S.c[id]||{}).h,k=sign(id);return h?`<p class="hist"><span>Last answers:</span> ${[...h].map(x=>signI(x==='x'?1:2)).join('')}</p>${k===2?'<p class="mute">Type it right once more, without a hint, and it is ready.</p>':k===3?`<p class="mute">Type it right ${due(id)?'today':'on another day'} and the ticks turn gold.</p>`:''}`:''};
+const histH=id=>{const h=(S.c[id]||{}).h,k=sign(id);return h?`<p class="hist"><span>Last answers:</span> ${[...h].map(x=>signI(x==='x'?1:2)).join('')}</p>${k===2?`<p class="mute">${CARD[id].phr?'Build it right once more':'Type it right once more, without a hint,'} and it is ready.</p>`:k===3?`<p class="mute">${CARD[id].phr?'Build':'Type'} it right ${due(id)?'today':'on another day'} and the ticks turn gold.</p>`:''}`:''};
 const KEYH=`<p class="key">${SIGN.map((t,k)=>`<span>${signI(k,1)}${t}</span>`).join('')}<span><b>+</b>my practice list</span></p>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
 /* one place on the map with its sets */
@@ -1552,12 +1721,12 @@ function vAt(k){
 }
 function vExplore(){
   const grp=(t,p,l)=>`<section class="grp"><h2>${t}</h2><p>${p}</p><div class="rows">${l.map(rowH).join('')}</div></section>`,z=n=>SETS.filter(s=>s.zone===n);
-  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
+  const G={q1:()=>grp('Q1: Aims &amp; Ambitions','General words for every Q1 course',z('Q1')),q2:()=>grp('Q2: UK Between Tradition &amp; Change','General words for every Q2 course',z('Q2')),q3:()=>grp('Q3: Science &amp; Technology','General words for every Q3 course',z('Q3')),q4:()=>grp('Q4: Media','General words for every Q4 course',z('Q4')),be:()=>grp('Berlin: in class','Phrases you need in every English lesson',z('In class'))+grp('Berlin: everyday life','Useful basics to practise or refresh',z('Everyday life')),
     uk:()=>grp('British Isles: City Guides','For your tour and your poster',z('City Guides'))+grp('British Isles: London and Manchester','Short stations to revise',SETS.filter(s=>s.revise))+grp('British Isles: Scotland','Stories, manners and nature',z('Scotland')),
     au:()=>grp('Australia','Animals, landscapes and people. The first stop in year 9',SETS.filter(s=>s.line==='aus')),wo:()=>grp('Around the world','For year 9 and up: discussions, world Englishes, novels and work',SETS.filter(s=>s.line==='world'))};
   app.innerHTML=`<div class="wrap"><h1>Explore</h1><p class="mute" style="margin-top:4px">Open a set, or tap + to put several sets on your practice list.</p><input class="find" id="find" type="search" placeholder="Search a word, English or German" aria-label="Search a word" autocomplete="off"><div id="hits"></div><div id="all">
-  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
-  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel, the USA for year 8 and the topic Q2 for years 11 and 12.</p></section></div></div>`;
+  ${({7:['be','uk','au','wo'],8:['be','uk','au','wo'],9:['au','wo','be','uk'],10:['wo','be','au','uk'],11:['q1','q2','q3','q4','wo','be','au','uk']})[S.yr].map(k=>G[k]()).join('')}
+  <section class="grp"><h2>Coming soon</h2><p>A station for your graphic novel and the USA for year 8.</p></section></div></div>`;
   $('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();$('#all').hidden=q.length>1;
     if(q.length<2)return $('#hits').innerHTML='';
     const r=Object.values(CARD).filter(c=>(c.w+' '+c.h+' '+c.syn).toLowerCase().includes(q)).slice(0,40);
@@ -1565,13 +1734,13 @@ function vExplore(){
 }
 function vSet(s){
   const x=stat(s.ids),b=ss(s).b,N=noun(s),rank=b?'sgd'.indexOf(b):-1;
-  const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold','Type 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond','Type 10 without a mistake',b,'Opens after silver']];
+  const ch=[['silver','s','Silver','10 mixed tasks without help, at least 8 right',canSilver(s),`Opens when you have practised ${Math.ceil(x.n*.8)} ${N}s`],['gold','g','Gold',(s.phr?'Build':'Type')+' 10, at least 8 right',b,'Opens after silver'],['gold','d','Diamond',(s.phr?'Build':'Type')+' 10 without a mistake',b,'Opens after silver']];
   app.innerHTML=`<section class="shead"><div class="in"><a class="back" href="#${UP}">${backI}${upN()}</a><div class="top">${ring(s,true)}<div><h1>${s.name}</h1><p class="rd">${readyT(s.ids)}</p></div></div>
   <div class="duo big rg"><button class="go" id="go">${practT(s.ids,N)}</button><button class="gh" id="cc">Cue cards</button></div>${readyH(s.ids)?`<p class="hint">${readyH(s.ids)}</p>`:''}${S.back?`<button class="lk sd" id="sd">Cards: ${SIDE[S.back][0]}. Change</button>`:''}${planH(s.id)}</div></section>
   <div class="wrap cols" id="cols" data-tab="list"><div class="seg tabs" role="group" aria-label="Show"><button data-t="list" aria-pressed="true">List</button><button data-t="ex" aria-pressed="false">Exercises</button><button data-t="te" aria-pressed="false">Tests</button></div>
   <div><section data-p="ex"><h2>Exercises</h2><div class="chips">${notReady(s.ids).length<x.n?`<button data-k="mix" data-all>Practise all ${x.n}</button>`:''}<button data-exp="${s.id}">Express: 60 seconds</button>${[...EX(s),...(canSay()?['listen']:[])].map(k=>`<button data-k="${k}">${NAME[k]}</button>`).join('')}</div><p class="mute" style="margin-top:12px">“Practise” mixes these exercises. New ${N}s come first, then the ones that still cause problems.</p></section>
   <section data-p="te"><h2>Tests and badges</h2><div class="chips" style="margin-bottom:8px">${s.phr?'':`<button data-h="test-${s.id}">Practice test</button>`}<button data-h="print-${s.id}">Print the list</button></div>${ch.map(([k,m,t,d,o,l],i)=>`<button class="bd" data-c="${k}" ${o&&rank<i?'':'disabled'}>${badge(m)}<span><b>${t}${rank>=i?' (yours)':''}</b><small>${o?d:l}</small></span></button>`).join('')}</section></div>
-  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2>${s.line==='own'?`<a class="lk" href="#own-${s.id.slice(2)}">Change the words</a>`:''}<button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(wordH).join('')}</div></section></div>`;
+  <section data-p="list"><div class="lh"><h2>All ${x.n} ${N}s</h2>${s.line==='own'?`<a class="lk" href="#own-${s.id.slice(2)}">Change the words</a>`:''}<button class="lk" data-hide="de" aria-pressed="false">Hide German</button><button class="lk" data-hide="en" aria-pressed="false">Hide English</button></div><div class="pills">${addT(s.ids,'All '+x.n)}${x.y&&x.y<x.n?addT(notReady(s.ids),(x.n-x.y)+' not ready yet'):''}${addT(notReady(s.ids).filter(i=>S.c[i]&&S.c[i].w),'My mistakes')}</div>${KEYH}<div id="wl">${s.ids.map(i=>secH(i,'h3')+wordH(i)).join('')}</div></section></div>`;
   const st=n=>{S.cur=s.id;begin({set:s.id,...n})};
   $('#go').onclick=()=>st({k:'mix'});$('#cc').onclick=()=>st({k:'cards'});if($('#sd'))$('#sd').onclick=()=>st({k:'cards',pick:true});
   $$('[data-t]').forEach(b=>b.onclick=()=>{$('#cols').dataset.tab=b.dataset.t;$$('[data-t]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
@@ -1596,7 +1765,7 @@ function vMe(){
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button><button class="sec" id="sa">Share the app (QR code)</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><p style="margin-top:8px"><button class="lk" id="cy">Copy as text</button> &nbsp; <button class="lk" data-paste="copy">Paste a copy</button></p><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
-  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it. Phrases are built from their words instead of typed.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your device: tap “Install app”, or choose “Add to home screen” in the browser menu. It then works offline too. If you use Safari without installing Wordtrip, your progress can be deleted when you don’t open it for a week.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
   $('#sa').onclick=shareApp;instRow();$('#cy').onclick=e=>copyAll(e.target);$('#sy').onchange=e=>setYr(+e.target.value);
@@ -1691,7 +1860,7 @@ async function loadCopy(file){let d=null;try{d=JSON.parse(await file.text())}cat
 function useCopy(d){
   d=cleanCopy(d);if(!d)return false;
   SETS.filter(s=>['list','own'].includes(s.line)).forEach(s=>dropSet(s.id));S=d;for(const i in S.lists)try{addList(i,S.lists[i])}catch(e){delete S.lists[i]}for(const i in S.own)try{addOwn(i)}catch(e){delete S.own[i]}for(const i in S.courses)try{regCourse(i)}catch(e){delete S.courses[i]}
-  save();go('today');toast('Your copy is loaded.');return true;
+  moveCards();save();go('today');toast('Your copy is loaded.');return true;
 }
 
 /* ---------- hand in a list: the teacher makes a task, students send words, a short code links both in class ---------- */
@@ -1783,7 +1952,7 @@ async function tHand(box){
 async function tShare(box){
   const ls=(await api('lists')).lists||[],cs=(await api('courses')).courses||[];if(TT!=='share'||!box.isConnected)return;
   const st=(n,f)=>`<optgroup label="${n}">${SETS.filter(f).map(s=>`<option value="set-${s.id}">${s.name}</option>`).join('')}</optgroup>`;
-  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option><option value="at-q3">Q3, all general sets</option><option value="at-q4">Q4, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}${st('Q3',s=>s.line==='q3')}${st('Q4',s=>s.line==='q4')}</select></label></section><section id="sh"></section></div>`;
+  box.innerHTML=`<div class="tcols"><section><h2>Share a station or a list</h2><p class="mute">Students land there directly, without searching. With a class in the link, Wordtrip does not ask for it.</p><label class="fld">Open<select id="ss"><optgroup label="General"><option value="today">Wordtrip, start screen</option><option value="at-berlin">Berlin, all sets</option><option value="at-guides">City Guides, both sets</option><option value="at-scotland">Scotland, all sets</option><option value="at-q1">Q1, all general sets</option><option value="at-q2">Q2, all general sets</option><option value="at-q3">Q3, all general sets</option><option value="at-q4">Q4, all general sets</option></optgroup>${cs.length?`<optgroup label="Classes and courses">${cs.map(c=>`<option value="course-${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}${ls.length?`<optgroup label="Class lists">${ls.map(l=>`<option value="list-${l.id}">${esc(l.title)}</option>`).join('')}</optgroup>`:''}${st('Berlin: in class',s=>s.zone==='In class')}${st('Berlin: everyday life',s=>s.zone==='Everyday life')}${st('Year 7',s=>s.line==='uk')}${st('Year 9 and up',s=>['aus','world'].includes(s.line))}${st('Q1',s=>s.line==='q1')}${st('Q2',s=>s.line==='q2')}${st('Q3',s=>s.line==='q3')}${st('Q4',s=>s.line==='q4')}</select></label></section><section id="sh"></section></div>`;
   const f=()=>shareBox($('#sh'),$('#ss').selectedOptions[0].textContent,$('#ss').value);$('#ss').onchange=f;await f();
 }
 async function tStats(box){
@@ -2006,7 +2175,7 @@ function vTest(s){
     const sum=()=>{count();const n=Q.reduce((a,q)=>a+q.p,0),au=[...new Set(Q.map(q=>q.c.id))].filter(i=>known(i)&&!wasK.includes(i)).length;$('#res').innerHTML=`<div class="pass" style="margin-top:22px"><div class="ph"><h1>${n} of ${max} points</h1>${C.length?'<p>Compare your explanations with the examples and give yourself fair points.</p>':''}<p class="rd">${s.name}: ${readyT(s.ids)}</p>${goldT(au)}</div></div><button type="button" class="sec" id="ag">Try a new test</button>`;$('#ag').onclick=()=>{vTest(s);scrollTo(0,0)}};
     $$('[data-pt]').forEach(x=>x.onchange=()=>{const q=Q[x.dataset.pt];q.p=x.type==='checkbox'?+x.checked:+x.value;q.rated=true;sum()});day();S.rounds++;save();sum();send('step',{w:Q.filter(q=>['en','de'].includes(q.t)).map(q=>[q.c.id,+!!q.p]),stop:stopOf(s),k:'test',n:Q.length,ok:Q.filter(q=>q.p).length});scrollTo(0,0);$('h1').focus({preventScroll:true})};
 }
-const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
+const tableH=s=>`<table><thead><tr><th>English</th><th>German</th><th>${s.phr?'When you say it':'Meaning and example'}</th></tr></thead><tbody>${s.ids.map(i=>{const c=CARD[i];return `${c.sec?`<tr class="hd"><th colspan="3">${esc(c.sec)}</th></tr>`:''}<tr><td><b>${esc(c.w)}</b>${c.syn?`<br><small>similar: ${esc(c.syn)}</small>`:''}${c.x?`<br><small>${esc(c.x)}</small>`:''}</td><td lang="de">${esc(c.h)}</td><td>${esc(c.d)}${c.phr||!c.e?'':`<br><i>${esc(c.e.replace(/[{}]/g,''))}</i>`}</td></tr>`}).join('')}</tbody></table>`;
 function vPrint(s){ // s = one set, or nothing for all words
   const all=!s,ss_=all?SETS.filter(x=>!['list','own'].includes(x.line)):[s];
   app.innerHTML=`<div class="wrap prn"><div class="np"><a class="back" style="color:var(--mute)" href="#${all?'me':'set-'+s.id}">${backI}${all?'Me':s.name}</a>${framed?'<p class="mute" style="margin-bottom:16px">Printing works on the real website, not in this preview.</p>':'<button class="go" id="pp" style="max-width:260px;margin-bottom:20px">Print</button>'}</div>${all?`<h1 style="margin-bottom:20px">All words: ${pl(ss_.length,'station')}, ${ss_.reduce((a,x)=>a+x.ids.length,0)} words and phrases</h1>`:''}${ss_.map(x=>`<h2>${x.name}</h2>${tableH(x)}`).join('')}</div>`;
@@ -2029,6 +2198,7 @@ let begin=function(n){
       items=ids.map((i,j)=>({id:i,k:kindFor(i,j)}))}
     else items=(n.ids||pickIds(n.k==='gap'?s.ids.filter(i=>CARD[i].e):s.ids)).map(A(n.k));
     if(!items.length)return;
+    items=items.map(x=>x.k==='type'&&CARD[x.id].phr?{...x,k:'build'}:x);
     /* typing last within every ten words: the keyboard stays open, and the order by sign is kept */
     const by=[];for(let i=0;i<items.length;i+=10)by.push(...items.slice(i,i+10).sort((a,b)=>(a.k==='type')-(b.k==='type')));items=by;
     R={...n,s,items,q:items.map((_,i)=>i),first:{},okd:new Set,exam:['silver','gold'].includes(n.k)};
