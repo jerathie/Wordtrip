@@ -37,14 +37,14 @@ CAR[11]=CAR[7].replace('#472052','#23252e');
 let stop0=null,shown=0;
 function drive(){
   const svgs=$$('.map'),HERE=svgs.map(m=>{const c=m.querySelector('.pulse'),g=c&&c.closest('g[transform]'),s=g?g.getAttribute('transform').match(/-?[\d.]+/g).map(Number):[0,0];return c&&[+c.getAttribute('cx')+s[0],+c.getAttribute('cy')+s[1],c.getAttribute('r')-5]}),now={yr:S.yr,at:HERE};
-  svgs.forEach((m,i)=>{const h=HERE[i];if(!h)return;const x=h[0]-h[2]*1.15,y=h[1]+h[2]*.85;
+  svgs.forEach((m,i)=>{const h=HERE[i];if(!h||m.matches('.ex')&&m.querySelector('[data-k] .pulse'))return;const x=h[0]-h[2]*1.15,y=h[1]+h[2]*.85;
     m.insertAdjacentHTML('beforeend',`<g class="car" pointer-events="none"><g transform="translate(${x} ${y}) scale(.95)" stroke="none"><circle r="12.500" fill="var(--plum)" stroke="#ffc933" stroke-width="1.600"/><g transform="scale(.78)">${CAR[S.yr]}</g></g></g>`);
     const o=stop0&&stop0.yr===S.yr&&stop0.at[i];if(!o||o[0]===h[0]&&o[1]===h[1])return;const dx=o[0]-h[0],dy=o[1]-h[1];
     move(m.lastElementChild,[{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx/2}px,${dy/2-14}px)`},{transform:'translate(0,0)'}],1000,{delay:250,fill:'backwards',easing:'ease-in-out'})});
   /* the whole area of a station can be tapped, also the gap between picture and name */
-  $$('.map g[data-to],.map g[data-soon]').forEach(g=>{try{const b=g.getBBox();if(b.width)g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-4}" y="${b.y-3}" width="${b.width+8}" height="${b.height+6}" fill="transparent" stroke="none"/>`)}catch(e){}});
+  $$('.map g[data-to],.map g[data-open],.map g[data-soon]').forEach(g=>{try{const b=g.getBBox();if(b.width)g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-4}" y="${b.y-3}" width="${b.width+8}" height="${b.height+6}" fill="transparent" stroke="none"/>`)}catch(e){}});
   stop0=now;
-  if(shown!==S.yr){shown=S.yr;svgs.forEach(m=>{m.classList.add('intro');[...m.querySelectorAll('g[data-to],g[data-soon]')].forEach((g,i)=>g.style.setProperty('--i',i));setTimeout(()=>m.classList.remove('intro'),1300)})}
+  if(shown!==S.yr){shown=S.yr;svgs.forEach(m=>{m.classList.add('intro');[...m.querySelectorAll('g[data-to],g[data-open],g[data-soon]')].forEach((g,i)=>g.style.setProperty('--i',i));setTimeout(()=>m.classList.remove('intro'),1300)})}
 }
 /* cue card: a copy flies off while the next card is already there */
 function flyCard(ok,dx){

@@ -200,6 +200,7 @@ dialog.ask{border:0;border-radius:22px;padding:22px 20px;background:var(--card);
 .ctd{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:2px 0 8px}
 .ymc{display:flex;align-items:center;gap:12px;padding:10px 12px 6px;margin-top:4px;border-top:1px solid var(--line);font-weight:600;color:light-dark(#241a28,#f3eef5)}.ymc select{flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}
 .row small b{display:inline;font-size:inherit}.prn tr.hd th{padding-top:14px;font-size:1.05em}
+.map .hl{paint-order:stroke;stroke:var(--plum);stroke-width:3px;stroke-linejoin:round}.map.ex .hl{stroke:var(--plum2);stroke-width:5px}.intro g[data-open]{animation:popin .3s calc(var(--i)*55ms) backwards}.map g[role]:focus:not(:focus-visible){outline:0}#map{overflow-y:clip}.map{overflow:visible}
 
 </style>
 </head>
@@ -1384,6 +1385,8 @@ const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester
 const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',ukidentity:'British identity',ukstate:'British identity',migration:'Multicultural society',living:'Multicultural society',racism:'Multicultural society',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
 const by=f=>SETS.filter(f),PLACE={
   berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','devices','writing','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
+  aus:{n:'Australia',i:'cairns',p:'The first stop in year 9',sets:()=>[['Stations',by(s=>s.line==='aus')]]},
+  singapore:{n:'Singapore',i:'globe',p:'English around the world, and the numbers behind it',sets:()=>[['Stations',['englishes','chart'].map(setOf)]]},
   scotland:{n:'Scotland',i:'scotland',p:'Stories, manners and nature',sets:()=>[['Stations',by(s=>s.zone==='Scotland')]]},
   guides:{n:'City Guides',i:'guide',p:'For your tour and your poster',sets:()=>[['Stations',by(s=>s.zone==='City Guides')]]},
   q1:{n:'Q1 · Aims & Ambitions',i:'aims',p:'General words for every Q1 course',sets:()=>['Young people in society','Aims & ambitions','Identity & gender','American Dream'].map(h=>[h,by(s=>s.line==='q1'&&SETGRP[s.id]===h)])},
@@ -1432,14 +1435,14 @@ CAR[11]=CAR[7].replace('#472052','#23252e');
 let stop0=null,shown=0;
 function drive(){
   const svgs=$$('.map'),HERE=svgs.map(m=>{const c=m.querySelector('.pulse'),g=c&&c.closest('g[transform]'),s=g?g.getAttribute('transform').match(/-?[\d.]+/g).map(Number):[0,0];return c&&[+c.getAttribute('cx')+s[0],+c.getAttribute('cy')+s[1],c.getAttribute('r')-5]}),now={yr:S.yr,at:HERE};
-  svgs.forEach((m,i)=>{const h=HERE[i];if(!h)return;const x=h[0]-h[2]*1.15,y=h[1]+h[2]*.85;
+  svgs.forEach((m,i)=>{const h=HERE[i];if(!h||m.matches('.ex')&&m.querySelector('[data-k] .pulse'))return;const x=h[0]-h[2]*1.15,y=h[1]+h[2]*.85;
     m.insertAdjacentHTML('beforeend',`<g class="car" pointer-events="none"><g transform="translate(${x} ${y}) scale(.95)" stroke="none"><circle r="12.500" fill="var(--plum)" stroke="#ffc933" stroke-width="1.600"/><g transform="scale(.78)">${CAR[S.yr]}</g></g></g>`);
     const o=stop0&&stop0.yr===S.yr&&stop0.at[i];if(!o||o[0]===h[0]&&o[1]===h[1])return;const dx=o[0]-h[0],dy=o[1]-h[1];
     move(m.lastElementChild,[{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx/2}px,${dy/2-14}px)`},{transform:'translate(0,0)'}],1000,{delay:250,fill:'backwards',easing:'ease-in-out'})});
   /* the whole area of a station can be tapped, also the gap between picture and name */
-  $$('.map g[data-to],.map g[data-soon]').forEach(g=>{try{const b=g.getBBox();if(b.width)g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-4}" y="${b.y-3}" width="${b.width+8}" height="${b.height+6}" fill="transparent" stroke="none"/>`)}catch(e){}});
+  $$('.map g[data-to],.map g[data-open],.map g[data-soon]').forEach(g=>{try{const b=g.getBBox();if(b.width)g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-4}" y="${b.y-3}" width="${b.width+8}" height="${b.height+6}" fill="transparent" stroke="none"/>`)}catch(e){}});
   stop0=now;
-  if(shown!==S.yr){shown=S.yr;svgs.forEach(m=>{m.classList.add('intro');[...m.querySelectorAll('g[data-to],g[data-soon]')].forEach((g,i)=>g.style.setProperty('--i',i));setTimeout(()=>m.classList.remove('intro'),1300)})}
+  if(shown!==S.yr){shown=S.yr;svgs.forEach(m=>{m.classList.add('intro');[...m.querySelectorAll('g[data-to],g[data-open],g[data-soon]')].forEach((g,i)=>g.style.setProperty('--i',i));setTimeout(()=>m.classList.remove('intro'),1300)})}
 }
 /* cue card: a copy flies off while the next card is already there */
 function flyCard(ok,dx){
@@ -1528,99 +1531,102 @@ function ring(s,onPlum){ // picture of a set in its ring: ring = practised, yell
   return `<svg class="r" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="var(${onPlum?'--plum2':'--plum'})"/><g transform="translate(27 27) scale(1.12)">${PIC[SETPIC[s.id]||s.pic||'list']}</g><circle cx="27" cy="27" r="22" fill="none" stroke="${l?'#ffc933':onPlum?'var(--dim)':'var(--line)'}" stroke-width="4"/>${x.p&&!l?`<circle cx="27" cy="27" r="22" fill="none" stroke="${onPlum?'#fff':'var(--edge)'}" stroke-width="4" stroke-dasharray="${x.p/x.n*c} ${c}" transform="rotate(-90 27 27)"/>`:''}${l?`<circle cx="44" cy="44" r="8.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M40.200 44l2.800 2.800 5-5.400" fill="none" stroke="#2b1033" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`:''}${b?badgeG(b,44,10,8.5):''}</svg>`}
 const hearI='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 2 1.5 4 0 6"/></svg>';
 const backI='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
-/* the line on the start screen. old = numbers before the last round, so that the ring moves */
-let old={},oldL={};
-function map0(){
-  const ln=(d,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" ${c==='#ffc933'?'pathLength="1" class="dr"':''} ${x}/>`;
-  const tx=(x,y,t,s,a='middle',c='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" class="${c}">${t}</text>`;
-  const cur=setOf(nextStep().set||S.cur)||{},bIds=SETS.filter(s=>s.line==='berlin').flatMap(s=>s.ids);
-  const pic=(i,x,y,r,o=1)=>`<g transform="translate(${x} ${y}) scale(${(r/15).toFixed(2)})" opacity="${o}">${PIC[i]}</g>`;
-  /* a station: picture inside, ring = practised, yellow ring and tick = 70 % known, yellow halo = next stop */
-  const node=(x,y,r,ids,key,here,b,ic)=>{const s=stat(ids),l=lit(ids),c=2*Math.PI*r,f=v=>`${v/s.n*c} ${c}`,q=r*.72;
-    return `${here?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffc933" stroke-width="3.500"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${l?'#ffc933':'var(--dim)'}" stroke-width="4"/>${s.p&&!l?`<circle class="arc" data-to="${f(s.p)}" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${f(old[key]??s.p)}" transform="rotate(-90 ${x} ${y})"/>`:''}${pic(ic,x,y,r)}${l?`<g transform="translate(${x+q} ${y+q})"><g class="${oldL[key]===false?'newlit':''}"><circle r="7.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M-3.300 0l2.400 2.400 4.200-4.600" fill="none" stroke="#2b1033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g></g>`:''}${b?badgeG(b,x+q+2,y-q-1,9):''}`};
-  const sub=ids=>{const s=stat(ids);return s.k?`${s.k} of ${s.n} gold`:s.p?`${s.p} of ${s.n} practised`:`${s.n} ${setOf(CARD[ids[0]].set).phr?'phrases':'words'}`};
-  const shrt=ids=>{const s=stat(ids);return s.k||s.p?`${s.p} of ${s.n}`:'to revise'};
-  const dead=(x,y,r=14)=>ghost(x,y,r)+pic('comic',x,y,r,.8);
-  const st=(id,x,y,r)=>node(x,y,r,setOf(id).ids,id,cur.id===id,ss(setOf(id)).b,SETPIC[id]);
-  const berlin=(x,y,r=16)=>node(x,y,r,bIds,'berlin',cur.line==='berlin','','berlin');
-  const g=(to,label,x)=>`<g role="link" tabindex="0" data-to="${to}" aria-label="${label}">${x}</g>`;
-  const ST=SETS.filter(s=>s.zone==='Scotland'),SI=ST.flatMap(s=>s.ids),scot=(x,y,r)=>node(x,y,r,SI,'scot',cur.zone==='Scotland','','scotland'),far=stat(SI).p||cur.zone==='Scotland'?'#ffc933':'var(--dim)',sc=()=>{const x=stat(SI);return x.p?`${x.p} of ${x.n}`:'3 stations'};
-  const P=setOf('place').ids,G=setOf('guide').ids,L=setOf('london').ids,M=setOf('manchester').ids;
-  const soon=(n,x)=>`<g role="button" tabindex="0" data-soon="${n}" aria-label="${n}, coming soon">${x}</g>`,ghost=(x,y,r,c='var(--dim)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${c}" stroke-width="3" stroke-dasharray="4 3.5"/>`;
-  const stn=(id,x,y,r,n,z,dy=r+20)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)+tx(x,y+dy,n||setOf(id).name,z)+tx(x,y+dy+z+3,shrt(setOf(id).ids).replace('to revise',pl(setOf(id).ids.length,noun(setOf(id)))),z-2<14?14:z-2,'middle','s'));
-  if(S.yr===8){ // road trip: outline from longitude and latitude, green highway signs
-    const US='-124.7 48.4 -123 49 -95 49 -89.5 48 -84.5 46.5 -82.5 45.3 -82.5 43 -79 43.2 -76.5 44 -74.8 45 -71 45.300 -69 47.4 -67 45 -70.5 43 -70 41.7 -74 40.6 -75.8 37 -76 35.2 -79 33.4 -81.3 31.5 -80 27 -81 25.2 -82.7 28 -84 30 -89.500 30 -91 29.2 -94 29.6 -97.3 27.8 -97.4 25.9 -99.5 27.4 -101.5 29.8 -103.2 29 -106.5 31.8 -111 31.3 -114.8 32.5 -117.2 32.6 -120.6 34.6 -122.4 37.2 -124.3 40.3 -124 44'.split(' ').map(Number);
-    const usa=(ox,oy,w,h,sg,z)=>{const P=(a,b)=>[ox+(a+125)/58*w,oy+(49-b)/24*h].map(Math.round),pt=[];for(let i=0;i<US.length;i+=2)pt.push(P(US[i],US[i+1]).join(' '));
-      const C=[['New York',-74,40.7],['Savannah',-81.1,32.1],['Texas',-98.5,29.6],['San Francisco',-122.2,37.8]].map(([n,a,b])=>[n,...P(a,b)]),d=`M${C[0][1]} ${C[0][2]}L${C[1][1]} ${C[1][2]}Q${(C[1][1]+C[2][1])/2} ${C[1][2]-8} ${C[2][1]} ${C[2][2]}Q${(C[2][1]+C[3][1])/2} ${C[2][2]-4} ${C[3][1]} ${C[3][2]}`;
-      return {ny:C[0],s:`<path d="M${pt.join('L')}Z" fill="var(--plum2)" stroke="var(--plum2)" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2c130b" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd98a" stroke-width="2" stroke-dasharray="8 8"/>${C.map(([n,x,y],i)=>{const [dx,dy,w]=sg[i],H=z*2+13;return soon(n,`<rect x="${x+dx}" y="${y+dy}" width="${w}" height="${H}" rx="7" fill="#17603c" stroke="#fff" stroke-width="2"/>${tx(x+dx+w/2,y+dy+z+3,n,z)}${tx(x+dx+w/2,y+dy+z*2+4,'coming soon',14,'middle','s')}${ghost(x,y,z,'#ffd98a')}${pic(['newyork','savannah','texas','sanfrancisco'][i],x,y,z+1)}`)}).join('')}`}};
-    const UK=['place','guide','london','manchester'].flatMap(i=>setOf(i).ids),isl=(x,y,z)=>g('at-uk','British Isles',node(x,y,16,UK,'uk',cur.line==='uk','','london')+tx(x,y+z+16,'British Isles',z)+tx(x,y+2*z+18,shrt(UK),14,'middle','s')),fl=d=>`<path d="${d}" fill="none" stroke="var(--dim)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>`;
-    const a=usa(10,104,338,190,[[-114,-36,94],[-40,21,104],[-52,21,104],[21,-24,122]],15),b=usa(60,20,520,274,[[-138,-30,112],[24,-6,118],[-60,23,116],[25,-28,142]],17);
-    return `<svg class="map p" viewBox="0 0 360 334" role="group" aria-label="Your road trip">${ln('M66 24H292','#ffc933')}${fl(`M296 38Q340 90 ${a.ny[1]+4} ${a.ny[2]-14}`)}${a.s}${isl(66,24,15)}${g('at-berlin','Berlin',berlin(292,24)+tx(258,55,'Berlin',15,'end')+tx(258,72,'home',14,'end','s'))}</svg>
- <svg class="map w" viewBox="0 0 780 330" role="group" aria-label="Your road trip">${ln('M700 54V196','#ffc933')}${fl(`M686 60Q600 50 ${b.ny[1]+14} ${b.ny[2]-6}`)}${b.s}${isl(700,206,17)}${g('at-berlin','Berlin',berlin(700,52,18)+tx(700,20,'Berlin',17))}</svg>`;
-  }
-  if(S.yr===10){ // sea chart: islands in any order
-    const I=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-52 6C-56-22-22-34 4-30S58-24 56 4 26 34-4 32-48 30-52 6Z" fill="none" stroke="var(--dim)" stroke-width="1.500" opacity=".6" transform="scale(1.22)"/><path d="M-52 6C-56-22-22-34 4-30S58-24 56 4 26 34-4 32-48 30-52 6Z" fill="var(--plum2)"/></g>`,F=d=>`<path d="${d}" fill="none" stroke="var(--dim)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9"/>`;
-    const more=(x,y,z)=>soon('More topics',ghost(x,y,z)+pic('more',x,y,z)+tx(x,y+3*z-2,'More topics',z)+tx(x,y+4*z+1,'coming soon',14,'middle','s'));
-    const A=[['discuss',96,104],['chart',264,88],['englishes',96,206],['novel',264,190],['work',96,308]],B=[['discuss',210,64],['chart',430,56],['englishes',656,72],['novel',150,214],['work',390,212]];
-    return `<svg class="map p sea" viewBox="0 0 360 386" role="group" aria-label="Your islands">${[...A.map(q=>q.slice(1)),[264,292]].map(([x,y])=>I(x,y,.8)).join('')}${F('M44 34Q50 80 96 104Q180 60 264 88Q200 150 96 206Q180 160 264 190Q200 250 96 308Q180 330 264 292')}${g('at-berlin','Berlin',berlin(42,26)+tx(64,24,'Berlin',15,'start')+tx(64,41,'home port',14,'start','s'))}${A.map(([i,x,y])=>stn(i,x,y,16,'',15,42)).join('')}${more(264,292,15)}</svg>
- <svg class="map w sea" viewBox="0 0 780 300" role="group" aria-label="Your islands">${[...B.map(q=>q.slice(1)),[630,220]].map(([x,y])=>I(x,y,1.1)).join('')}${F('M44 60Q120 90 210 64Q320 20 430 56Q540 100 656 72Q740 160 630 220Q500 180 390 212Q270 250 150 214Q60 180 44 60')}${g('at-berlin','Berlin',berlin(44,60,18)+tx(44,28,'Berlin',17)+tx(44,96,'home port',15,'middle','s'))}${B.map(([i,x,y])=>stn(i,x,y,19,'',17,50)).join('')}${more(630,220,17)}</svg>`;
-  }
-  if(S.yr===11){ // four topics around Berlin, any order. Calm on purpose (Jérôme, 30 Dec): one node per place, a second line of text only once something is practised
-    const T=[['q1','Aims & Ambitions','#ff9d86','aims'],['q2','Tradition & Change','#7fc4ff','crown'],['q3','Science & Technology','#8ce0bd','atom'],['q4','Media','#d3b2ff','media']];
-    const hub=(W,H,cx,cy,dx,dy,r,z)=>{
-      const P=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>[cx+a*dx,cy+b*dy]);
-      return P.map(([x,y],i)=>`<path d="M${x} ${y}L${cx} ${cy}" stroke="${T[i][2]}" stroke-width="7" stroke-linecap="round"/>`).join('')+
-        T.map(([q,n,c,ic],i)=>{const [x,y]=P[i],k=stat(placeIds(q)),N=n.replace('&','&amp;');return g('at-'+q,q.toUpperCase()+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,r)}${tx(x,i<2?y-r-(k.p?26:10):y+r+z+6,q.toUpperCase()+' '+N,z)}${k.p?tx(x,i<2?y-r-9:y+r+2*z+9,`${k.p} of ${k.n}`,14,'middle','s'):''}`)}).join('')+
-        g('at-berlin','Berlin, tasks and texts',`<circle cx="${cx}" cy="${cy}" r="${r+14}" fill="var(--plum2)"/>`+berlin(cx,cy,r+5)+tx(cx,cy+r+z+22,'Berlin',z+1)+tx(cx,cy+r+2*z+24,'tasks and texts',14,'middle','s'))};
-    return `<svg class="map p" viewBox="0 0 360 340" role="group" aria-label="Your topics">${hub(360,300,180,146,98,86,22,15)}</svg>
- <svg class="map w" viewBox="0 0 780 316" role="group" aria-label="Your topics">${hub(780,300,390,146,250,80,25,18)}</svg>`;
-  }
-  if(S.yr===9){
-    const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
-    const done=id=>lit(setOf(id).ids)||ss(setOf(id)).b||cur.id===id,lb=(id,x,y,p,a,z)=>g('set-'+id,N(id),(p?tx(x,y,p,z-2,a,'s'):'')+tx(x,y+z+2,N(id),z,a)+tx(x,y+2*z+3,(setOf(id).past?shrt:sub)(setOf(id).ids),z-2,a,'s'));
-    const land=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="var(--plum2)"><ellipse cx="0" cy="0" rx="46" ry="26"/><ellipse cx="34" cy="16" rx="30" ry="20"/><ellipse cx="-30" cy="14" rx="26" ry="16"/></g>`;
-    return `<svg class="map p" viewBox="0 0 360 400" role="group" aria-label="Your route">${land(70,40,1)}${land(238,46,1.35)}
- ${arc('M44 36Q92 112 168 30',1)}${arc('M168 30V84',1)}${arc('M168 84Q84 100 60 190',1)}<g transform="translate(0 60)">${land(86,146,.9)}${land(282,120,1.1)}${land(268,250,1)}${land(70,290,.9)}
- ${arc('M60 130Q140 60 214 104',done('englishes')||done('chart'))}${arc('M214 104V152',done('chart'))}${arc('M214 152Q250 200 214 236',done('novel'))}${arc('M214 236Q130 190 54 280',done('work'))}
- 
- ${w('discuss',60,130,16)}${lb('discuss',24,166,'Nairobi','start',14)}
- ${tx(240,80,'Singapore',13,'start','s')}${w('englishes',214,104,16)}${lb('englishes',240,86,'','start',14)}${w('chart',214,152,16)}${lb('chart',240,134,'','start',14)}
- ${w('novel',214,236,16)}${lb('novel',240,218,'Book club','start',13)}${w('work',54,280,16)}${lb('work',82,266,'Back in Berlin','start',14)}</g>
- ${g('at-berlin','Berlin',berlin(44,30)+tx(66,28,'Berlin',15,'start')+tx(66,45,'home',13,'start','s'))}${w('auland',168,30,16)}${lb('auland',194,14,'Australia: Cairns','start',14)}${w('aulife',168,84,16)}${lb('aulife',194,70,'Sydney','start',14)}</svg>
- <svg class="map w" viewBox="0 0 780 366" role="group" aria-label="Your route">${land(80,70,1.3)}${land(300,72,1.7)}
- ${arc('M60 70Q130 170 230 50',1)}${arc('M230 50V114',1)}${arc('M230 114Q150 150 160 270',1)}<g transform="translate(0 70)">${land(170,220,1.2)}${land(410,120,1.7)}${land(580,220,1.3)}${land(690,80,1.2)}
- ${arc('M160 200Q230 60 370 100',done('englishes')||done('chart'))}${arc('M370 100Q400 130 390 170',done('chart'))}${arc('M390 170Q470 270 570 200',done('novel'))}${arc('M570 200Q600 90 690 80',done('work'))}
- 
- ${w('discuss',160,200,19)}${lb('discuss',160,242,'Nairobi','middle',17)}
- ${tx(400,64,'Singapore',15,'start','s')}${w('englishes',370,100,19)}${lb('englishes',400,78,'','start',17)}${w('chart',390,170,19)}${lb('chart',420,148,'','start',17)}
- ${w('novel',570,200,19)}${lb('novel',586,240,'Book club','middle',17)}${w('work',690,80,19)}${lb('work',690,120,'Back in Berlin','middle',17)}</g>
- ${g('at-berlin','Berlin',berlin(60,66,18)+tx(88,64,'Berlin',17,'start')+tx(88,84,'home',15,'start','s'))}${w('auland',230,50,19)}${lb('auland',260,32,'Australia: Cairns','start',17)}${w('aulife',230,114,19)}${lb('aulife',260,98,'Sydney','start',17)}</svg>`;
-  }
-  return `<svg class="map p" viewBox="0 0 360 336" role="group" aria-label="Your line">
- <rect x="4" y="108" width="352" height="124" rx="18" fill="var(--plum2)"/>
- ${ln('M196 196V232L164 264H124',far)}${ln('M124 264H48','var(--dim)','stroke-dasharray="1 13"')}${ln('M40 22H154L196 64V196','#ffc933')}
- ${g('at-berlin','Berlin',berlin(40,22)+tx(24,53,'Berlin',15,'start')+tx(24,70,'home',14,'start','s'))}
- ${g('set-london','London',st('london',128,22,16)+tx(128,53,'London',15)+tx(128,70,shrt(L),14,'middle','s'))}
- ${g('set-manchester','Manchester',st('manchester',196,68,16)+tx(224,66,'Manchester',15,'start')+tx(224,83,shrt(M),14,'start','s'))}
- ${g('at-guides','City Guides',tx(20,164,'City Guides',19,'start')+tx(20,184,'2 stations',14,'start','s'))}
- ${g('set-place','Describing a place',st('place',196,142,18)+tx(230,139,'Describing a place',15,'start')+tx(230,156,sub(P),14,'start','s'))}
- ${g('set-guide','Being a tour guide',st('guide',196,196,18)+tx(230,193,'Being a tour guide',15,'start')+tx(230,210,sub(G),14,'start','s'))}
- ${soon('Graphic novel',dead(48,264)+tx(48,294,'Graphic novel',14)+tx(48,311,'later',14,'middle','s'))}${g('at-scotland','Scotland',scot(124,264,16)+tx(132,296,'Scotland',15)+tx(132,313,sc(),14,'middle','s'))}
- </svg><svg class="map w" viewBox="0 0 780 290" role="group" aria-label="Your line">
- <rect x="272" y="100" width="316" height="172" rx="22" fill="var(--plum2)"/>
- ${ln('M505 160H590L660 90H690',far)}${ln('M690 90L726 126V200','var(--dim)','stroke-dasharray="1 14"')}${ln('M36 90H236L306 160H505','#ffc933')}
- ${g('at-berlin','Berlin',berlin(36,90,18)+tx(36,56,'Berlin',17)+tx(36,130,'home',15,'middle','s'))}
- ${g('set-london','London',st('london',120,90,18)+tx(120,56,'London',17)+tx(120,130,shrt(L),15,'middle','s'))}
- ${g('set-manchester','Manchester',st('manchester',214,90,18)+tx(214,56,'Manchester',17)+tx(210,130,shrt(M),15,'middle','s'))}
- ${tx(430,128,'City Guides',19)}
- ${g('set-place','Describing a place',st('place',350,160,21)+tx(350,206,'Describing a place',17)+tx(350,227,sub(P),15,'middle','s'))}
- ${g('set-guide','Being a tour guide',st('guide',505,160,21)+tx(505,206,'Being a tour guide',17)+tx(505,227,sub(G),15,'middle','s'))}
- ${soon('Graphic novel',dead(726,204,16)+tx(712,242,'Graphic novel',17)+tx(712,262,'later',15,'middle','s'))}${g('at-scotland','Scotland',scot(690,90,18)+tx(690,38,'Scotland',17)+tx(690,57,sc(),15,'middle','s'))}
- </svg>`;
+/* ---------- maps ----------
+   Overview: at most about six stations per year (Jérôme, 30 Dec). A station with several sets carries a + and unfolds on the map: the others
+   shrink into a row at the top, its sets branch off on a winding line. Positions are [x, y, side of the name] for phone (360 wide) and laptop (780 wide).
+   old = numbers before the last round, so that the rings move. OPEN = unfolded station per year, only until the app is closed. */
+let old={},oldL={};const OPEN={};
+const LAND='M-52 6C-56-22-22-34 4-30S58-24 56 4 26 34-4 32-48 30-52 6Z';
+const setsAt=k=>PLACE[k].sets().flatMap(g=>g[1]);
+const berlinKids=()=>S.yr>10?PLACE.berlin.sets()[0][1]:setsAt('berlin').filter(s=>['In class','Everyday life'].includes(s.zone));
+const Nd=(k,n,sh,ic,p,w,o={})=>({k,n,sh,ic,p,w,...o});
+const grpN=(k,n,sh,ic,p,w,o={})=>Nd(k,n,sh,ic,p,w,{kids:k==='berlin'?berlinKids():setsAt(k),...o});
+const setN=(k,sh,p,w,o={})=>Nd(k,setOf(k).name,sh,SETPIC[k],p,w,{set:setOf(k),...o});
+function mapDef(){
+  const B=(p,w)=>grpN('berlin','Berlin','Berlin','berlin',p,w);
+  return{
+  7:()=>({h:290,H:270,N:[B([46,44],[60,70]),setN('london','London',[154,34],[190,48]),setN('manchester','Manch.',[272,66],[330,84]),grpN('guides','City Guides','Guides','guide',[218,158],[470,170]),grpN('scotland','Scotland','Scotland','scotland',[84,206],[650,96])],course:[[306,240],[190,205]],
+    line:[['berlin','london','manchester','guides'],['guides','scotland']]}),
+  8:()=>({h:334,H:330,usa:1,N:[grpN('uk','British Isles','UK','london',[66,24],[700,206]),B([292,24],[700,50,'t'])],course:[[64,284],[140,250]],line:[['uk','berlin']]}),
+  9:()=>({h:350,H:300,clouds:1,N:[B([48,40],[60,64]),grpN('aus','Australia','Austr.','cairns',[262,56],[260,54]),setN('discuss','Discuss',[84,164],[150,196]),grpN('singapore','Singapore','Singap.','globe',[284,170],[400,120]),setN('novel','Novel',[190,264],[560,206]),setN('work','Work',[72,284,'t'],[694,84])],course:[[318,284],[290,240]],
+    line:[['berlin','aus','discuss'],['discuss','singapore','novel','work']],dots:1}),
+  10:()=>({h:352,H:300,isles:1,N:[B([44,36],[52,60]),setN('discuss','Discuss',[122,112],[220,66]),setN('chart','Charts',[274,76],[430,62]),setN('englishes','English',[270,184],[644,84]),setN('novel','Novel',[94,216],[552,212]),setN('work','Work',[236,288],[320,206])],course:[[60,300],[120,220]],
+    line:[[],['berlin','discuss','chart','englishes','novel','work']],dots:1}),
+  11:()=>({h:350,H:300,N:[grpN('q1','Q1 Aims & Ambitions','Q1','aims',[84,48],[130,66],{c:'#ff9d86'}),grpN('q2','Q2 Tradition & Change','Q2','crown',[280,66],[640,54],{c:'#7fc4ff'}),B([184,150],[386,128]),grpN('q3','Q3 Science & Technology','Q3','atom',[88,222],[160,206],{c:'#8ce0bd'}),grpN('q4','Q4 Media','Q4','media',[290,236],[610,204],{c:'#d3b2ff'})],course:[[190,292],[400,246]],star:'berlin'})}[S.yr||7]();
 }
-
-/* a station for every class or course the student has opened */
-const map=()=>map0().split('</svg>').map((p,i,a)=>i<a.length-1?p+courseStations(p.includes('class="map w'))+'</svg>':p).join('');
+const kidIds=n=>n.set?n.set.ids:n.kids.flatMap(s=>s.ids);
+function map0(wide,open){
+  const d=mapDef(),W=wide?780:360,z=wide?17:15,cur=setOf(nextStep().set||S.cur)||{},P=n=>wide?n.w:n.p,by_=k=>d.N.find(n=>n.k===k),am=x=>x.replace(/&/g,'&amp;');
+  const tx=(x,y,t,s,a='middle',c='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" class="${c}">${t}</text>`;
+  const pic=(i,x,y,r,o=1)=>`<g transform="translate(${x} ${y}) scale(${(r/15).toFixed(2)})" opacity="${o}">${PIC[i]}</g>`;
+  /* ring = practised, yellow ring and tick = 70 % known, halo = next stop */
+  const ring_=(x,y,r,ids,key,here,b,ic,c0)=>{const s=stat(ids),l=lit(ids),c=2*Math.PI*r,f=v=>`${v/s.n*c} ${c}`,q=r*.72;
+    return `${here?`<circle class="pulse" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffc933" stroke-width="3.500"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${l?'#ffc933':c0||'var(--dim)'}" stroke-width="4"/>${s.p&&!l?`<circle class="arc" data-to="${f(s.p)}" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${f(old[key]??s.p)}" transform="rotate(-90 ${x} ${y})"/>`:''}${pic(ic,x,y,r)}${l?`<g transform="translate(${x+q} ${y+q})"><g class="${oldL[key]===false?'newlit':''}"><circle r="7.500" fill="#ffc933" stroke="var(--plum)" stroke-width="2"/><path d="M-3.300 0l2.400 2.400 4.200-4.600" fill="none" stroke="#2b1033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g></g>`:''}${b?badgeG(b,x+q+2,y-q-1,9):''}`};
+  const g=(at,label,x)=>`<g role="${at.startsWith('data-to')?'link':'button'}" tabindex="0" ${at} aria-label="${label.replace(/&/g,'and')}">${x}</g>`;
+  const has=n=>n.set?n.set.id===cur.id:n.kids.some(s=>s.id===cur.id),done=ids=>{const s=stat(ids);return s.p?`${s.p} of ${s.n}`:''};
+  const act=n=>n.set?`data-to="set-${n.set.id}"`:`data-open="${n.k}" aria-expanded="${n.k===open}"`;
+  const key=n=>n.set?n.set.id:n.k,plus=(x,y)=>`<g class="pl"><circle cx="${x}" cy="${y}" r="7.500" fill="#fff"/><path d="M${x-3.5} ${y}h7M${x} ${y-3.5}v7" stroke="var(--plum)" stroke-width="2.200" stroke-linecap="round"/></g>`;
+  const svg=(h,x)=>`<svg class="map ${wide?'w':'p'}${open?' ex':''}" viewBox="0 0 ${W} ${h}" role="group" aria-label="Your map">${x}</svg>`;
+  /* soft road: it leaves and arrives sideways, so it stays clear of the names below the stations */
+  const curve=p=>p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=p[i-1],m=(a+x)/2;return`C${m} ${b} ${m} ${y} ${x} ${y}`}).join('');
+  if(open&&by_(open)&&by_(open).kids){
+    const o=by_(open),c=o.c||'#ffc933',rest=d.N.filter(n=>n!==o),K=o.kids,n=K.length,sy=wide?26:22,r=wide?14:13;
+    const strip=rest.map((q,i)=>{const x=W/2+(i-(rest.length-1)/2)*Math.min(wide?110:80,(W-64)/Math.max(1,rest.length-1));return g(`${act(q)} data-k="${q.k}"`,q.n,ring_(x,sy,r,kidIds(q),key(q),has(q),'',q.ic,q.c)+tx(x,sy+r+17,q.sh,13))}).join('');
+    const hx=wide?46:40,hy=wide?104:100,y0=wide?172:168,st=wide?0:n>7?42:48,at=K.map((s,i)=>wide?[n<3?250+i*270:100+i*(580/(n-1)),y0+(i%2?74:0)]:[[104,254,122,268,92,246,116,264,100][i%9],y0+i*st+[0,6,-3,4,0,-4,3,0,2][i%9]]),h=wide?y0+(n>1?74:0)+64:y0+(n-1)*st+66,pts=at;
+    const isle=`<path class="isle" d="M14 ${hy+4}C6 ${hy-36} ${W*.3} ${hy-42} ${W*.6} ${hy-34}S${W-2} ${hy-30} ${W-6} ${(hy+h)/2}S${W-14} ${h-4} ${W*.55} ${h-6} 10 ${h+2} 8 ${(hy+h)/2}Z" fill="var(--plum2)"/>`;
+    const [a,b]=pts[0],road=`<path class="road" pathLength="1" d="M${hx} ${hy}C${hx} ${hy+34} ${wide?hx:a} ${wide?b:b-34} ${a} ${b}${curve(pts).replace(/^M[^C]*/,'')}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+    const kids=K.map((s,i)=>{const[x,y]=at[i],q=cur.id===s.id,R_=wide?17:16;return g(`data-to="set-${s.id}" data-kid="${i}"`,s.name,ring_(x,y,R_,s.ids,s.id,q,ss(s).b,SETPIC[s.id]||'list')+tx(x,y+R_+17,s.name,15,'middle','hl')+(done(s.ids)?tx(x,y+R_+32,done(s.ids),13,'middle','s hl'):''))}).join('');
+    const page=PLACE[o.k]?g(`data-to="at-${o.k}"`,'All words together',tx(hx+34,hy+17,'All words together ›',14,'start','s')):'';
+    return svg(h,isle+road+g(`data-open="${o.k}" data-k="${o.k}" aria-expanded="true"`,o.n+', close',ring_(hx,hy,22,kidIds(o),o.k,0,'',o.ic,c)+tx(hx+34,hy-3,am(o.n),wide?21:19,'start'))+page+
+      g(`data-open="${o.k}" class="cx"`,'Close',`<circle cx="${W-30}" cy="${hy-4}" r="15" fill="var(--plum)"/><path d="M${W-35} ${hy-9}l10 10M${W-25} ${hy-9}l-10 10" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>`)+kids+strip);
+  }
+  const ln=(ks,on)=>{if(ks.length<2)return'';const p=ks.map(k=>P(by_(k)));let q='';p.forEach(([x,y],i)=>{if(!i){q=`M${x} ${y}`;return}const[a,b]=p[i-1],e=(i%2?1:-1)*(wide?22:16);q+=`Q${(a+x)/2+(y-b)*.18} ${(b+y)/2+e} ${x} ${y}`});
+    return `<path d="${q}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="${d.dots&&!on?4:7}" stroke-linecap="round" stroke-linejoin="round" ${on?'pathLength="1" class="dr"':d.dots?'stroke-dasharray="1 10"':''}/>`};
+  const far=n=>d.line&&d.line[1]&&d.line[1].slice(1).includes(n.k)&&(has(n)||stat(kidIds(n)).p);
+  let bg='';
+  if(d.usa)bg=usaMap(wide,tx,pic);
+  else d.N.forEach((n,i)=>{const[x,y]=P(n),k=(n.k===d.star?1.5:n.kids?1.2:.95)*(wide?1.25:1),t=`translate(${x} ${y}) scale(${(i%2?-k:k).toFixed(2)} ${k.toFixed(2)}) rotate(${[0,14,-10,8,-16,6][i]})`;
+    if(d.clouds)bg+=`<g transform="translate(${x+8} ${y+8}) scale(${k})" fill="var(--plum2)"><ellipse rx="46" ry="26"/><ellipse cx="34" cy="14" rx="28" ry="18"/><ellipse cx="-30" cy="12" rx="24" ry="15"/></g>`;
+    else bg+=(d.isles?`<path transform="${t} scale(1.2)" d="${LAND}" fill="none" stroke="var(--dim)" stroke-width="1.500" opacity=".5"/>`:'')+`<path transform="${t}" d="${LAND}" fill="${n.c||'var(--plum2)'}" ${n.c?'opacity=".2"':''}/>`});
+  let roads='';
+  if(d.star){const[cx,cy]=P(by_(d.star));d.N.filter(n=>n.k!==d.star).forEach((n,i)=>{const[x,y]=P(n),e=(i%3?-1:1)*(wide?34:22);roads+=`<path class="dr" pathLength="1" d="M${cx} ${cy}Q${(cx+x)/2} ${(cy+y)/2+e} ${x} ${y}" fill="none" stroke="${n.c}" stroke-width="7" stroke-linecap="round"/>`})}
+  else roads=ln(d.line[1]||[],!!d.line[1]&&d.line[1].slice(1).some(k=>far(by_(k)))&&d.line[1].length<3)+ln(d.line[0],1);
+  const st=d.N.map(n=>{const[x,y,side]=P(n),big=n.k===d.star,r=(wide?19:17)+(big?5:n.kids?2:0),ids=kidIds(n),dn=done(ids),up=side==='t';
+    return g(`${act(n)} data-k="${n.k}"`,n.n+(n.kids?`, ${n.kids.length} sets`:''),ring_(x,y,r,ids,key(n),has(n),n.set?ss(n.set).b:'',n.ic,n.c)+(n.kids?plus(x+r*.75,y-r*.75):'')+tx(x,up?y-r-(dn?25:11):y+r+z+5,am(n.n),z,'middle','hl')+(dn?tx(x,up?y-r-10:y+r+2*z+5,dn,14,'middle','s hl'):''))}).join('');
+  return svg(wide?d.H:d.h,bg+roads+st+(d.usa?usaSigns(wide,tx,pic):'')+courseStations(wide,d.course[+wide]));
+}
+/* year 8: the outline of the USA from longitude and latitude, green highway signs for the stations to come */
+const usaAt=(wide)=>{const[ox,oy,w,h]=wide?[60,20,520,274]:[10,104,338,190];return(a,b)=>[ox+(a+125)/58*w,oy+(49-b)/24*h].map(Math.round)};
+const usaC=wide=>[['New York',-74,40.7,'newyork'],['Savannah',-81.1,32.1,'savannah'],['Texas',-98.5,29.6,'texas'],['San Francisco',-122.2,37.8,'sanfrancisco']].map(([n,a,b,i])=>[n,...usaAt(wide)(a,b),i]);
+function usaMap(wide){
+  const US='-124.7 48.4 -123 49 -95 49 -89.5 48 -84.5 46.5 -82.5 45.3 -82.5 43 -79 43.2 -76.5 44 -74.8 45 -71 45.300 -69 47.4 -67 45 -70.5 43 -70 41.7 -74 40.6 -75.8 37 -76 35.2 -79 33.4 -81.3 31.5 -80 27 -81 25.2 -82.7 28 -84 30 -89.500 30 -91 29.2 -94 29.6 -97.3 27.8 -97.4 25.9 -99.5 27.4 -101.5 29.8 -103.2 29 -106.5 31.8 -111 31.3 -114.8 32.5 -117.2 32.6 -120.6 34.6 -122.4 37.2 -124.3 40.3 -124 44'.split(' ').map(Number),P=usaAt(wide),C=usaC(wide),pt=[];for(let i=0;i<US.length;i+=2)pt.push(P(US[i],US[i+1]).join(' '));
+  const d=`M${C[0][1]} ${C[0][2]}L${C[1][1]} ${C[1][2]}Q${(C[1][1]+C[2][1])/2} ${C[1][2]-8} ${C[2][1]} ${C[2][2]}Q${(C[2][1]+C[3][1])/2} ${C[2][2]-4} ${C[3][1]} ${C[3][2]}`,[x,y]=C[0].slice(1);
+  return `<path d="M${pt.join('L')}Z" fill="var(--plum2)" stroke="var(--plum2)" stroke-width="8" stroke-linejoin="round"/><path d="${wide?`M686 60Q600 50 ${x+14} ${y-6}`:`M296 38Q340 90 ${x+4} ${y-14}`}" fill="none" stroke="var(--dim)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/><path d="${d}" fill="none" stroke="#2c130b" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd98a" stroke-width="2" stroke-dasharray="8 8"/>`;
+}
+function usaSigns(wide,tx,pic){
+  const sg=wide?[[-138,-30,112],[24,-6,118],[-60,23,116],[25,-28,142]]:[[-114,-36,94],[-40,21,104],[-52,21,104],[21,-24,122]],z=wide?17:15;
+  return usaC(wide).map(([n,x,y,ic],i)=>{const[dx,dy,w]=sg[i],H=z*2+13;return `<g role="button" tabindex="0" data-soon="${n}" aria-label="${n}, coming soon"><rect x="${x+dx}" y="${y+dy}" width="${w}" height="${H}" rx="7" fill="#17603c" stroke="#fff" stroke-width="2"/>${tx(x+dx+w/2,y+dy+z+3,n,z)}${tx(x+dx+w/2,y+dy+z*2+4,'coming soon',14,'middle','s')}<circle cx="${x}" cy="${y}" r="${z}" fill="var(--plum)" stroke="#ffd98a" stroke-width="3" stroke-dasharray="4 3.5"/>${pic(ic,x,y,z+1)}</g>`}).join('');
+}
+const map=()=>[false,true].map(w=>map0(w,OPEN[S.yr])).join('');
+/* taps on the map, and the unfolding: every station travels from its old place to the new one, the sets grow out of their station */
+function wireMap(){
+  const on=(g,f)=>{g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+  $$('.map g[data-to]').forEach(g=>on(g,()=>tapped(g,()=>go(g.dataset.to))));
+  $$('.map g[data-open]').forEach(g=>on(g,()=>unfold(g.dataset.open)));
+  $$('.map g[data-soon]').forEach(g=>g.onkeydown=e=>{if(e.key==='Enter')toast(g.dataset.soon+': coming soon')});
+}
+function unfold(k){
+  const box=$('#map'),was={},mid=g=>{const b=(g.querySelector('circle:not(.pulse)')||g).getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width]},vis=()=>$$('.map').find(m=>m.getBoundingClientRect().width);
+  vis().querySelectorAll('[data-k]').forEach(g=>was[g.dataset.k]=mid(g));const h0=box.offsetHeight;
+  OPEN[S.yr]=OPEN[S.yr]===k?'':k;box.innerHTML=map();wireMap();stop0=null;drive();
+  const m=vis(),u=m.viewBox.baseVal.width/m.getBoundingClientRect().width,E='cubic-bezier(.3,1.25,.5,1)';
+  move(box,[{height:h0+'px'},{height:box.offsetHeight+'px'}],320);
+  const hub=m.querySelector(`[data-k="${k}"]`),H=hub&&mid(hub);
+  m.querySelectorAll('[data-k]').forEach(g=>{const a=was[g.dataset.k],b=mid(g);if(a)move(g,[{transform:`translate(${(a[0]-b[0])*u}px,${(a[1]-b[1])*u}px) scale(${a[2]/b[2]})`},{transform:'none'}],340,{easing:'ease-out'})});
+  m.querySelectorAll('[data-kid]').forEach((g,i)=>{const b=mid(g);move(g,[{transform:`translate(${(H[0]-b[0])*u}px,${(H[1]-b[1])*u}px) scale(.2)`,opacity:0},{transform:'none',opacity:1}],360,{delay:60+i*28,fill:'backwards',easing:E})});
+  move(m.querySelector('.isle'),[{opacity:0},{opacity:1}],260);move(m.querySelector('.road'),[{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],520);
+  const f=m.querySelector(OPEN[S.yr]?`[data-k="${k}"]`:`[data-k="${k}"]`);if(f)f.focus({preventScroll:true});
+}
 
 /* ---------- reading aloud: only voices that work on the device itself ---------- */
 const voice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));return v.find(v=>/GB/i.test(v.lang))||v[0]}catch(e){}};
@@ -1689,15 +1695,13 @@ function weekH(){
   return `<div class="week"><div class="wh"><h2>This week</h2><span>${pl(n,'day')} practised</span></div><div class="days">${'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map((d,i)=>`<div class="${p[i]?'d ':''}${i===t?'t':''}"><i></i>${d}</div>`).join('')}</div></div>`}
 function vToday(){
   const n=nextStep(),[h,p,bt]=says(n),all=Object.keys(S.c).filter(i=>CARD[i]),du=all.filter(due).length,en=all.filter(seen).length,ts=plans();
-  app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div>${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">${bt}</button>${n.set?`<div class="duo"><button class="gh" id="cc">Cue cards</button><a class="gh" href="#set-${n.set}">See the list</a></div>`:''}</div></div></div></section>
+  app.innerHTML=`<section class="hero"><div class="in"><div class="hg"><div id="map">${map()}</div><div class="next"><h1>${h}</h1><p>${p}</p><button class="go" id="go">${bt}</button>${n.set?`<div class="duo"><button class="gh" id="cc">Cue cards</button><a class="gh" href="#set-${n.set}">See the list</a></div>`:''}</div></div></div></section>
   ${ts.length?`<div class="wrap tests"><h2>My tests</h2><div class="rows">${ts.map(planRow).join('')}</div></div>`:''}<div class="wrap low"><div class="tiles"><button class="tile t1" id="five" ${en<6?'disabled':''}><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>Five-minute round</b><span>${en<6?'Opens after your first exercises':du?pl(du,'word')+' to review':'A mix of your words'}</span></button>
   <button class="tile t3" data-exp="all"><svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><b>Express</b><span>${S.best.all?'60 seconds. Your record: '+S.best.all:'60 seconds. How many can you get?'}</span></button>
   <a class="tile t2" href="#${mine().length?'lists':'explore'}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17 11v8M13 15h8"/></svg><b>My practice list</b><span>${mine().length?pl(mine().length,'word')+' from '+pl(from_(mine()),'set'):'Collect words from any set with +'}</span></a></div>${weekH()}</div>
   ${D.api&&S.fb&&S.rounds>=S.fb?`<div class="wrap"><div class="fb"><h3>Does Wordtrip help you?</h3><div>${[['yes','Yes'],['abit','A bit'],['no','No']].map(([k,l])=>`<button data-f="${k}">${l}</button>`).join('')}</div></div></div>`:''}`;
   $('#go').onclick=()=>n.k==='plan'?goPlan(n.key):begin(n);if($('#cc'))$('#cc').onclick=()=>begin({k:'cards',set:n.set,ids:n.p?n.p.todo:undefined});$('#five').onclick=()=>begin({k:'round'});
-  $$('.map g[data-to]').forEach(g=>{const f=()=>tapped(g,()=>go(g.dataset.to));g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter')f()}});
-  drive();
-  $$('.map g[data-soon]').forEach(g=>g.onkeydown=e=>{if(e.key==='Enter')toast(g.dataset.soon+': coming soon')});
+  wireMap();drive();
   $$('[data-f]').forEach(b=>b.onclick=()=>{send('feedback',{helpful:b.dataset.f});S.fb=S.rounds+40;save();b.closest('.fb').innerHTML='<h3>Thank you!</h3>'});
   if(Object.keys(old).length){old={};oldL={};requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc').forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.to))))}
 }
@@ -1768,7 +1772,7 @@ function vMe(){
   <section class="grp"><h2>Settings</h2><label class="fld">Year<select id="sy">${Object.keys(YRS).map(y=>`<option value="${y}" ${+y===S.yr?'selected':''}>${YRS[y][0]}</option>`).join('')}</select></label>
   ${D.api?`<label class="fld">Class<select id="sc"><option value="">Not chosen</option>${[...D.classes,'Other'].map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}
   <label class="fld">Go on by itself after a right answer<input type="checkbox" id="au" ${S.auto?'checked':''}></label>${voice()?`<label class="fld">Sound buttons<input type="checkbox" id="sn" ${S.snd?'checked':''}></label>`:''}<button class="lk" id="rs" style="margin-top:10px">Delete my progress on this device</button><button class="sec" id="sa">Share the app (QR code)</button></section><section class="grp"><h2>New phone or backup</h2><p>Your progress and your own lists are only on this device. Save a copy as a file and load it on the other device.</p><div class="two eq"><button class="sec" id="sv">Save a copy</button><button class="sec" id="lc">Load a copy</button></div><p style="margin-top:8px"><button class="lk" id="cy">Copy as text</button> &nbsp; <button class="lk" data-paste="copy">Paste a copy</button></p><input type="file" id="lf" accept=".json,application/json" hidden></section></div>
-  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it. Phrases are built from their words instead of typed.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
+  <div class="txt"><h2>How it works</h2><p>Choose any station. Read the list, go through the cue cards or practise. There is no fixed order.</p><p>Tell Wordtrip the date of a <b>test</b> on a set or on your practice list. It then shares out the words over the days you have left.</p><p>A station with a white <b>+</b> on the map holds several sets: tap it and the map unfolds.</p><p>Tap <b>+</b> next to words or sets to put them on your practice list. It can hold words from several sets. You find it under Lists.</p><p>Every word has a sign. It shows how it went <b>last time</b>:</p><ul class="signs">${[['New','You have not practised it yet.'],['Wrong last time','It comes back early the next time you practise.'],['Right last time','Nearly there. Type it right once more.'],['Ready for now','Right twice in a row, at least once typed without a hint. Words from one evening fade, so check it again tomorrow.'],['Gold','You typed it right on two different days. Now you really know it. Phrases are built from their words instead of typed.']].map(([t,d],k)=>`<li>${signI(k,1)}<span><b>${t}</b> ${d}</span></li>`).join('')}</ul><p>Cue cards and Express are for you and do not change the signs.</p><p>The ring around a station shows how many words you got right at least once.</p><p>A station gets a <b>yellow ring and a tick</b> when 70% of its words are gold.</p><p><b>Badges</b> come from challenges: silver for ten mixed tasks, gold for typing, diamond for typing without a mistake.</p>
   <h2 style="margin-top:26px">Your data</h2><p>There is no account and no name. Your progress stays on this device. Your teacher only sees totals for the whole class, for example how many exercises were done in a week and which words are difficult. Your own lists are never sent anywhere. Only a list that you hand in goes to your teacher, without your name.</p><p>Keep Wordtrip on your device: tap “Install app”, or choose “Add to home screen” in the browser menu. It then works offline too. If you use Safari without installing Wordtrip, your progress can be deleted when you don’t open it for a week.</p>
   <p style="margin-top:20px"><a href="#words">All words on one page</a></p>${D.gg?`<p><a href="${esc(D.gg)}">Grammar Gym: practise grammar</a></p>`:''}${D.api?'<p><a href="#teacher" class="mute">Teacher studio</a></p>':''}</div></div>`;
   $('#sa').onclick=shareApp;instRow();$('#cy').onclick=e=>copyAll(e.target);$('#sy').onchange=e=>setYr(+e.target.value);
@@ -2014,8 +2018,7 @@ async function freshCourses(){
 }
 const courseSets=c=>c.sets.map(setOf).filter(Boolean);
 const grpOf=s=>s.grp||SETGRP[s.id]||'';
-function courseStations(wide){
-  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,294],[390,262]]}[S.yr||7],[x0,y0]=P[wide?1:0];
+function courseStations(wide,[x0,y0]){
   let L=Object.entries(S.courses).filter(([,c])=>courseYear(c)===(S.yr||7)).slice(0,3).map(([id,c])=>[`my-${id}`,shortN(c.name),`your ${c.route?'course':'class'}`]);
   if(S.yr===11&&L.length>1)L=[['lists','My courses','all your courses']];/* year 11 has room for one station */
   return L.map(([to,name,what],i)=>{const x=x0-i*(wide?70:60),y=y0;

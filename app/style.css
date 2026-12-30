@@ -187,3 +187,4 @@ dialog.ask{border:0;border-radius:22px;padding:22px 20px;background:var(--card);
 .ctd{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:2px 0 8px}
 .ymc{display:flex;align-items:center;gap:12px;padding:10px 12px 6px;margin-top:4px;border-top:1px solid var(--line);font-weight:600;color:light-dark(#241a28,#f3eef5)}.ymc select{flex:1;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px}
 .row small b{display:inline;font-size:inherit}.prn tr.hd th{padding-top:14px;font-size:1.05em}
+.map .hl{paint-order:stroke;stroke:var(--plum);stroke-width:3px;stroke-linejoin:round}.map.ex .hl{stroke:var(--plum2);stroke-width:5px}.intro g[data-open]{animation:popin .3s calc(var(--i)*55ms) backwards}.map g[role]:focus:not(:focus-visible){outline:0}#map{overflow-y:clip}.map{overflow:visible}

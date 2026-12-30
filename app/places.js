@@ -48,6 +48,8 @@ const SETPIC={place:'place',guide:'guide',london:'london',manchester:'manchester
 const SETGRP={societyone:'Young people in society',societytwo:'Young people in society',aims:'Aims & ambitions',identity:'Identity & gender',dream:'American Dream',aican:'Artificial intelligence',airogue:'Artificial intelligence',aislow:'Artificial intelligence',ukidentity:'British identity',ukstate:'British identity',migration:'Multicultural society',living:'Multicultural society',racism:'Multicultural society',globeco:'Globalisation',globchange:'Globalisation',mediarole:'Media and society',mediapower:'Media and society'};
 const by=f=>SETS.filter(f),PLACE={
   berlin:{n:'Berlin',i:'berlin',p:'Language for your lessons and words for everyday life',sets:()=>[...(S.yr>9?[['For tasks and texts',['discuss','argue','analyse','devices','writing','chart','novel'].map(setOf)]]:[]),['In class',by(s=>s.zone==='In class')],['Everyday life',by(s=>s.zone==='Everyday life')]]},
+  aus:{n:'Australia',i:'cairns',p:'The first stop in year 9',sets:()=>[['Stations',by(s=>s.line==='aus')]]},
+  singapore:{n:'Singapore',i:'globe',p:'English around the world, and the numbers behind it',sets:()=>[['Stations',['englishes','chart'].map(setOf)]]},
   scotland:{n:'Scotland',i:'scotland',p:'Stories, manners and nature',sets:()=>[['Stations',by(s=>s.zone==='Scotland')]]},
   guides:{n:'City Guides',i:'guide',p:'For your tour and your poster',sets:()=>[['Stations',by(s=>s.zone==='City Guides')]]},
   q1:{n:'Q1 · Aims & Ambitions',i:'aims',p:'General words for every Q1 course',sets:()=>['Young people in society','Aims & ambitions','Identity & gender','American Dream'].map(h=>[h,by(s=>s.line==='q1'&&SETGRP[s.id]===h)])},
