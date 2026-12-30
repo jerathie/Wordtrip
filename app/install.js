@@ -22,6 +22,14 @@ async function instNow(){
   const e=instE;if(!e)return;instE=null;try{e.prompt();await e.userChoice}catch(x){}$$('.inst,#inr').forEach(x=>x.remove());
 }
 const dlg=h=>{const d=document.createElement('dialog');d.className='ask';d.innerHTML=h+'<button class="sec" data-x>Close</button>';document.body.append(d);d.querySelector('[data-x]').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();return d};
+/* share the app: only the plain address, never progress or a class */
+async function shareApp(){
+  const u=location.origin+'/',d=dlg(`<h2>Share Wordtrip</h2><p>Scan the code or send the link.</p><div class="qr"></div><p style="overflow-wrap:anywhere;font-weight:700">${esc(u)}</p>${navigator.share?'<button class="go" id="ss">Send …</button>':''}<button class="sec" id="sl">Copy link</button>`);
+  if(navigator.share)d.querySelector('#ss').onclick=()=>navigator.share({title:'Wordtrip',url:u}).catch(()=>{});
+  d.querySelector('#sl').onclick=e=>navigator.clipboard.writeText(u).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Please select the link and copy it');
+  try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/qr.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+    const q=qrcode(0,'M');q.addData(u);q.make();d.querySelector('.qr').innerHTML=q.createSvgTag({cellSize:6,margin:12,scalable:true})}catch(e){d.querySelector('.qr').textContent='The QR code needs a connection. You can still copy the link.'}
+}
 function instHelp(){
   const has=hasData(),sh='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
   const d=dlg(`<h2>Install on iPhone or iPad</h2><ol>${has?'<li>Copy what you have so far.<button class="go" id="icp">Copy my progress</button></li>':''}<li>Tap <b>Share</b> ${sh} in your browser. In some versions it is behind the three dots.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open Wordtrip from your home screen${has?' and tap <b>Paste my progress</b>':''}.</li></ol>`);
