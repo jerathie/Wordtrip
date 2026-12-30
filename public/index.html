@@ -1565,12 +1565,15 @@ function map0(){
     return `<svg class="map p sea" viewBox="0 0 360 386" role="group" aria-label="Your islands">${[...A.map(q=>q.slice(1)),[264,292]].map(([x,y])=>I(x,y,.8)).join('')}${F('M44 34Q50 80 96 104Q180 60 264 88Q200 150 96 206Q180 160 264 190Q200 250 96 308Q180 330 264 292')}${g('at-berlin','Berlin',berlin(42,26)+tx(64,24,'Berlin',15,'start')+tx(64,41,'home port',14,'start','s'))}${A.map(([i,x,y])=>stn(i,x,y,16,'',15,42)).join('')}${more(264,292,15)}</svg>
  <svg class="map w sea" viewBox="0 0 780 300" role="group" aria-label="Your islands">${[...B.map(q=>q.slice(1)),[630,220]].map(([x,y])=>I(x,y,1.1)).join('')}${F('M44 60Q120 90 210 64Q320 20 430 56Q540 100 656 72Q740 160 630 220Q500 180 390 212Q270 250 150 214Q60 180 44 60')}${g('at-berlin','Berlin',berlin(44,60,18)+tx(44,28,'Berlin',17)+tx(44,96,'home port',15,'middle','s'))}${B.map(([i,x,y])=>stn(i,x,y,19,'',17,50)).join('')}${more(630,220,17)}</svg>`;
   }
-  if(S.yr===11){ // four topics around Berlin, any order
-    const T=[['Q1','Aims & Ambitions','coming soon','#ff9d86','aims'],['Q2','Tradition & Change','UK, coming soon','#7fc4ff','crown'],['Q3','Science & Technology','coming soon','#8ce0bd','atom'],['Q4','Media','coming soon','#d3b2ff','media']];
-    const hub=(pos,z,lab)=>T.map(([q,n,s,c,ic],i)=>{const [x,y,ex,ey]=pos[i];if(PLACE[q.toLowerCase()]){const ids=placeIds(q.toLowerCase());return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`+g('at-'+q.toLowerCase(),q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),shrt(ids).replace('to revise','for everyone'))}`)}return `<path d="M${x} ${y}L${ex} ${ey}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/>`+soon(q+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="21" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,21)}${lab(x,y,i,q+' '+n.replace('&','&amp;'),s)}`)}).join('');
-    const mid=(x,y,z,s,r,h)=>[['discuss','Discuss'],['argue','Argue'],['chart','Charts'],['novel','Novels'],['analyse','Analyse'],['devices','Devices'],['writing','Write']].map(([i,n],j)=>stn(i,j<4?x+j*s:x+(j-3.5)*s,y+(j<4?0:h),r,n,z)).join('');
-    return `<svg class="map p" viewBox="0 0 360 456" role="group" aria-label="Your topics">${hub([[88,80,88,126],[272,80,272,126],[88,390,88,344],[272,390,272,344]],15,(x,y,i,n,s)=>i<2?tx(x,y-48,n,15)+tx(x,y-30,s,14,'middle','s'):tx(x,y+42,n,15)+tx(x,y+59,s,14,'middle','s'))}<rect x="4" y="126" width="352" height="218" rx="18" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(32,156)+tx(58,152,'Berlin',16,'start')+tx(58,169,'language for tasks and texts',14,'start','s'))}${mid(48,205,14,88,15,80)}</svg>
- <svg class="map w" viewBox="0 0 780 326" role="group" aria-label="Your topics">${hub([[104,56,220,56],[676,56,560,56],[104,226,220,226],[676,226,560,226]],17,(x,y,i,n,s)=>tx(x,y+44,n,17)+tx(x,y+64,s,15,'middle','s'))}<rect x="220" y="16" width="340" height="298" rx="22" fill="var(--plum2)"/>${g('at-berlin','Berlin',berlin(262,58,18)+tx(290,56,'Berlin',19,'start')+tx(290,77,'language for tasks and texts',15,'start','s'))}${mid(270,132,15,80,18,92)}</svg>`;
+  if(S.yr===11){ // four topics around Berlin, any order. Calm on purpose (Jérôme, 30 Dec): one node per place, a second line of text only once something is practised
+    const T=[['q1','Aims & Ambitions','#ff9d86','aims'],['q2','Tradition & Change','#7fc4ff','crown'],['q3','Science & Technology','#8ce0bd','atom'],['q4','Media','#d3b2ff','media']];
+    const hub=(W,H,cx,cy,dx,dy,r,z)=>{
+      const P=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>[cx+a*dx,cy+b*dy]);
+      return P.map(([x,y],i)=>`<path d="M${x} ${y}L${cx} ${cy}" stroke="${T[i][2]}" stroke-width="7" stroke-linecap="round"/>`).join('')+
+        T.map(([q,n,c,ic],i)=>{const [x,y]=P[i],k=stat(placeIds(q)),N=n.replace('&','&amp;');return g('at-'+q,q.toUpperCase()+' '+n.replace('&','and'),`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--plum)" stroke="${c}" stroke-width="5"/>${pic(ic,x,y,r)}${tx(x,i<2?y-r-(k.p?26:10):y+r+z+6,q.toUpperCase()+' '+N,z)}${k.p?tx(x,i<2?y-r-9:y+r+2*z+9,`${k.p} of ${k.n}`,14,'middle','s'):''}`)}).join('')+
+        g('at-berlin','Berlin, tasks and texts',`<circle cx="${cx}" cy="${cy}" r="${r+14}" fill="var(--plum2)"/>`+berlin(cx,cy,r+5)+tx(cx,cy+r+z+22,'Berlin',z+1)+tx(cx,cy+r+2*z+24,'tasks and texts',14,'middle','s'))};
+    return `<svg class="map p" viewBox="0 0 360 340" role="group" aria-label="Your topics">${hub(360,300,180,146,98,86,22,15)}</svg>
+ <svg class="map w" viewBox="0 0 780 316" role="group" aria-label="Your topics">${hub(780,300,390,146,250,80,25,18)}</svg>`;
   }
   if(S.yr===9){
     const w=(id,x,y,r)=>g('set-'+id,setOf(id).name,st(id,x,y,cur.id===id?r+3:r)),N=id=>setOf(id).name,arc=(d,on)=>`<path d="${d}" fill="none" stroke="${on?'#ffc933':'var(--dim)'}" stroke-width="4" stroke-linecap="round" ${on?'pathLength="1" class="dr"':'stroke-dasharray="1 10"'}/>`;
@@ -2012,7 +2015,7 @@ async function freshCourses(){
 const courseSets=c=>c.sets.map(setOf).filter(Boolean);
 const grpOf=s=>s.grp||SETGRP[s.id]||'';
 function courseStations(wide){
-  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,100],[505,60]]}[S.yr||7],[x0,y0]=P[wide?1:0];
+  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,294],[390,262]]}[S.yr||7],[x0,y0]=P[wide?1:0];
   let L=Object.entries(S.courses).filter(([,c])=>courseYear(c)===(S.yr||7)).slice(0,3).map(([id,c])=>[`my-${id}`,shortN(c.name),`your ${c.route?'course':'class'}`]);
   if(S.yr===11&&L.length>1)L=[['lists','My courses','all your courses']];/* year 11 has room for one station */
   return L.map(([to,name,what],i)=>{const x=x0-i*(wide?70:60),y=y0;

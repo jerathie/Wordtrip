@@ -45,7 +45,7 @@ async function freshCourses(){
 const courseSets=c=>c.sets.map(setOf).filter(Boolean);
 const grpOf=s=>s.grp||SETGRP[s.id]||'';
 function courseStations(wide){
-  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,100],[505,60]]}[S.yr||7],[x0,y0]=P[wide?1:0];
+  const P={7:[[306,276],[150,224]],8:[[64,284],[140,250]],9:[[38,94],[60,190]],10:[[300,32],[52,206]],11:[[180,294],[390,262]]}[S.yr||7],[x0,y0]=P[wide?1:0];
   let L=Object.entries(S.courses).filter(([,c])=>courseYear(c)===(S.yr||7)).slice(0,3).map(([id,c])=>[`my-${id}`,shortN(c.name),`your ${c.route?'course':'class'}`]);
   if(S.yr===11&&L.length>1)L=[['lists','My courses','all your courses']];/* year 11 has room for one station */
   return L.map(([to,name,what],i)=>{const x=x0-i*(wide?70:60),y=y0;
